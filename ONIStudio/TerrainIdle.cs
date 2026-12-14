@@ -35,6 +35,12 @@ internal sealed partial class LocalOniCatalog
         "swamplilyflower" => "swamplilyflower",
         // The DLC5 urchin plant plays its bloom loop; a wilted plant keeps wilt1.
         "urchinplant" => "urchin_plant",
+        // Prefabs the sprite atlas misses even after the baked entity sheet: the map
+        // prefers their KAnim when the game assets are available.
+        "dewpalm" => "rubber_tree",
+        "wormplant" => "wormwood",
+        "saptree" => "gravitas_sap_tree",
+        "crittertrapplant" => "venus_critter_trap",
         // Aquatic critters whose prefab id differs from the animation sheet name.
         "squid" => "squid",
         "pufferfish" => "blowfish",
@@ -61,6 +67,10 @@ internal sealed partial class LocalOniCatalog
         "swamplilyflower" => ["object"],
         // The map plays the bloom loop; a wilting urchin plant keeps its wilt frame.
         "urchinplant" => ["idle_full", "wilt1"],
+        // The sap tree only needs its idle loop and the single withered pose.
+        "saptree" => ["idle", "withered"],
+        // The critter trap swaps banks with its state machine.
+        "crittertrapplant" => ["idle_open", "harvestable_loop", "digesting_loop", "trap"],
         _ => null
     };
 
@@ -72,7 +82,8 @@ internal sealed partial class LocalOniCatalog
         var clipName = name + "_kanim";
         var motion = Items.FirstOrDefault(e => e.IsAnimation && e.Name.Equals(clipName, StringComparison.OrdinalIgnoreCase));
         if (motion == null) throw new InvalidDataException("缺少动画文件。");
-        if (tag is "seatree" or "foresttree" or "sealettuce" or "saltysticksplant" or "oxycoral" or "planktoncoral")
+        if (tag is "seatree" or "foresttree" or "sealettuce" or "saltysticksplant" or "oxycoral" or "planktoncoral"
+            or "dewpalm" or "wormplant")
             return ReadPlantBanks(tag, motion, token);
         if (MotionBanks(tag) is { } motionBanks)
             return ReadMotionBanks(tag, motion, motionBanks, token);

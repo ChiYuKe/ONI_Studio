@@ -6,7 +6,10 @@ import type {Bank} from './animation'
 export type PlantState={id?:number,trunk?:number,number?:number,maturity?:number,fruit?:number,state?:string}
 export type PlantPart={name:string,percent?:number,fruit?:string}
 export type PlantBank=Bank & {anchor?:[number,number,number,number,number,number]}
-export const plantTags=new Set(['gasgrass','seatree','foresttree','sealettuce','saltysticksplant','oxycoral','planktoncoral'])
+export const plantTags=new Set(['gasgrass','seatree','foresttree','sealettuce','saltysticksplant','oxycoral','planktoncoral',
+  // Prefabs the sprite atlas never included; the map played them from a baked
+  // frame until these tags reached the plant pipeline.
+  'dewpalm','wormplant'])
 
 // Only the v20 state machine payload is decoded. The enclosing component has
 // its own length, so an older save can still use spatial branch matching.
@@ -92,6 +95,12 @@ export function plantPlacements(objects:Placement[]){
       // The Flue Coral toggles its white bloom lines with the producing state.
       // Wilted coral has a single frame; an unlit coral keeps the plain loop.
       parts.push({name:wilted?'wilt':state==='root.producing'?'oxygen_idle_loop':'idle_loop'})
+    }else if(tag==='dewpalm' || tag==='wormplant'){
+      // Dew palms and worm plants are decorative here: keep the mature loop and
+      // let wilting pick its stage sheet. A saved Maturity is not a crop cycle
+      // for these prefabs, so growth frames are left out on purpose.
+      const prefix=tag==='wormplant'?'basic_':''
+      parts.push({name:prefix+(wilted?'wilt'+wilt(fraction):'idle_full')})
     }else{
       let prefix=''
       if(tag==='foresttreebranch'){

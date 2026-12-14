@@ -12,7 +12,10 @@ export const motionTags=new Set([
   'filamentplant','musselsprout','watercups','toeplant','swamplilyflower',
   // The urchin plant is a crop in game, but the map shows its bloom loop so the
   // plant keeps the silhouette of the sprite atlas it replaces.
-  'urchinplant'
+  'urchinplant',
+  // The sap tree keeps its own state machine, and the critter trap swaps between
+  // an open mouth, a digesting loop and a harvestable bloom.
+  'saptree','crittertrapplant'
 ])
 
 // Every machine state the prefab saved. Bank choice below only looks at keywords,
@@ -43,6 +46,14 @@ export function motionBank(tag:string,states:string[]=[]){
   if(tag==='watercups' || tag==='toeplant')return value.includes('wilt')?'wilt1':'idle'
   if(tag==='swamplilyflower')return 'object'
   if(tag==='urchinplant')return value.includes('wilt')?'wilt1':'idle_full'
+  // A withered sap tree stays a single frame; everything else loops the idle bank.
+  if(tag==='saptree')return value.includes('wither')?'withered':'idle'
+  if(tag==='crittertrapplant'){
+    if(value.includes('digest'))return 'digesting_loop'
+    if(value.includes('harvest') || value.includes('fruiting'))return 'harvestable_loop'
+    if(value.includes('trap') && !value.includes('open'))return 'trap'
+    return 'idle_open'
+  }
   return undefined
 }
 

@@ -64,3 +64,24 @@ test('state-driven placements carry the bank chosen for their saved state',()=>{
   assert.equal(motionBank('smallreefgeyser'),'inactive')
   assert.equal(motionBank('underwatervent'),'idle')
 })
+
+test('the sap tree and the critter trap follow their own state words',()=>{
+  assert.equal(motionBank('saptree',['root.idle']),'idle')
+  assert.equal(motionBank('saptree',['root.withered']),'withered')
+  assert.equal(motionBank('saptree'),'idle')
+  assert.equal(motionBank('crittertrapplant',['root.idle']),'idle_open')
+  assert.equal(motionBank('crittertrapplant',['root.harvestReady']),'harvestable_loop')
+  assert.equal(motionBank('crittertrapplant',['root.digesting']),'digesting_loop')
+  assert.equal(motionBank('crittertrapplant',['root.trap.closed']),'trap')
+  // An open mouth is the resting pose, not the trap bank.
+  assert.equal(motionBank('crittertrapplant',['root.trap.open']),'idle_open')
+  const placed=motionPlacements([
+    at('saptree',263.5,71.99,{states:['root.idle']}),
+    at('crittertrapplant',67.5,271.99,{states:['root.harvestReady']}),
+    at('dewpalm',89.5,147.99)
+  ])
+  assert.deepEqual(placed.map(o=>o.renderMotion??null),[
+    {tag:'saptree',part:'idle'},
+    {tag:'crittertrapplant',part:'harvestable_loop'},
+    null])
+})

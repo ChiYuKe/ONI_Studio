@@ -93,3 +93,19 @@ test('reef corals pick their bank from the saved state instead of the atlas fram
   // The Starnacle is a standard crop, so growth still selects a single frame.
   assert.equal(plantFrame(parts[5][0],5),2)
 })
+
+test('dew palms and worm plants loop their mature sheet and keep wilt stages',()=>{
+  const parts=plantPlacements([
+    at('dewpalm',89.5,147.99),
+    at('dewpalm',110.5,145.99,{state:'root.alive.wilting',maturity:0}),
+    at('wormplant',481.5,221.99),
+    at('wormplant',484.5,224.99,{state:'root.alive.wilting',maturity:0.9}),
+    at('wormplant',486.5,221.99,{state:'root.alive.fruiting',maturity:2})
+  ]).map(o=>o.renderPlant.parts[0])
+  // The fruiting sibling reports Maturity 2, so the wilted 0.9 plant is at 45%.
+  assert.deepEqual(parts.map(p=>p.name),['idle_full','wilt1','basic_idle_full','basic_wilt1','basic_idle_full'])
+  // Without a growth percentage the whole bank loops, so these plants animate.
+  for(const part of parts) assert.equal(part.percent,undefined)
+  assert.equal(plantFrame(parts[0],3),undefined)
+  assert.equal(plantFrame(parts[1],1),undefined)
+})
