@@ -19,6 +19,18 @@ Studio 直接读取存档中的模拟网格、生态区多边形和建筑位置�
 
 `rock.webp` 收录本地 ONI 素材中的 256 像素方形纹理，`objects.webp` 收录建筑、生物及 StorageNetwork 模组的静态帧。`index.json` 以 SimHash 索引材质，以小写预制体名索引精灵。每个精灵前四项是图集左上角和宽高（像素），后四项是相对存档坐标的偏移和宽高（格）。坐标向下为正。复制人使用通用静态外观，光照和流体为近似显示。
 
+`entities.webp` 与 `entities.json` 补上 `objects.webp` 从未收录的预制体，两者字段格式与 `index.json` 相同，另带 `__size` 记录图集尺寸。内容包括散落的矿石与碎片（按 SubstanceHookup 的元素动画取帧，`idle1`）、种子（`object`）、蛋（`idle`）、食物残渣、化石与装饰线脚、电池、两种喷泉，以及虫果植物、露棕榈、凝胶树和捕虫草。电线、导线、逻辑线、带状线、气体/液体/固体管道的每个格子按四邻掩码取 16 个整格动画之一（左 1、右 2、上 4、下 8，名字按 L、R、U、D 顺序拼接），与游戏 `KAnimGraphTileVisualizer` 一致；未连通的格子用 `None`。图集由 `ui/extractEntities.py` 从导出的游戏工程重新生成：
+
+```powershell
+py -X utf8 ONIStudio/ui/extractEntities.py E:\Unity\NOI1018\ExportedProject
+```
+
+渲染时先查 `index.json`，未命中再用 `entities.json`。散落的资源、种子与蛋画在建筑之上，管道与线缆画在建筑之下。喷泉被岩石包住时按游戏的绘制层级被地面遮住，挖开后才可见。
+
+虫果植物与露棕榈走植物管线（成熟时循环 `idle_full`／`basic_idle_full`，枯萎按阶段取 `wilt1` 至 `wilt3`），凝胶树与捕虫草走状态管线（`idle`／`withered`，以及 `idle_open`、`harvestable_loop`、`digesting_loop`、`trap`）。它们需要本机游戏资源（桌面端）才能取到动画；没有游戏目录或动画文件缺失时自动回退到 `entities.webp` 的静态帧。
+
+四种 vista（`reefvista`、`kelpvista`、`beachvista`、`abyssvista`）是 17 × 10 的场景标记，画面来自 `Assets/GameObject/*Vista.prefab` 里按 `m_SortingOrder` 叠放的 `SpriteRenderer`。`ui/extractVistas.py` 把它们按位置、缩放与平铺尺寸合成为一张约 28 × 21 格的背景图，随实体图集一起烘焙（48 像素/格），并在精灵层排到最底（建筑与背墙之前）；地面着色器仍会把岩石前方的部分遮住，因此只在挖开的空腔里露出，与实机一致。
+
 地形窗口默认定位到打印舱。滚轮缩放，中键拖动平移，「适应窗口」查看全图，「纹理」切换渲染模式。PNG 导出使用当前模式绘制整张地图。
 
 ## 模板 YAML 预览

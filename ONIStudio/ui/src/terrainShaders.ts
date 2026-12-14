@@ -548,6 +548,7 @@ void main(){
 
 export const sprite=common+`
 uniform sampler2D objectsAtlas;
+uniform sampler2D entityAtlas;
 uniform sampler2D idleAtlas;
 uniform sampler2D meshAtlas;
 uniform sampler2D podAtlas;
@@ -562,6 +563,7 @@ void main(){
   else if(kind==3.)c=texture(podAtlas,tex);
   else if(kind==7.)c=texture(artifactAtlas,tex);
   else if(kind==6.)c=texture(poiDoorAtlas,tex);
+  else if(kind==8.)c=texture(entityAtlas,tex);
   else if(kind>=4.)c=texture(meshAtlas,tex);
   else c=texture(objectsAtlas,tex);
   if(kind!=3. && c.a<.015)discard;

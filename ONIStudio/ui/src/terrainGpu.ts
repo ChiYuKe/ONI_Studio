@@ -7,6 +7,7 @@ import {plantKey,plantPlacements} from './terrainPlants'
 import {motionKey,motionPlacements} from './terrainMotion'
 import {foundationCells,tileMain,tiles} from './terrainFoundations'
 import {spriteLayer} from './terrainLayers'
+import {connectionMask} from './terrainNetworks'
 import type {Placement} from './scenery'
 import {hasWaterCaustics,liquidHeat,scrollSpeeds,type TerrainClock} from './terrainPlayback'
 import palette from './oniPalette.json'
@@ -17,6 +18,9 @@ type Source=Awaited<ReturnType<typeof openSave>>
 // Render-only material: preserve the editor's unknown-element round-trip.
 const waste=palette.length+1
 type Art={material:Record<string,number>,background:number,objects:Record<string,number[]>}
+// Sprites baked for prefabs the legacy atlas never covered: ores, seeds, geysers,
+// pipes and the plants whose art only ships as a KAnim.
+type Extra=Record<string,number[]>
 const doorFrames={sealed:0,closed:1,open:2,locked:3}
 async function bitmap(name:string,ext='webp',folder='terrain') {
   const image=new Image()
@@ -34,7 +38,8 @@ function loadAtlas(){
     bitmap('pod','png').catch(()=>null),bitmap('mesh','png').catch(()=>null),bitmap('stars','webp','sky').catch(()=>null),
     bitmap('poiDoor','png').catch(()=>null),bitmap('shine'),
     fetch('./terrain/shine.json').then(r=>r.json() as Promise<Record<string,number[]>>),
-    bitmap('artifacts'),fetch('./terrain/artifacts.json').then(r=>r.json() as Promise<Record<string,number>>)])
+    bitmap('artifacts'),fetch('./terrain/artifacts.json').then(r=>r.json() as Promise<Record<string,number>>),
+    bitmap('entities'),fetch('./terrain/entities.json').then(r=>r.json() as Promise<Extra>)])
 }
 let images:ReturnType<typeof loadAtlas>|undefined
 export function loadArtwork(){
@@ -57,12 +62,22 @@ function variant(x:number,y:number,perm:number[]){
 }
 
 function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<typeof loadArtwork>>,poses?:Map<string,IdlePose>) {
-  const [art,,image,unity,,,,podImage,mesh,,poiDoor,,,,artifactSlots]=assets
+  const [art,,image,unity,,,,podImage,mesh,,poiDoor,,,,artifactSlots,extraImage,extra]=assets
   const list:number[]=[],width=source.map.width
   const faces:number[]=[],decor:number[]=[]
   const noise=(x:number,y:number)=>variant(x,y,unity.perm)/255
   const blocks=new Map<number,string>()
-  for (const o of objects) if(tiles[o.tag]) blocks.set(Math.floor(o.row)*width+Math.floor(o.x),o.tag)
+  // Utility networks draw one whole-cell anim per connection mask, so they need
+  // their own occupancy set (UtilityNetworkManager.GetNeighboursAsConnections).
+  const cells=new Map<string,Set<number>>()
+  for (const o of objects) {
+    if(tiles[o.tag]) blocks.set(Math.floor(o.row)*width+Math.floor(o.x),o.tag)
+    if(extra[o.tag+'#0']){
+      let set=cells.get(o.tag)
+      if(!set) cells.set(o.tag,set=new Set())
+      set.add(Math.floor(o.row)*width+Math.floor(o.x))
+    }
+  }
   let dupe=0
   for (const o of [...objects].sort((a,b)=>spriteLayer(a)-spriteLayer(b))) {
     const tile=tiles[o.tag]
@@ -96,9 +111,23 @@ function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<t
       list.push(o.x-1,o.row-2.5,2,3,frame/4,0,.25,1,o.orientation,6)
       continue
     }
+    if(cells.has(o.tag)){
+      const x=Math.floor(o.x),y=Math.floor(o.row),set=cells.get(o.tag)!
+      const mask=connectionMask(x,y,width,cell=>set.has(cell))
+      const cell=extra[o.tag+'#'+mask]
+      if(!Array.isArray(cell)) continue
+      const [cu,cv,cw,ch,cx,cy,csx,csy]=cell
+      list.push(o.x+cx,o.row+cy,csx,csy,(cu+.5)/extraImage.width,(cv+.5)/extraImage.height,
+        (cw-1)/extraImage.width,(ch-1)/extraImage.height,o.orientation,8)
+      continue
+    }
     const tag=o.tag==='poibunkerexteriordoor'?'poidoorinternal':o.tag
-    const r=art.objects[tile?'tiles_'+tile:tag==='minion'?'minion'+(1+dupe++%4):tag]
+    const legacy=art.objects[tile?'tiles_'+tile:tag==='minion'?'minion'+(1+dupe++%4):tag]
+    // Prefabs the legacy atlas never covered use the baked entity sheet instead.
+    const baked=!Array.isArray(legacy) && !tile ? extra[o.tag] : undefined
+    const r=Array.isArray(legacy)?legacy:baked
     if(!Array.isArray(r)) continue
+    const sheet=baked?extraImage:image
     let [u,v,w,h,x,y,sx,sy]=r
     if(tile){
       const i=Math.floor(o.row)*width+Math.floor(o.x)
@@ -117,8 +146,8 @@ function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<t
     }
     // Grid.SceneLayer.TileMain (30) and TileFront (31) sit above Ground (29).
     const target=(tile && tile!=='glass') || tileMain.has(o.tag)?faces:list
-    target.push(o.x+x,o.row+y,sx,sy,(u+.5)/image.width,(v+.5)/image.height,(w-1)/image.width,(h-1)/image.height,
-      o.orientation,tile?1:o.tag==='headquarters'?2:0)
+    target.push(o.x+x,o.row+y,sx,sy,(u+.5)/sheet.width,(v+.5)/sheet.height,(w-1)/sheet.width,(h-1)/sheet.height,
+      o.orientation,baked?8:tile?1:o.tag==='headquarters'?2:0)
     const slot=o.displayItem && artifactSlots[o.displayItem]
     if(typeof slot==='number'){
       // Both pedestal configs use a 1.2-cell lift. The baked pivot is (2,3) in a 4-cell tile.
@@ -131,7 +160,7 @@ function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<t
 export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:number)=>number[],assets:Awaited<ReturnType<typeof loadArtwork>>,clock:TerrainClock) {
   const gl=el.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
   if(!gl) throw Error('WebGL 2 不可用')
-  const [art,rocks,objects,unity,masks,steam,liquids,podImage,mesh,stars,poiDoor,shine,facets,artifacts]=assets
+  const [art,rocks,objects,unity,masks,steam,liquids,podImage,mesh,stars,poiDoor,shine,facets,artifacts,,entityImage]=assets
   const {width,height}=source.map
   const {zones,pod,types,walls,objects:placementsInSave}=source.readWorld()
   const foundations=foundationCells(placementsInSave,width,height)
@@ -153,6 +182,7 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
     const loc=(s:string)=>gl!.getUniformLocation(p,s)
     for(const [i,name] of ['sim','palette','rocks','objectsAtlas','groundMasks','steam','liquids','worldData','podAtlas','meshAtlas','idleAtlas','liquidMask','sceneColor','stars','poiDoorAtlas','shineAtlas','artifactAtlas'].entries()) gl!.uniform1i(loc(name),i)
     gl!.uniform1i(loc('gasField'),17)
+    gl!.uniform1i(loc('entityAtlas'),18)
     gl!.uniform1fv(loc('scrollSpeeds[0]'),scrollSpeeds)
     gl!.uniform1i(loc('background'),art.background)
     gl!.uniform1ui(loc('waste'),waste)
@@ -197,7 +227,7 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
   }
   const target=gl.TEXTURE_2D
   for(const [unit,image] of [[0,null],[1,null],[2,rocks],[3,objects],[4,masks],[5,steam],[6,liquids],
-    [7,null],[8,podImage],[9,mesh],[10,null],[13,stars],[14,poiDoor],[15,shine],[16,artifacts]] as const){
+    [7,null],[8,podImage],[9,mesh],[10,null],[13,stars],[14,poiDoor],[15,shine],[16,artifacts],[18,entityImage]] as const){
     gl.activeTexture(gl.TEXTURE0+unit)
     const texture=gl.createTexture()
     cleanup.push(()=>gl.deleteTexture(texture))

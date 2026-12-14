@@ -1,0 +1,352 @@
+"""Bake the entity sprite sheet for prefabs the legacy objects.webp atlas misses.
+
+Usage (from the repository root):
+    py -X utf8 ONIStudio/ui/extractEntities.py E:\\Unity\\NOI1018\\ExportedProject [--check] [--tags a,b] [--sheet x.png]
+
+Layout convention, following the KAnim data and the game's own placement code:
+  * one cell = 200 KAnim units, so UNIT px per unit at PIXELS px per cell
+  * the animation origin is the saved point: bottom-centre of the origin cell for
+    placed entities (BuildingDef.CellToPosCBC), the cell centre for loose items
+  * EntityTemplates.ConfigPlacedEntity shifts even-width art by +0.5 cell
+Writes public/terrain/entities.webp and entities.json as
+    tag -> [u, v, w, h, x, y, sx, sy]
+where (u,v,w,h) is the atlas rect in pixels and (x,y,sx,sy) the sprite box in cells
+relative to the saved point (x right, y down), matching index.json's format.
+"""
+import argparse
+import json
+import struct
+from pathlib import Path
+
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+PIXELS = 96                      # bake resolution, px per cell
+UNIT = PIXELS / 200              # px per KAnim unit
+ATLAS = 4096
+VISTA_PIXELS = 48
+
+# Loose ores: EntityTemplates.CreateOreEntity plays "idle1" and binds the element's
+# own substance anim, so the mapping comes from Assets/Resources/SubstanceHookup.asset
+# rather than from a naming convention (wood log -> wood, lime -> limestone, ...).
+# The artwork is already element coloured; the game applies no tint in normal view.
+ORES = {
+    'toxicsand': 'toxic_sand', 'solidcarbondioxide': 'solid_carbon_dioxide',
+    'woodlog': 'wood', 'sand': 'sand', 'regolith': 'sand', 'dirt': 'dirt',
+    'toxicmud': 'polluted_sludge', 'katairite': 'katairite', 'ice': 'ice',
+    'lime': 'limestone', 'slimemold': 'slime_mold', 'solidchlorine': 'solid_chlorine',
+    'solidnuclearwaste': 'radium', 'uraniumore': 'radium', 'phosphorite': 'phosphorite',
+    'zincore': 'zincore', 'polypropylene': 'polypropylene', 'igneousrock': 'igneous_rock',
+    'palmwood': 'palmwood', 'graphite': 'graphite', 'dirtyice': 'dirty_ice',
+    'granite': 'granite', 'carbon': 'carbon', 'bleachstone': 'bleach_stone', 'algae': 'algae',
+}
+# Seeds bake the flat "object" bank; every plant has its own seed sheet.
+SEEDS = {
+    'coldwheatseed': 'seed_coldwheat', 'sealettuceseed': 'seed_sealettuce',
+    'basicfabricmaterialplantseed': 'seed_swampreed', 'basicsingleharvestplantseed': 'seed_meallice',
+    'wormplantseed': 'seed_wormwood', 'toeplantseed': 'seed_potted_toes',
+    'swampharvestplantseed': 'seed_swampcrop', 'saltysticksplantseed': 'seed_salty_sticks',
+    'cactusplantseed': 'seed_potted_cactus', 'foresttreeseed': 'seed_tree',
+    'planktoncoralseed': 'seed_parrotfish_coral', 'cylindricaseed': 'seed_potted_cylindricafan',
+    'swamplilyseed': 'seed_swamplily', 'leafyplantseed': 'seed_potted_leafy',
+    'urchinplantseed': 'seed_urchin_plant', 'tubewormseed': 'seed_tube_worm',
+    'spicevineseed': 'seed_spicenut', 'watercupsseed': 'seed_watercups',
+    'beanplantseed': 'seed_beanplant', 'bulbplantseed': 'seed_potted_bulb',
+    'coldbreatherseed': 'seed_coldbreather', 'dewpalmseed': 'seed_rubbertree',
+    'filamentplantseed': 'seed_potted_petta_pouf',
+}
+# Eggs share one sheet per species (EggConfig.CreateEgg plays "idle").
+EGGS = {
+    'moleegg': 'egg_driller', 'moledelicacyegg': 'egg_driller', 'crabegg': 'egg_pincher',
+    'squidegg': 'egg_squid', 'oilfloateregg': 'egg_oilfloater',
+    'oilfloaterhightempegg': 'egg_oilfloater', 'oilfloaterdecoregg': 'egg_oilfloater',
+    'seaturtleegg': 'egg_turtle', 'pufferfishegg': 'egg_blowfish',
+    'parrotfishegg': 'egg_bioluminescent', 'pacuegg': 'egg_pacu', 'lightbugegg': 'egg_lightbug',
+    'squirrelegg': 'egg_squirrel', 'seahorseegg': 'egg_seahorse', 'snailironegg': 'egg_snail',
+    'puftalphaegg': 'egg_puft', 'divergentbeetleegg': 'egg_critter',
+}
+# Loose food and material chunks use the "object" bank.
+FOOD = {
+    'nori': 'nori', 'basicfabric': 'swampreedwool', 'wormbasicfruit': 'wormwood_basic_fruit',
+    'saltysticksfood': 'saltysticksfood', 'basicplantfood': 'meallicegrain', 'rotpile': 'rotfood',
+}
+# Placed prefabs that only exist as a KAnim.
+PLACED = {
+    # Geysers keep one fixed kanim each (GeyserGenericConfig pairs id and anim literally).
+    'geysergeneric_hot_po2': ('geyser_gas_po2_hot', 'inactive', {'dx': 0.5}),
+    'geysergeneric_murky_brine': ('geyser_liquid_murkybrine', 'inactive', {'dx': 0.5}),
+    'propgravitasfirstaidkit': ('gravitas_first_aid_kit', 'off', {}),
+    'propfacilitydisplay2': ('gravitas_display2', 'off', {'dx': 0.5}),
+    'propdrysuithanger': ('unlock_clothing_aquatic', 'on', {}),
+    # Plants the atlas never included.
+    'wormplant': ('wormwood', 'basic_idle_full', {}),
+    'saptree': ('gravitas_sap_tree', 'idle', {}),
+    'dewpalm': ('rubber_tree', 'idle_full', {}),
+    'crittertrapplant': ('venus_critter_trap', 'harvestable_loop', {}),
+    'urchin': ('urchin_pod', 'object', {}),
+    # Dig sites, mouldings and the wild muckroot plant.
+    'fossilrock': ('fossil_rock', 'object', {}),
+    'fossilresin': ('fossil_resin', 'object', {}),
+    'fossilice': ('fossil_ice', 'object', {}),
+    'crownmoulding': ('crown_moulding', 'S_U', {}),
+    'cornermoulding': ('corner_tile', 'corner', {}),
+    'basicforageplantplanted': ('muckroot', 'idle', {}),
+    # Logic buildings are plain animated objects, not connection tiles.
+    'logicgateand': ('logic_and', 'off', {'dx': 0.5}),
+    'logicgatenot': ('logic_not', 'off', {'dx': 0.5}),
+    'logicwirebridge': ('logic_bridge', 'off', {}),
+    'solidconduitinbox': ('conveyorin', 'off', {}),
+    # The basic battery is the small 1x2 sheet, not the medium one.
+    'battery': ('batterysm', 'off', {}),
+}
+# Utility networks: one whole-cell anim per 4-bit connection mask.
+# UtilityConnections uses Left=1 Right=2 Up=4 Down=8 and the anim name is the
+# subset in L,R,U,D order ("None" for an isolated cell).
+NETWORKS = {
+    'wire': 'utilities_electric',
+    'wirerefined': 'utilities_electric_conduct',
+    'logicwire': 'logic_wires',
+    'logicribbon': 'logic_ribbon',
+    'gasconduit': 'utilities_gas',
+    'gasconduitradiant': 'utilities_gas_radiant',
+    'insulatedgasconduit': 'utilities_gas_insulated',
+    'liquidconduit': 'utilities_liquid',
+    'insulatedliquidconduit': 'utilities_liquid_insulated',
+    'solidconduit': 'utilities_conveyor',
+}
+MASK_NAMES = [''.join(name for bit, name in ((1, 'L'), (2, 'R'), (4, 'U'), (8, 'D')) if mask & bit) or 'None'
+              for mask in range(16)]
+
+# tag: (kanim, pose, extras)
+#   pose   animation bank to bake
+#   frame  animation frame index (default 0)
+#   dx     extra x offset in cells
+ENTRIES = {tag: (kanim, 'idle1', {}) for tag, kanim in ORES.items()}
+ENTRIES.update({tag: (kanim, 'object', {}) for tag, kanim in SEEDS.items()})
+ENTRIES.update({tag: (kanim, 'idle', {}) for tag, kanim in EGGS.items()})
+ENTRIES.update({tag: (kanim, 'object', {}) for tag, kanim in FOOD.items()})
+ENTRIES.update(PLACED)
+# Utility cells are written as "<tag>#<mask>".
+for tag, kanim in NETWORKS.items():
+    for mask, pose in enumerate(MASK_NAMES):
+        ENTRIES[f'{tag}#{mask}'] = (kanim, pose, {})
+
+# Existing atlas rows used to verify the placement convention. These are not baked.
+CHECK = {
+    'geysergeneric_gas_steam': ('geyser_gas_steam', 'inactive', {'dx': 0.5}),
+    'geysergeneric_molten_iron': ('geyser_molten_iron', 'inactive', {'dx': 0.5}),
+    'ladder': ('ladder', 'off', {}),
+    'outhouse': ('outhouse', 'on', {'dx': 0.5}),
+    'floorlamp': ('floorlamp', 'off', {}),
+    'headquarters': ('hqbase', 'idle', {}),
+}
+
+
+def read(stream, fmt):
+    record = struct.Struct('<' + fmt)
+    return record.unpack(stream.read(record.size))
+
+
+def string(stream):
+    length, = read(stream, 'I')
+    return stream.read(length).decode('utf-8')
+
+
+def build_frames(stream):
+    magic, version, count, _ = read(stream, '4siii')
+    if magic != b'BILD' or version != 10:
+        raise ValueError('Expected a version 10 KAnim build')
+    string(stream)
+    lookup = {}
+    for _ in range(count):
+        symbol, _, _, _, frames = read(stream, '5i')
+        for _ in range(frames):
+            start, duration, page, *sprite = read(stream, '3i8f')
+            if page != 0:
+                raise ValueError('Expected a single atlas')
+            for index in range(start, start + max(1, duration)):
+                lookup[symbol, index] = sprite
+    return lookup
+
+
+def poses(root, kanim):
+    """Every bank name in a KAnim, in file order."""
+    element = struct.Struct('<4i11f')
+    with (root / f'TextAsset/{kanim}_anim.bytes').open('rb') as f:
+        magic, version, _, _, banks = read(f, '4s4i')
+        if magic != b'ANIM' or version != 5:
+            raise ValueError('Expected a version 5 KAnim animation')
+        names = []
+        for _ in range(banks):
+            names.append(string(f))
+            _, _, frames = read(f, 'ifi')
+            for _ in range(frames):
+                *_, count = read(f, '4fi')
+                f.seek(count * element.size, 1)
+    return list(dict.fromkeys(names))
+
+
+def read_pose(stream, pose, frame=0):
+    magic, version, _, _, banks = read(stream, '4s4i')
+    if magic != b'ANIM' or version != 5:
+        raise ValueError('Expected a version 5 KAnim animation')
+    element = struct.Struct('<4i11f')
+    for _ in range(banks):
+        name = string(stream)
+        _, _, frames = read(stream, 'ifi')
+        chosen = None
+        for index in range(frames):
+            *_, count = read(stream, '4fi')
+            if name == pose and index == frame:
+                chosen = list(element.iter_unpack(stream.read(element.size * count)))
+                continue
+            stream.seek(count * element.size, 1)
+        if chosen is not None:
+            return chosen
+    raise ValueError(f'Missing {pose} pose')
+
+
+def render(root, kanim, pose, frame):
+    """Return the cropped artwork and its top-left offset in cells from the anim origin."""
+    with (root / f'TextAsset/{kanim}_anim.bytes').open('rb') as f:
+        elements = read_pose(f, pose, frame)
+    with (root / f'TextAsset/{kanim}_build.bytes').open('rb') as f:
+        lookup = build_frames(f)
+    atlas = Image.open(root / f'Texture2D/{kanim}_0.png').convert('RGBA')
+    size = 512
+    origin = (size // 2, size // 2 + 64)
+    out = Image.new('RGBA', (size, size))
+    drawn = 0
+    for symbol, index, _, _, alpha, _, _, _, a, b, c, d, tx, ty, _ in reversed(elements):
+        det = a * d - b * c
+        if alpha <= 0 or abs(det) < 1e-8 or (symbol, index) not in lookup:
+            continue
+        px, py, w, h, u, v, s, t = lookup[symbol, index]
+        part = atlas.crop((int(u * atlas.width), int(v * atlas.height), int(s * atlas.width), int(t * atlas.height)))
+        if alpha < 1:
+            part.putalpha(part.getchannel('A').point(lambda value: round(value * alpha)))
+        x = origin[0] + UNIT * (tx + a * (px - w / 2) + c * (py - h / 2))
+        y = origin[1] + UNIT * (ty + b * (px - w / 2) + d * (py - h / 2))
+        sx = part.width / (w * det * UNIT)
+        sy = part.height / (h * det * UNIT)
+        inverse = (d * sx, -c * sx, (c * y - d * x) * sx, -b * sy, a * sy, (b * x - a * y) * sy)
+        out.alpha_composite(part.transform(out.size, Image.Transform.AFFINE, inverse, Image.Resampling.BICUBIC))
+        drawn += 1
+    if not drawn:
+        raise ValueError(f'{kanim}: no sprites in {pose}')
+    box = out.getbbox()
+    if not box:
+        raise ValueError(f'{kanim}: empty {pose}')
+    left, top, right, bottom = box
+    return out.crop(box), (left - origin[0]) / PIXELS, (top - origin[1]) / PIXELS
+
+
+def tinted(image, colour):
+    if not colour:
+        return image
+    rgb = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    bands = list(image.split())
+    for index, value in enumerate(rgb):
+        bands[index] = bands[index].point(lambda channel: channel * value // 255)
+    return Image.merge('RGBA', bands)
+
+
+def bake(root, spec):
+    kanim, pose, extra = spec
+    image, x, y = render(root, kanim, pose, extra.get('frame', 0))
+    image = tinted(image, extra.get('tint'))
+    return image, [x + extra.get('dx', 0), y, image.width / PIXELS, image.height / PIXELS]
+
+
+def vista_tiles(root):
+    """Composite the four SpriteRenderer set pieces the way the game does."""
+    from extractVistas import TAGS as VISTA_TAGS, composite, guid_index
+    guids = guid_index(root.parent)
+    out = []
+    for name, tag in VISTA_TAGS.items():
+        image, left, top = composite(root, root, name, guids)
+        # The prefab origin is the saved point: x right, y down from it.
+        out.append((tag, image, [left, -top, image.width / VISTA_PIXELS, image.height / VISTA_PIXELS]))
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('project', help='ExportedProject root (contains Assets)')
+    parser.add_argument('--check', action='store_true', help='compare the convention against the existing atlas')
+    parser.add_argument('--tags', default='', help='comma separated subset of ENTRIES')
+    parser.add_argument('--sheet', default='', help='write a QA contact sheet to this path')
+    args = parser.parse_args()
+    root = Path(args.project) / 'Assets'
+
+    if args.check:
+        legacy = json.loads((HERE / 'public/terrain/index.json').read_text(encoding='utf8'))['objects']
+        for tag, spec in CHECK.items():
+            old = legacy.get(tag)
+            kanim, pose, extra = spec
+            if not old:
+                print(f'{tag:26s} atlas none')
+                continue
+            rows = []
+            for candidate in poses(root, kanim):
+                try:
+                    _, [x, y, sx, sy] = bake(root, (kanim, candidate, extra))
+                except Exception:
+                    continue
+                score = abs(x - old[4]) + abs(y - old[5]) + abs(sx - old[6]) + abs(sy - old[7])
+                rows.append((score, candidate, x, y, sx, sy))
+            if not rows:
+                print(f'{tag:26s} FAILED no pose')
+                continue
+            score, candidate, x, y, sx, sy = min(rows)
+            print(f'{tag:26s} best={candidate:16s} err={score:.2f} mine x={x:+.2f} y={y:+.2f} {sx:.2f}x{sy:.2f}'
+                  f' | atlas x={old[4]:+.2f} y={old[5]:+.2f} {old[6]:.2f}x{old[7]:.2f}')
+        return
+
+    wanted = [t for t in args.tags.split(',') if t] or list(ENTRIES)
+    baked = []
+    for tag in wanted:
+        image, box = bake(root, ENTRIES[tag])
+        baked.append((tag, image, box))
+    baked.extend(vista_tiles(root))
+
+    slots, x, y, row_height = {}, 0, 0, 0
+    for tag, image, box in baked:
+        if x + image.width > ATLAS:
+            x, y, row_height = 0, y + row_height, 0
+        slots[tag] = (x, y, image.width, image.height, box)
+        x += image.width + 2
+        row_height = max(row_height, image.height + 2)
+    height = y + row_height
+    sheet = Image.new('RGBA', (ATLAS, height))
+    for tag, image, box in baked:
+        u, v, _, _, _ = slots[tag]
+        sheet.paste(image, (u, v))
+
+    dest = HERE / 'public/terrain'
+    sheet.save(dest / 'entities.webp', lossless=True, quality=100)
+    data = {tag: [u, v, w, h, round(box[0], 3), round(box[1], 3), round(box[2], 3), round(box[3], 3)]
+            for tag, (u, v, w, h, box) in slots.items()}
+    # Sheet bounds so tests and tooling can validate the rects without decoding the webp.
+    data['__size'] = [ATLAS, height]
+    (dest / 'entities.json').write_text(json.dumps(data, indent=1, sort_keys=True) + '\n', encoding='utf8')
+    print(f'{len(data)} sprites -> {dest / "entities.webp"} ({ATLAS}x{height})')
+    for tag in sorted(data):
+        if tag == '__size':
+            continue
+        _, _, _, _, bx, by, bsx, bsy = data[tag]
+        print(f'{tag:28s} x={bx:+.2f} y={by:+.2f} {bsx:.2f}x{bsy:.2f} cells')
+    if args.sheet:
+        columns, cell = 10, 132
+        rows = (len(baked) + columns - 1) // columns
+        grid = Image.new('RGBA', (columns * cell, rows * cell), (32, 32, 32, 255))
+        for index, (tag, image, _) in enumerate(baked):
+            scaled = image.copy()
+            scaled.thumbnail((cell - 10, cell - 10), Image.Resampling.LANCZOS)
+            grid.alpha_composite(scaled, (index % columns * cell + 5, index // columns * cell + 5))
+        grid.save(args.sheet)
+        print('sheet', args.sheet)
+
+
+if __name__ == '__main__':
+    main()
