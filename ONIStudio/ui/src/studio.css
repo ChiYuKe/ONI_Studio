@@ -48,6 +48,11 @@
   scrollbar-color: color-mix(in srgb, var(--muted) 55%, transparent) transparent;
 }
 #root { display: flex; flex-direction: column; height: 100dvh; min-width: 800px; color: var(--ink); background: var(--chrome); user-select: none; }
+/* The window chrome behind #root follows the theme: a stray compositor frame then
+   shows the theme colour instead of the old hard-coded near-black body. The html
+   rule keeps the pre-React paint dark, as the old inline body style did. */
+html { background: var(--chrome); }
+body { margin: 0; background: var(--chrome); }
 header, nav, button, label, b, h3 { display: flex; align-items: center; gap: 9px; }
 header, nav, h3 { padding: 0 16px; min-height: 48px; }
 nav, h3 { border-bottom: 1px solid var(--line); }
