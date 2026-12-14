@@ -80,7 +80,7 @@ function HistoryChart({days,metric,selected,hover}:{days:Day[],metric:typeof cha
         return <div key={i} className="colony-tick" style={{left:(ticks?100*(day-first)/(last-first):50)+'%'}}><span>{day}</span></div>
       })}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label={label+'（'+unit+'）'}>
-        <path d={plot.path} stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
+        <path d={plot.path} pathLength={1} stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
       </svg>
       {selected!==undefined&&point&&<div className="colony-cursor" style={{left:point.x+'%'}}/>}
       {point&&<i style={{left:point.x+'%',top:point.y+'%',background:color}}/>}
@@ -101,8 +101,9 @@ export function ColonySummary({name,summary}:{name:string,summary:ReturnType<typ
         <div className="colony-heading"><b>建筑</b><span>{rows.length} 种</span></div>
         <input type="search" placeholder="搜索建筑或 ID" aria-label="搜索建筑或 ID" value={query} onChange={e=>search(e.target.value)}/>
         <div className="colony-ranking">
-          {rows.map(({tag,count})=><div key={tag} title={tag}><BuildingIcon tag={tag}/><span>{buildingNames[tag]??tag}</span><strong>{number.format(count)}</strong>
-            <i style={{width:100*count/rows[0].count+'%'}}/></div>)}
+          {rows.map(({tag,count},index)=><div key={tag} title={tag} style={{animationDelay:Math.min(index,10)*22+'ms'}}>
+            <BuildingIcon tag={tag}/><span>{buildingNames[tag]??tag}</span><strong>{number.format(count)}</strong>
+            <i style={{width:100*count/rows[0].count+'%',animationDelay:Math.min(index,10)*22+'ms'}}/></div>)}
           {!rows.length&&<p>{buildings.length?'没有匹配的建筑':'暂无建筑记录'}</p>}
         </div>
       </div>

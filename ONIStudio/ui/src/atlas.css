@@ -38,6 +38,38 @@
     url('/sky/stars.webp') center / cover, #05040d;
   background-blend-mode:screen,screen,normal,normal;
 }
+/* Deep space keeps moving: an extra star layer drifts against the fixed one and
+   the nebula glow breathes, so an empty star map still reads as space. Both
+   layers sit behind the SVG grid and stop with the global 动画效果 switch. */
+.atlas-sky::before,
+.atlas-sky::after {
+  content:''; position:absolute; inset:-9%; z-index:-1; pointer-events:none;
+}
+.atlas-sky::before {
+  background:url('/sky/stars.webp') center / cover;
+  mix-blend-mode:screen; opacity:.42;
+  animation:
+    atlas-sky-drift 120s linear infinite alternate,
+    atlas-sky-twinkle 8s ease-in-out infinite;
+  will-change:transform;
+}
+.atlas-sky::after {
+  background:radial-gradient(ellipse 58% 26% at 52% 51%,#42749669,#222b7240 55%,transparent);
+  mix-blend-mode:screen;
+  animation:atlas-sky-breathe 24s ease-in-out infinite;
+}
+@keyframes atlas-sky-drift {
+  from { transform:translate3d(0,0,0) scale(1) }
+  to { transform:translate3d(-1.9%,-1%,0) scale(1.04) }
+}
+@keyframes atlas-sky-twinkle {
+  0%,100% { opacity:.3 }
+  50% { opacity:.52 }
+}
+@keyframes atlas-sky-breathe {
+  0%,100% { opacity:.55 }
+  50% { opacity:1 }
+}
 .sky-info {
   position:absolute; right:12px; bottom:12px; box-sizing:border-box;
   width:min(244px,calc(100% - 24px)); max-height:min(374px,calc(100% - 24px));

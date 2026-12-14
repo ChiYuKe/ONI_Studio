@@ -1,0 +1,81 @@
+/* Interface motion shared across the app. studio.css collapses every duration to
+   1ms when the 「动画效果」 setting in 常规 is off, so nothing below needs its own
+   guard. Everything here animates opacity and transform only: no scaling of text,
+   no filters, no masks, so each frame can stay on the compositor. */
+
+/* Pages and tab panels settle in when they mount. Deliberately short and shallow:
+   the whole panel becomes one composited layer while it fades, so it must not
+   linger, or a dropped frame turns into a visible flash. */
+@keyframes page-in { from { opacity:0; transform:translateY(2px) } }
+:is(.convert-page, .workpage, .preferences, .map-data, .colony-summary, .atlas-body,
+    .entity-editor, .storage-page) {
+  animation: page-in .14s ease-out both;
+}
+
+/* Lists opt in with .stagger so children appear in reading order. Only the first
+   dozen rows animate: promoting hundreds of layers at once is what makes the
+   compositor hitch, and rows this far down are out of sight anyway. */
+@keyframes item-in { from { opacity:0; transform:translateY(3px) } }
+.stagger > * { animation: item-in .26s cubic-bezier(.22,.7,.25,1) both }
+.stagger > :nth-child(2) { animation-delay:18ms }
+.stagger > :nth-child(3) { animation-delay:36ms }
+.stagger > :nth-child(4) { animation-delay:54ms }
+.stagger > :nth-child(5) { animation-delay:72ms }
+.stagger > :nth-child(6) { animation-delay:90ms }
+.stagger > :nth-child(7) { animation-delay:108ms }
+.stagger > :nth-child(8) { animation-delay:126ms }
+.stagger > :nth-child(9) { animation-delay:144ms }
+.stagger > :nth-child(10) { animation-delay:162ms }
+.stagger > :nth-child(11) { animation-delay:180ms }
+.stagger > :nth-child(12) { animation-delay:198ms }
+.stagger > :nth-child(n+13) { animation:none }
+
+/* Overlays. Two kinds are left untouched on purpose:
+   - dialogs, because a modal lives in the top layer together with its full-window
+     backdrop, and animating that surface repaints the whole webview;
+   - .color-popover, because it carries backdrop-filter and animating a blurred
+     backdrop surface is expensive and prone to flashing.
+   The menu bar, context menus, help sheet and tooltip animate cheaply. */
+@keyframes popup-in { from { opacity:0; transform:translateY(-4px) } }
+@keyframes bubble-in { from { opacity:0; transform:translateY(3px) } }
+@keyframes alert-in { from { opacity:0; transform:translate(-50%,8px) } }
+@keyframes overlay-in { from { opacity:0 } }
+
+:is(.popup, .animation-menu, .help) {
+  animation: popup-in .15s cubic-bezier(.22,.7,.25,1) both;
+}
+.bubble { animation: bubble-in .14s ease-out both }
+.error { animation: alert-in .24s cubic-bezier(.22,.7,.25,1) both }
+.preview-drop { animation: overlay-in .14s ease-out both }
+
+/* Charts: the trend line draws itself, then the marker pops in. Charts are
+   staggered a little so their repaints spread over several frames. */
+.colony-chart { --chart-delay:0ms }
+.colony-chart:nth-child(2) { --chart-delay:45ms }
+.colony-chart:nth-child(3) { --chart-delay:90ms }
+.colony-chart:nth-child(4) { --chart-delay:135ms }
+.colony-chart:nth-child(5) { --chart-delay:180ms }
+.colony-chart:nth-child(6) { --chart-delay:225ms }
+.colony-chart:nth-child(7) { --chart-delay:270ms }
+.colony-chart:nth-child(8) { --chart-delay:315ms }
+.colony-chart:nth-child(n+9) { --chart-delay:360ms }
+.colony-plot svg path {
+  stroke-dasharray:1; stroke-dashoffset:1;
+  animation:chart-draw .7s cubic-bezier(.22,.7,.25,1) var(--chart-delay) forwards;
+}
+@keyframes chart-draw { to { stroke-dashoffset:0 } }
+.colony-level, .colony-tick { animation:grid-in .45s ease-out both }
+@keyframes grid-in { from { opacity:0 } }
+.colony-plot i { animation:chart-dot .28s ease-out calc(var(--chart-delay) + 620ms) both }
+@keyframes chart-dot { from { opacity:0; transform:translate(-50%,-50%) scale(.35) } }
+
+/* Panels that swap their content instead of remounting the page. */
+.entity-fields, .library-detail > *, .storage-item { animation: item-in .22s cubic-bezier(.22,.7,.25,1) both }
+.library-stage img, .texture-view img { animation: item-in .22s ease-out both }
+details[open] > :not(summary), .layer-overlay > div { animation: item-in .18s ease-out both }
+
+/* Micro-interactions: hover and selection changes ease instead of snapping. */
+.navigation button svg { transition: background-color .12s, color .12s }
+.history button::before { transition: background-color .12s }
+.layer-row { transition: background-color .12s, color .12s }
+.map-table tbody td { transition: background-color .12s }

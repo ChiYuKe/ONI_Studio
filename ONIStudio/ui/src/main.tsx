@@ -13,6 +13,7 @@ import { GifExportDialog } from './GifExportDialog'
 import { ScmlExportDialog, type ScmlExportPrompt } from './ScmlExportDialog'
 import { initMotion } from './motion'
 import './studio.css'
+import './animations.css'
 
 import { Divider, native, useLayout } from './Shell'
 
@@ -164,7 +165,7 @@ function Workspace({asset: original, texture, busy, openFile, report, clear, scm
       <Divider side="left" panels={panels}/>
       <h3><Film/>动画列表<small>{query.trim() ? `${matches.length} / ` : ''}{asset?.banks.length ?? 0}</small></h3>
       <SearchField placeholder="搜索动画" disabled={!asset} value={query} onChange={search}/>
-      <section>
+      <section className="stagger">
         {asset && !matches.length && <p>未找到匹配的动画</p>}
         {matches.map((item,index) =>
           <button key={index} data-tip={item.name} aria-current={item === bank} onClick={() => {

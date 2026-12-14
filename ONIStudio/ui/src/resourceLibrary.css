@@ -67,13 +67,16 @@
 .library-list button[aria-current=true] { background:var(--library-selection); color:var(--ink); }
 .library-list button[aria-current=true]::before {
   content:''; position:absolute; left:0; height:26px; width:3px; border-radius:3px; background:var(--accent);
+  animation:library-mark .18s ease-out both;
 }
+@keyframes library-mark { from { opacity:0; transform:scaleY(.35) } }
 .resource-library .library-list [aria-current=true] svg, .library-list [aria-current=true] .library-kind { color:var(--accent); }
 .library-thumb {
   flex:0 0 46px; height:46px; display:grid; place-items:center; overflow:hidden;
   border-radius:6px; background-color:var(--library-soft); background-size:12px 12px;
 }
 .library-thumb img { width:46px; height:46px; padding:2px; object-fit:contain; }
+.library-thumb img { animation:item-in .2s ease-out both }
 .library-item { flex:1; min-width:0; font-size:14px; font-weight:500; }
 .library-item small { display:block; color:var(--muted); margin-top:2px; }
 .library-kind { font-size:12px; }

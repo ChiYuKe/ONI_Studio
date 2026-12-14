@@ -608,7 +608,7 @@ function AnimationList({name,sessions,saved,active,switchClip,add,rename,paste,r
           <FolderOpen/><strong data-tip={name}>{name}</strong>
         </button>}
     </div>
-    {expanded && <section aria-label="动画列表">{sessions.map(({current},index) => editing===index
+    {expanded && <section className="stagger" aria-label="动画列表">{sessions.map(({current},index) => editing===index
       ? <div key={index}>{input(index,current.bank.name)}</div>
       : <button key={index} ref={index === active ? selected : null} aria-current={index === active}
         data-row={index} onClick={()=>switchClip(index)} onDoubleClick={()=>action('rename',index)}>

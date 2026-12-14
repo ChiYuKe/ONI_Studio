@@ -191,6 +191,9 @@ function CatalogView({catalog, active, blocked, preview, send, setIndex}: {
   const [type, setType] = useState('')
   const [page, setPage] = useState(1)
   const [selected, select] = useState(0)
+  // Rows animate on page and filter changes, but not while the user types: the
+  // list remounts on every keystroke, and a cascade per keystroke reads as flicker.
+  const [enter, setEnter] = useState(true)
   const {sources, bundles, formats, text} = useMemo(() => ({
     sources: [...new Set(items.map(item => item.source))].filter(Boolean).sort(),
     bundles: [...new Set(items.map(item => item.bundle))].filter(Boolean).sort(),
@@ -216,6 +219,7 @@ function CatalogView({catalog, active, blocked, preview, send, setIndex}: {
     if (active) setIndex(index ?? -1)
   }, [active, index, setIndex])
   function go(next:number) {
+    setEnter(true)
     setPage(next)
     select(0)
   }
@@ -229,7 +233,7 @@ function CatalogView({catalog, active, blocked, preview, send, setIndex}: {
   return <div className="library-grid" hidden={!active}>
     <div className="library-browser">
       <div className="library-filters">
-        <SearchField placeholder="搜索名称或资源包" value={query} onChange={value => {search(value); go(1)}}/>
+        <SearchField placeholder="搜索名称或资源包" value={query} onChange={value => {search(value); go(1); setEnter(false)}}/>
         {sources.length > 1 && <LibraryFilter label="资源来源" all="全部来源" options={sources} value={source}
           change={key => {setSource(key); go(1)}}/>}
         {bundles.length > 0 && <LibraryFilter label="资源包" all="全部资源包" options={bundles} value={bundle}
@@ -237,7 +241,7 @@ function CatalogView({catalog, active, blocked, preview, send, setIndex}: {
         <LibraryFilter label="资源类型" all="全部类型" options={formats} value={type} format={key => types[key].label}
           change={key => {setType(key); go(1)}}/>
       </div>
-      {current ? <div className="library-list" key={JSON.stringify([page, term, source, bundle, type])}
+      {current ? <div className={'library-list' + (enter ? ' stagger' : '')} key={JSON.stringify([active, page, source, bundle, type])}
         onKeyDown={event => {
           const next = event.key === 'ArrowDown' ? selected + 1 : event.key === 'ArrowUp' ? selected - 1 : -1
           if (next < 0 || next >= visible.length) return

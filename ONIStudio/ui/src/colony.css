@@ -11,12 +11,20 @@
 }
 .colony-buildings input { background:var(--panel); color:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; width:100% }
 .colony-ranking { overflow:auto; padding-right:8px }
-.colony-ranking > div { display:flex; align-items:center; gap:10px; position:relative; padding:6px 0; border-bottom:1px solid var(--line) }
+.colony-ranking > div {
+  display:flex; align-items:center; gap:10px; position:relative; padding:6px 0;
+  border-bottom:1px solid var(--line); animation:colony-row-in .38s cubic-bezier(.22,.7,.25,1) both;
+}
+@keyframes colony-row-in { from { opacity:0; transform:translateX(-6px) } }
 .colony-ranking span { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .colony-ranking .building-icon { flex:none; width:32px; height:32px }
 .colony-ranking span.building-icon { background:url('/building-icons.webp') no-repeat; background-size:1024px auto }
 .colony-ranking svg.building-icon { padding:5px; color:var(--muted) }
-.colony-ranking i { position:absolute; bottom:0; left:0; height:2px; background:var(--accent) }
+.colony-ranking i {
+  position:absolute; bottom:0; left:0; height:2px; background:var(--accent);
+  transform-origin:left; animation:colony-bar-in .7s cubic-bezier(.22,.7,.25,1) both;
+}
+@keyframes colony-bar-in { from { transform:scaleX(0) } }
 .colony-history { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:max-content; gap:12px }
 .colony-chart { padding:14px; border:1px solid var(--line); border-radius:8px; background:var(--panel) }
 .colony-plot { height:165px; margin:22px 14px 22px 50px; position:relative; color:var(--muted); font-size:11px; cursor:crosshair }

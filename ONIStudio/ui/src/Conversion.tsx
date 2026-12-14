@@ -47,7 +47,7 @@ function SpriteTile({sprite, open}: {sprite: Sprite; open: () => void}) {
 }
 
 function SpriteGrid({sprites, open}: {sprites: Sprite[]; open: (sprite: Sprite) => void}) {
-  return <div className="sprite-grid">
+  return <div className="sprite-grid stagger">
     {sprites.map(sprite => <SpriteTile key={sprite.url ?? sprite.name} sprite={sprite} open={() => open(sprite)}/>)}
   </div>
 }
