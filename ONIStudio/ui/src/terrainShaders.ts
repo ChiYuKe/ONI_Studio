@@ -74,12 +74,6 @@ uniform sampler2D sceneColor;
 uniform sampler2D steam;
 uniform sampler2D liquids;
 uniform float scrollSpeeds[11];
-// Five travelling components, in world space. Water.mat sets speed 2 and height 5.
-float surfaceWave(float x){
-  float t=2.*seconds;
-  return .05*dot(sin(x*vec4(1.,1.7,2.3,3.5)+t*vec4(1.,-1.13,.83,-1.45)),vec4(.27,.30,.21,.14))
-    +.004*sin(5.1*x+1.68*t);
-}
 // Catmull-Rom over 4x4 cell centres. Combine the two positive middle
 // coefficients in each dimension with the sampler's bilinear filter.
 vec4 waterField(vec2 p){
@@ -103,23 +97,23 @@ float distort(float temperature){
   float phase=6.2832*y*mix(1.,.84,boil)+seconds*mix(1.,1.002,boil);
   return sin(phase*warm)*warm*mix(.018,.048,boil);
 }
-// Water.mat uses four focusing steps and Unity's _Time.x (seconds / 20).
+// Water.mat uses five steps for waves and four for caustics with Unity's _Time.x (seconds / 20).
 // Keep the phase in world cells so zoom and tiled exports share one pattern.
-float waterCaustics(vec2 wp){
-  vec2 phase=fract(wp*(1.17/20.))*6.2831853-250.;
+float waterFocus(vec2 wp,float frequency,float speed,int steps){
+  vec2 phase=fract(wp*(frequency/20.))*6.2831853-250.;
   vec2 ray=phase;
   float energy=1.;
-  for(int i=1;i<=4;i++){
-    float t=seconds*(1.21/20.)*(1.-3.5/float(i));
+  for(int i=1;i<=steps;i++){
+    float t=seconds*(speed/20.)*(1.-3.5/float(i));
     ray=phase+cos(t+vec2(-ray.x,ray.x))+sin(t+vec2(ray.y,-ray.y));
     vec2 slope=vec2(sin(t+ray.x),cos(t+ray.y))*200./phase;
     // Equivalent to 1 / length(1 / slope), including zero crossings.
     energy+=abs(slope.x*slope.y)*inversesqrt(max(dot(slope,slope),1e-12));
   }
-  float focus=1.17-pow(energy*.25,1.4);
+  float focus=1.17-pow(energy/float(steps),1.4);
   focus*=focus;
   focus*=focus;
-  return 1.2*focus*focus;
+  return focus*focus;
 }
 vec3 waterLight(vec2 wp,float depth,float shore){
   float t=1.21*seconds;
@@ -149,7 +143,7 @@ vec3 waterLight(vec2 wp,float depth,float shore){
     float d=crest/width;
     arc=sqrt(falloff)*envelope*(.63*exp(-d*d)+.52*exp(-.068*d*d));
   }
-  float caustics=waterCaustics(wp)*(.78+.22*depth)*(1.+.33*shafts)+1.04*arc;
+  float caustics=1.2*waterFocus(wp,1.17,1.21,4)*(.78+.22*depth)*(1.+.33*shafts)+1.04*arc;
   return (vec3(.29,.58,.64)*caustics+vec3(.048,.17,.22)*shafts)*(1.-.85*shore);
 }
 `
@@ -418,20 +412,24 @@ void main(){
   float gas=1.-field.r-field.g;
   float exposed=smoothstep(.0,.45,local.b);
   float value=pow(clamp(field.a,0.,1.),2.2)+field.r-gas;
-  value+=surfaceWave(pos.x)*exposed;
+  vec2 wp=vec2(pos.x,mapSize.y-pos.y);
+  // Waves affect the free surface only. Limit displacement on thin films.
+  if(exposed>0. && value<1.){
+    float wave=5.*waterFocus(wp,1.,2.,5);
+    value+=.48*wave/(.8+wave)*exposed*local.a;
+    // Let a shallow film reach above the irregular silhouette of its floor.
+    value+=exposed*(1.-smoothstep(.04,.32,local.a))*max(0.,field.r)*1.25;
+  }
   float range=mix(.04,.09,clamp((camera.w*.5-4.)/16.,0.,1.));
   float wet=smoothstep(.31-range,.31+range,value);
-  float rim=exposed*max(0.,wet-clamp(value,0.,1.)-abs(field.r));
-  if(rim>0.){
-    // Sample explicitly because adjacent fragments can exit early at rock edges.
-    vec2 dy=vec2(0.,.125);
-    float slope=textureLod(liquidMask,(pos+dy)/mapSize,0.).a-textureLod(liquidMask,(pos-dy)/mapSize,0.).a;
-    rim*=smoothstep(.0,.55,rim)*smoothstep(.0,.085,slope);
-  }
+  // The free boundary can face sideways under an overhang. A film on
+  // solid ground also has a free surface even where its alpha falls.
+  float air=max(0.,1.-local.r-local.g);
+  float boundary=max(exposed,smoothstep(.0,.16,air));
+  float rim=boundary*(1.-smoothstep(.31,1.,value));
   vec2 o=floor(pos-.5)+.5,uv=pos-o;
   vec2 f=smoothstep(vec2(0),vec2(1),uv);
   vec4 weights=vec4(1.-f.x,f.x,1.-f.x,f.x)*vec4(1.-f.y,1.-f.y,f.y,f.y);
-  vec2 wp=vec2(pos.x,mapSize.y-pos.y);
   float total=0.,depth=0.;
   Mixture blend=Mixture(vec3(0.),0.,0.,0.,0.,0.,0.,0.);
   ivec4 slices=ivec4(-1),upperSlices=ivec4(-1);
@@ -541,7 +539,7 @@ void main(){
     water+=.147*small*smoothstep(.178,1.,boil)+.298*large*smoothstep(.323,1.,boil);
   }
   vec3 sheen=mix(vec3(.98),dye,.18)+light*.18;
-  water=mix(water,sheen,clamp(rim*1.35,0.,1.));
+  water=mix(water,sheen,rim*.91);
   result=vec4(lines(mix(dry,water,wet)),1.);
 }`
 
