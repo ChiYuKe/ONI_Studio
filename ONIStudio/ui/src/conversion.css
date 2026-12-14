@@ -130,10 +130,8 @@
 }
 .frame-toggle[aria-checked=true] > span { background:var(--action); }
 .frame-toggle[aria-checked=true] > span::before { transform:translateX(14px); }
-@media (prefers-reduced-motion:no-preference) {
-  .frame-toggle > span { transition:background-color .15s; }
-  .frame-toggle > span::before { transition:transform .15s; }
-}
+.frame-toggle > span { transition:background-color .15s; }
+.frame-toggle > span::before { transition:transform .15s; }
 .sprite-frame { display:none; position:absolute; pointer-events:none; }
 .sprite-sheet[data-frames=true] .sprite-frame {
   display:block;

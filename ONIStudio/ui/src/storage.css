@@ -17,14 +17,12 @@
 .disk-readout strong { font-size:clamp(26px,3.8vh,32px); line-height:1.1; font-weight:800; letter-spacing:-.6px; }
 .disk-readout span { display:block; margin-top:2px; font-size:12px; font-weight:500; }
 .preferences .disk-ring svg { position:absolute; inset:0; width:100%; height:100%; fill:none; overflow:visible; }
-@media (prefers-reduced-motion: no-preference) {
-  .disk-arc { transition:stroke-dasharray .7s cubic-bezier(.22,.7,.25,1); }
-  .disk-ring[data-scanning=true] .disk-arc { animation:disk-pulse 1.2s ease-in-out infinite alternate; }
-  .disk-ring[data-scanning=false] .disk-readout, .disk-legend { animation:disk-reveal .35s ease-out .12s backwards; }
-  .disk-legend { animation-delay:.24s; }
-  @starting-style {
-    .disk-arc { stroke-dasharray:0 100; }
-  }
+.disk-arc { transition:stroke-dasharray .7s cubic-bezier(.22,.7,.25,1); }
+.disk-ring[data-scanning=true] .disk-arc { animation:disk-pulse 1.2s ease-in-out infinite alternate; }
+.disk-ring[data-scanning=false] .disk-readout, .disk-legend { animation:disk-reveal .35s ease-out .12s backwards; }
+.disk-legend { animation-delay:.24s; }
+@starting-style {
+  .disk-arc { stroke-dasharray:0 100; }
 }
 @keyframes disk-pulse { to { opacity:.55; } }
 @keyframes disk-reveal {

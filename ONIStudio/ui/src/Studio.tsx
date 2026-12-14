@@ -6,6 +6,7 @@ import './workspace.css'
 import { ResourceLibrary, useResourceActions, type ResourceState } from './ResourceLibrary'
 import { useTooltips } from './useTooltips'
 import { useAppearance } from './appearance'
+import { useMotion } from './motion'
 import { Preferences, type McpState, type ThemeMode } from './Preferences'
 import type { StorageState } from './Storage'
 import { Conversion, type ConversionOptions, type Sprite } from './Conversion'
@@ -65,6 +66,7 @@ export function Studio({children, maximized, openFile, openResource}: {
   const page = history.pages[history.index]
   const [previewMenu, setPreviewMenu] = useState<Menus[string]>([])
   const [sidebar, showSidebar] = useState(true)
+  const [motion, setMotion] = useMotion()
   const [state, update] = useState(initial)
   const [logs, setLogs] = useState<{log:string; target?:string}[]>([])
   const [reverse, setReverse] = useState(false)
@@ -211,7 +213,7 @@ export function Studio({children, maximized, openFile, openResource}: {
         report={log => setLogs(previous => [...previous.slice(-999), {log}])}/>}
       <ResourceLibrary active={page === '资源库'} state={state} send={send} library={resources.library}/>
       {page === '设置' && <Preferences appearance={appearance} storage={state} mcp={state.mcp}
-        {...{mode, theme, sidebar, showSidebar, pinned, paths, running, options, change, menus, send}}
+        {...{mode, theme, sidebar, showSidebar, pinned, paths, running, options, change, menus, send, motion, setMotion}}
         back={() => history.index ? travel(-1) : go('转换')}/>}
       {help && <div className="sheet help">
         <h2>{help}</h2>

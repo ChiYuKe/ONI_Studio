@@ -30,6 +30,18 @@
   --action: #2c67c5;
   color-scheme: light;
 }
+/* Motion switch, owned by the 「动画效果」 setting in 常规. When it is off, every
+   interface transition and keyframe finishes immediately; canvas previews keep
+   playing because they are drawn in script, not by CSS. */
+:root[data-motion=off] *,
+:root[data-motion=off] *::before,
+:root[data-motion=off] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0s !important;
+}
 * {
   box-sizing: border-box;
   scrollbar-width: thin;
@@ -81,9 +93,7 @@ header.resizable :is(.history, .menus, .editor-caption, .caption svg) { margin-b
 }
 .divider:hover::after { opacity: .55; }
 .divider:active::after { opacity: .9; }
-@media (prefers-reduced-motion: no-preference) {
-  .divider::after { transition: opacity .15s; }
-}
+.divider::after { transition: opacity .15s; }
 .options { display: flex; flex-direction: column; padding: 16px; gap: 14px; overflow: auto; }
 .options img { width: 100%; max-height: 180px; object-fit: contain; background: var(--stage); }
 .options strong { flex: none; }
@@ -283,4 +293,3 @@ select { margin-left: 8px; }
   .resource-info dl { row-gap: 6px; padding-bottom: 10px; }
 }
 @media (max-width: 980px) { header strong { display: none; } }
-@media (prefers-reduced-motion: reduce) { button { transition: none; } }

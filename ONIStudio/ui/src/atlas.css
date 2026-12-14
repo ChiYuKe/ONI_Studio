@@ -56,9 +56,7 @@
 .atlas-sky g { cursor:pointer }
 .atlas-sky image,.atlas-sky circle { pointer-events:none }
 /* ClusterMap's 0.75 rad/s cycle, starting a quarter cycle in and staggered by one second. */
-@media (prefers-reduced-motion: no-preference) {
-  .sky-planet { animation:sky-float 8.37758s cubic-bezier(.37,0,.63,1) infinite }
-}
+.sky-planet { animation:sky-float 8.37758s cubic-bezier(.37,0,.63,1) infinite }
 @keyframes sky-float {
   0%,100% { transform:translateY(.98px) }
   50% { transform:translateY(-2.28px) }

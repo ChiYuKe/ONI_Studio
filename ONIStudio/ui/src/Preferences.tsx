@@ -25,6 +25,7 @@ type Props = {
   appearance: Appearance
   mode: ThemeMode; theme: (mode: ThemeMode) => void
   sidebar: boolean; showSidebar: (visible: boolean) => void
+  motion: boolean; setMotion: (enabled: boolean) => void
   pinned: boolean; paths: Record<string,string>; running: boolean
   options: ConversionOptions; change: (options: ConversionOptions) => void
   menus: Menus; send: (action: string, field?: string) => void; back: () => void
@@ -42,7 +43,7 @@ function toggle(name: string, detail: string, checked: boolean, action: () => vo
       disabled={disabled} onClick={action}><span aria-hidden="true"/></button>}
 }
 
-export function Preferences({appearance, mode, theme, sidebar, showSidebar, pinned, paths, running,
+export function Preferences({appearance, mode, theme, sidebar, showSidebar, motion, setMotion, pinned, paths, running,
   options, change, menus, send, back, storage, mcp}: Props) {
   const [selected, select] = useState('常规')
   const [query, search] = useState('')
@@ -59,10 +60,14 @@ export function Preferences({appearance, mode, theme, sidebar, showSidebar, pinn
       () => change({...options, [key]:!options[key]}), running))
   }
   const categories: Category[] = [
-    {name:'常规', section:'应用', icon:Settings, description:'调整工作台的窗口行为和输出目录。', groups:[
+    {name:'常规', section:'应用', icon:Settings, description:'调整工作台的窗口行为、界面动效和输出目录。', groups:[
       {title:'窗口与导航', rows:[
         toggle('窗口置顶', '让 ONI Studio 保持在其他窗口上方', pinned, () => send('pin')),
         toggle('显示主侧栏', '在工作台左侧显示页面导航', sidebar, () => showSidebar(!sidebar))
+      ]},
+      {title:'界面效果', rows:[
+        toggle('动画效果', '为界面切换、弹层和加载加入过渡动效。关闭后立即呈现，动画预览等画布播放不受影响。',
+          motion, () => setMotion(!motion))
       ]},
       {title:'输出目录', rows:[folder('SCML 输出目录','forward'), folder('KAnim 输出目录','reverse')]}
     ]},
@@ -142,6 +147,7 @@ export function Preferences({appearance, mode, theme, sidebar, showSidebar, pinn
   const filtered = categories.map(category => ({...category, groups:category.groups.map(group => ({
     ...group, rows:group.rows.filter(row => matches([category.name, group.title, row.name, row.detail,
       row.name === '客户端配置' ? '连接帮助 MCP STDIO JSON 启动命令 工作目录 参数' : '',
+      row.name === '动画效果' ? '动效 过渡 动画 运动 性能 减少动画 motion animation transition' : '',
       row.name === '颜色模式' ? '界面主题' : ''].join(' ')))
   })).filter(group => group.rows.length)})).filter(category => category.groups.length ||
     (category.name === '存储空间' && matches('存储空间 储存空间 工作空间 磁盘 缓存 输入 输出 清理 临时文件 workspace')))

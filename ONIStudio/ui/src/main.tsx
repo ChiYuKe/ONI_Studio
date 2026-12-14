@@ -11,6 +11,7 @@ import { type Asset, type Bank } from './animation'
 import { usePreviewExport } from './usePreviewExport'
 import { GifExportDialog } from './GifExportDialog'
 import { ScmlExportDialog, type ScmlExportPrompt } from './ScmlExportDialog'
+import { initMotion } from './motion'
 import './studio.css'
 
 import { Divider, native, useLayout } from './Shell'
@@ -318,4 +319,5 @@ document.addEventListener('contextmenu', event => {
   event.preventDefault()
 })
 
+initMotion()
 createRoot(document.getElementById('root')!).render(location.search === '?advanced' ? <AnimationEditor/> : <App/>)

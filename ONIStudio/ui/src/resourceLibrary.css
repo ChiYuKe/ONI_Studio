@@ -111,9 +111,7 @@
   color:var(--muted); text-align:center; overflow:auto; overflow-wrap:anywhere; user-select:text;
 }
 .resource-library .library-empty > svg { width:32px; height:32px; stroke-width:1.4; }
-@media (prefers-reduced-motion:no-preference) {
-  .library-spinner { animation:library-spin 1s linear infinite; }
-}
+.library-spinner { animation:library-spin 1s linear infinite; }
 @keyframes library-spin { to { transform:rotate(360deg); } }
 @container (max-width:730px) {
   .library-heading { gap:8px 12px; }
