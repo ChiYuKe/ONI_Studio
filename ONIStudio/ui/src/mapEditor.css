@@ -1,3 +1,4 @@
+@property --phase-sweep { syntax:'<angle>'; inherits:false; initial-value:360deg }
 .terrain[hidden] { display:none }
 .map-overwrite {
   width:min(420px,90vw); margin:auto; padding:22px 24px; border-radius:16px;
@@ -121,16 +122,32 @@ i.element-icon { background:center/contain no-repeat; background-blend-mode:mult
 .resource-charts button[aria-pressed=true] { background:var(--selected); color:var(--accent) }
 .resource-charts h2 button { font-weight:400; color:var(--accent); width:auto }
 .phase-chart { display:flex; align-items:center; height:120px; gap:clamp(16px,3cqw,44px); padding:7px 1cqw 0 }
-.phase-ring { display:grid; grid-template:100% / 100%; place-items:center; width:100px; aspect-ratio:1; border-radius:50%; flex:none }
-.phase-ring b { display:grid; place-items:center; background:var(--chrome); width:72%; height:72%; border-radius:50%; font-size:15px }
+.phase-ring { display:grid; grid-template:100% / 100%; place-items:center; width:100px; aspect-ratio:1; border-radius:50%; flex:none; position:relative }
+.phase-fill { position:absolute; inset:0; border-radius:50% }
+/* The sweep is a rotating cover of the card colour rather than a mask: an
+   animated mask makes the compositor allocate an extra surface, which shows up
+   as a black flash on some WebView2 GPUs. This paints the same reveal. */
+.phase-cover {
+  position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from 0deg, transparent 0 var(--phase-sweep), var(--chrome) var(--phase-sweep));
+  animation:phase-sweep .9s cubic-bezier(.22,.7,.25,1) both;
+}
+@keyframes phase-sweep { from { --phase-sweep:0deg } }
+.phase-ring b { display:grid; place-items:center; background:var(--chrome); width:72%; height:72%; border-radius:50%; font-size:15px; position:relative; z-index:1 }
 .phase-chart > div + div { flex:1 }
-.phase-chart button { gap:7px; padding:4px 6px; height:23px }
+.phase-chart button { gap:7px; padding:4px 6px; height:23px; animation:phase-legend-in .42s cubic-bezier(.22,.7,.25,1) both }
+@keyframes phase-legend-in { from { opacity:0; transform:translateX(-8px) } }
 .phase-chart i { width:9px; height:9px; border-radius:3px }
 .phase-chart span { text-align:right; color:var(--muted) }
 .phase-chart b { width:55px; text-align:right; font-weight:500 }
 .heat-chart { display:flex; height:120px; gap:3px; padding-top:4px }
 .heat-chart button { flex:1; flex-direction:column; justify-content:end; gap:4px; color:var(--muted); font-size:11px }
-.heat-chart i { width:62%; max-width:52px; border-radius:4px 4px 0 0 }
+.heat-chart i {
+  width:62%; max-width:52px; border-radius:4px 4px 0 0; transform-origin:bottom;
+  animation:heat-grow .65s cubic-bezier(.22,.7,.25,1) both; transition:filter .15s;
+}
+.heat-chart button:hover i { filter:brightness(1.12) }
+@keyframes heat-grow { from { transform:scaleY(0) } }
 .heat-chart span { flex:none; color:var(--ink); font-size:12px }
 .resource-work { flex:1; min-height:0; grid-template-columns:minmax(0,1fr) clamp(280px,26cqw,340px); grid-template-rows:minmax(0,1fr) }
 .resource-work:has(.map-empty) { grid-template-columns:1fr }
@@ -159,3 +176,26 @@ i.element-icon { background:center/contain no-repeat; background-blend-mode:mult
 .phase-chart b { justify-content:flex-end }
 .phase-ring b { justify-content:center }
 .map-table td button { gap:0 }
+
+.template { display:flex; flex-direction:column; flex:1; min-height:600px; gap:12px; font-variant-numeric:tabular-nums }
+.template > .terrain-row { gap:10px; flex-wrap:wrap }
+.template h2 { margin:0; font-size:17px; color:var(--ink); overflow-wrap:anywhere }
+.template-head span { flex:1 1 240px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.template-head button { margin-left:auto }
+.template .terrain-body { flex:1; min-height:420px }
+.template-view .terrain-world { background:var(--stage); box-shadow:0 0 0 1px var(--line) }
+.template-view canvas { cursor:default }
+.template-tools { flex-wrap:nowrap }
+.template-tools > span { flex:1; min-width:0 }
+.template-tools button { padding:6px 8px; border-color:transparent }
+.template-palette { grid-template-columns:1fr; gap:2px; padding:10px; align-content:start }
+.template-palette strong { min-height:26px; padding:2px 4px; font-size:14px }
+.template-material {
+  display:flex; align-items:center; height:30px; width:100%; padding:2px 6px; gap:8px;
+  border:1px solid transparent; border-radius:6px; justify-content:space-between;
+}
+.template-material:hover { background:var(--hover) }
+.template-material span { flex:1; min-width:0; font-size:12px; text-align:left }
+.template-material b { flex:none; font-size:12px; font-weight:500; color:var(--muted) }
+.template-palette .element-icon, .template-palette .element-fallback { width:20px; height:20px }
+.template-palette .map-empty { grid-column:1/-1; padding:18px 6px; font-size:12px }

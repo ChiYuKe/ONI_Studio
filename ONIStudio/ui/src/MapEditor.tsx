@@ -5,7 +5,9 @@ import {ColonySummary} from './ColonySummary'
 import {EntityEditor} from './EntityEditor'
 import {openSave,writeSaveCopy} from './oniSave'
 import palette from './oniPalette.json'
-import iconFiles from './oniIcons.json'
+import {ElementIcon} from './ElementIcon'
+import {TemplateBoard} from './TemplateBoard'
+import {buildTemplate,type Template} from './template'
 import { useMemo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Pencil, Eraser, PaintBucket, Pipette, Undo2, Redo2, Grid2x2, Minus, Plus, FolderOpen, Save, ImageDown, ChevronDown, Check, TriangleAlert, Play, Pause } from 'lucide-react'
@@ -26,25 +28,18 @@ function download(blob:Blob, extension:string) {
 
 // Generated from ONI Save Lab's element and substance tables.
 const ids = palette.map(row=>Number(row[2]))
-// ONI Save Lab's native object icons, keyed by the full signed SimHash.
-const icons:Record<number,string> = iconFiles
-function ElementIcon({id,color}:{id:number,color:string}) {
-  const file = icons[id]
-  if (!file) return <i className="element-fallback" aria-hidden style={{backgroundColor:color}}/>
-  const url = './element-icons/'+file+'.webp'
-  // Shared liquid bottles and gas canisters have a neutral fill.
-  if (file===icons[1836671383] || file===icons[-1528777920]) {
-    const image = 'url('+url+')'
-    return <i className="element-icon" aria-hidden style={{backgroundImage:image,maskImage:image,backgroundColor:color}}/>
-  }
-  return <img className="element-icon" src={url} alt="" draggable={false}/>
-}
+const paletteRows = palette.map(([name,color,id,phase])=>({name:String(name),color:String(color),id:Number(id),phase:String(phase)}))
 const saveMaterials = [...palette.map(row=>[String(row[0]),String(row[1])]),['未知元素','#745778']]
 type Save = Awaited<ReturnType<typeof openSave>> & {name:string, generation:number,handle?:FileSystemFileHandle}
 const openPicker = (window as Window & {showOpenFilePicker?:(opts:object)=>Promise<FileSystemFileHandle[]>}).showOpenFilePicker
 async function pickSave() {
   if (!openPicker) throw Error('当前环境不支持覆盖，请保存副本')
   const [handle] = await openPicker.call(window,{types:[{description:'缺氧存档',accept:{'application/octet-stream':['.sav']}}]})
+  return handle
+}
+async function pickFile() {
+  if (!openPicker) return undefined
+  const [handle] = await openPicker.call(window,{types:[{description:'缺氧存档或模板',accept:{'application/octet-stream':['.sav','.yaml','.yml']}}]})
   return handle
 }
 function defaults(i:number) {
@@ -56,16 +51,18 @@ function defaults(i:number) {
 const mapTabs = ['概要','地图数据','实体','星球','星图'] as const
 type MapTab = typeof mapTabs[number]
 
-export function MapEditor({active,report}:{active:boolean,report:(message:string)=>void}) {
+export function MapEditor({active,report,publishMenu}:{active:boolean,report:(message:string)=>void,publishMenu?:(items:Menus[string])=>void}) {
   const [tab,show] = useState<MapTab>('地图数据')
   const [save,load] = useState<Save>()
+  const [template,setTemplate] = useState<{data:Template,name:string,size:number}>()
   const [busy,wait] = useState(false)
   const [dragging,drag] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   async function chooseFile() {
     if (!openPicker) return input.current!.click()
     try {
-      const handle = await pickSave()
+      const handle = await pickFile()
+      if (!handle) return
       await open(await handle.getFile(),handle)
     } catch (error) {
       if ((error as Error).name!=='AbortError') report('打开失败 · '+(error as Error).message)
@@ -73,22 +70,47 @@ export function MapEditor({active,report}:{active:boolean,report:(message:string
   }
   async function open(file:File,handle?:FileSystemFileHandle) {
     if (busy) return
-    if (!/\.sav$/i.test(file.name)) return report('请选择 .sav 存档文件')
-    if (save && !confirm('打开其他存档会关闭当前存档，未导出的修改将丢失。继续吗？')) return
+    const isSave = /\.sav$/i.test(file.name)
+    const isTemplate = /\.ya?ml$/i.test(file.name)
+    if (!isSave && !isTemplate) return report('请选择 .sav 存档或 .yaml 模板文件')
+    if (isSave && save && !confirm('打开其他存档会关闭当前存档，未导出的修改将丢失。继续吗？')) return
+    if (isTemplate && save && !confirm('打开模板会关闭当前存档，未导出的修改将丢失。继续吗？')) return
     wait(true)
-    report('正在解析存档…')
     try {
+      if (isTemplate) {
+        report('正在解析模板 '+file.name+'…')
+        if (file.size>32*1024*1024) throw Error('模板文件超过 32 MB')
+        const data = buildTemplate(await file.text(),paletteRows)
+        load(undefined)
+        setTemplate({data,name:file.name,size:file.size})
+        report('已打开模板 '+file.name+' · '+data.width+' × '+data.height+' · '+data.materials.reduce((total,row)=>total+row.count,0)+' 格')
+        return
+      }
+      report('正在解析存档…')
       const parsed = await openSave(file,ids)
       show('地图数据')
+      setTemplate(undefined)
       load({...parsed,name:file.name,handle,generation:(save?.generation??0)+1})
       report('已打开存档 '+file.name)
     } catch(error) { report('打开失败 · '+(error as Error).message+(save?'。仍显示之前的地图':'') ) }
     finally { wait(false) }
   }
-  const openButton = <button disabled={busy} aria-label="打开存档" data-tip="打开存档 (.sav)" onClick={()=>void chooseFile()}>
-    <FolderOpen/>{!save && '打开存档 .sav'}
+  // 重置只关闭当前存档，回到「地图编辑」起始页；窗口与菜单保持打开。
+  function reset() {
+    if ((!save && !template) || busy) return
+    if (save && !confirm('重置会关闭当前存档，未导出的修改将丢失。继续吗？')) return
+    drag(false)
+    load(undefined)
+    setTemplate(undefined)
+    report('已重置，可重新打开 .sav 存档或 .yaml 模板')
+  }
+  useEffect(()=>{
+    publishMenu?.([{text:'重置',action:(save || template) && !busy ? reset : undefined}])
+  },[save,template,busy,publishMenu])
+  const openButton = <button disabled={busy} aria-label="打开存档或模板" data-tip="打开存档 (.sav) 或模板 (.yaml)" onClick={()=>void chooseFile()}>
+    <FolderOpen/>{!save && !template && '打开存档 / 模板'}
   </button>
-  return <div className="workpage terrain-host" data-empty={!save} hidden={!active}
+  return <div className="workpage terrain-host" data-empty={!save && !template} hidden={!active}
     onDragOver={event => {
       event.preventDefault()
       const ready = !busy && event.dataTransfer.types.includes('Files')
@@ -103,31 +125,34 @@ export function MapEditor({active,report}:{active:boolean,report:(message:string
       drag(false)
       if (busy) return
       const files = event.dataTransfer.files
-      if (files.length !== 1) return report('请一次拖入一个 .sav 存档文件')
+      if (files.length !== 1) return report('请一次拖入一个 .sav 或 .yaml 文件')
       const file = files[0]
       const item = event.dataTransfer.items[0] as DataTransferItem & {getAsFileSystemHandle?:()=>Promise<FileSystemHandle|null>}
       const pending = item?.getAsFileSystemHandle?.()
       if (pending) void pending.catch(()=>null).then(handle=>open(file,handle?.kind==='file'?handle as FileSystemFileHandle:undefined))
       else void open(file)
     }}>
-    {dragging && <div className="terrain-drop"><FolderOpen/>松开以打开 .sav 存档</div>}
+    {dragging && <div className="terrain-drop"><FolderOpen/>松开以打开 .sav 存档或 .yaml 模板</div>}
     <div className="terrain-row">
-      <h1>{save ? '存档地图' : '地图编辑'}</h1>
+      <h1>{template ? '模板预览' : save ? '存档地图' : '地图编辑'}</h1>
       {save && <>
         <div className="atlas-tabs" role="group" aria-label="存档地图视图">
           {mapTabs.map(label=><button key={label} aria-pressed={tab===label} onClick={()=>show(label)}>{label}</button>)}
         </div>
         {(tab==='星球'||tab==='星图') && <span className="atlas-count">{save.cluster.planets.length} 颗星球 · {save.cluster.points.length} 处星图地点</span>}
       </>}
-      <input type="file" hidden ref={input} accept=".sav" onChange={e=>{
+      {template && <span className="atlas-count">{template.data.width} × {template.data.height} · {template.data.materials.length} 种材料 · {template.data.buildings.length} 建筑 · {template.data.entities.length} 实体</span>}
+      <input type="file" hidden ref={input} accept=".sav,.yaml,.yml" onChange={e=>{
         const source = e.target.files?.[0]
         e.target.value = ''
         if (source) void open(source)
       }}/>
-      {(!save || tab!=='地图数据') && openButton}
-      {!save && !busy && <span>或将 .sav 文件拖到此处</span>}
+      {(!save || tab!=='地图数据' || template) && openButton}
+      {!save && !template && !busy && <span>或将 .sav 存档 / .yaml 模板拖到此处</span>}
     </div>
     {save && <Board key={save.generation} save={save} tab={tab} openButton={openButton} log={report}/>}
+    {template && <TemplateBoard key={template.name+'|'+template.size} template={template.data} palette={paletteRows} visible={active && !busy}
+      file={{name:template.name,size:template.size}} report={report}/>}
   </div>
 }
 
@@ -737,10 +762,14 @@ function Overview({save,map,commit,cycle,changeCycle,actions,log}:{
       <section>
         <h2>全图构成 <small>按格数</small></h2>
         <div className="phase-chart">
-          <div className="phase-ring" style={{background:'conic-gradient('+shares.map(s=>s.stop).join(',')+')'}}>
+          <div className="phase-ring">
+            <span className="phase-fill" aria-hidden="true"
+              style={{background:'conic-gradient('+shares.map(s=>s.stop).join(',')+')'}}/>
+            <span className="phase-cover" aria-hidden="true"/>
             <b>{rows.length} 种</b>
           </div>
-          <div>{shares.map(({key,count})=><button key={key} aria-pressed={phase===key} onClick={()=>filter(phase===key?'':key)}>
+          <div>{shares.map(({key,count},index)=><button key={key} aria-pressed={phase===key}
+            style={{animationDelay:140+index*60+'ms'}} onClick={()=>filter(phase===key?'':key)}>
             <i style={{background:colors[key]}}/>{phases[key]}<span>{fmt(count)}</span><b>{pct(count/map.cells.length)}</b>
           </button>)}</div>
         </div>
@@ -751,7 +780,8 @@ function Overview({save,map,commit,cycle,changeCycle,actions,log}:{
         </h2>
         <div className="heat-chart">{bins.map((n,i)=><button key={i} disabled={!n} aria-pressed={bin===i}
           data-tip={bands[i]+' °C · '+fmt(n)+' 格，筛选包含该温区的元素'} onClick={()=>focusBand(bin===i?undefined:i)}>
-          <span>{fmt(n)}</span><i style={{background:heat[i],height:n?Math.max(3,n/Math.max(...bins)*75):0}}/>{bands[i]}
+          <span>{fmt(n)}</span><i style={{background:heat[i],height:n?Math.max(3,n/Math.max(...bins)*75):0,
+            animationDelay:i*45+'ms'}}/>{bands[i]}
         </button>)}</div>
       </section>
     </div>

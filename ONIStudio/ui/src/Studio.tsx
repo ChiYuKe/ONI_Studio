@@ -65,6 +65,7 @@ export function Studio({children, maximized, openFile, openResource}: {
   const [history, navigate] = useState<{pages: Page[]; index: number}>({pages:['转换'], index:0})
   const page = history.pages[history.index]
   const [previewMenu, setPreviewMenu] = useState<Menus[string]>([])
+  const [mapMenu, setMapMenu] = useState<Menus[string]>([])
   const [sidebar, showSidebar] = useState(true)
   const [motion, setMotion] = useMotion()
   const [state, update] = useState(initial)
@@ -172,7 +173,8 @@ export function Studio({children, maximized, openFile, openResource}: {
       {text:light ? '切换深色主题' : '切换浅色主题', action:() => theme(light ? 'dark' : 'light')},
       {text:pinned ? '取消置顶' : '窗口置顶', action:() => send('pin')}
     ],
-    ...(page === '预览' ? {操作: previewMenu} : page === '资源库' ? {操作: resources.menu} : {}),
+    ...(page === '预览' ? {操作: previewMenu} : page === '资源库' ? {操作: resources.menu}
+      : page === '地图编辑' ? {操作: mapMenu} : {}),
     帮助: [
       {text:'使用帮助', shortcut:'F1', action:() => explain('使用帮助')},
       {text:'显示键盘快捷键', shortcut:'Ctrl+/', action:() => explain('键盘快捷键')},
@@ -209,7 +211,7 @@ export function Studio({children, maximized, openFile, openResource}: {
         <h1>操作日志</h1><button disabled={running} onClick={() => setLogs([])}>清空日志</button>
         <pre className="sheet">{logs.map(item => item.log).join('\n') || '暂无操作记录'}</pre>
       </div>}
-      {history.pages.includes('地图编辑') && <MapEditor active={page === '地图编辑'}
+      {history.pages.includes('地图编辑') && <MapEditor active={page === '地图编辑'} publishMenu={setMapMenu}
         report={log => setLogs(previous => [...previous.slice(-999), {log}])}/>}
       <ResourceLibrary active={page === '资源库'} state={state} send={send} library={resources.library}/>
       {page === '设置' && <Preferences appearance={appearance} storage={state} mcp={state.mcp}
