@@ -6,7 +6,7 @@ import type {Bank} from './animation'
 export type PlantState={id?:number,trunk?:number,number?:number,maturity?:number,fruit?:number,state?:string}
 export type PlantPart={name:string,percent?:number,fruit?:string}
 export type PlantBank=Bank & {anchor?:[number,number,number,number,number,number]}
-export const plantTags=new Set(['gasgrass','seatree','foresttree','sealettuce','saltysticksplant'])
+export const plantTags=new Set(['gasgrass','seatree','foresttree','sealettuce','saltysticksplant','oxycoral','planktoncoral'])
 
 // Only the v20 state machine payload is decoded. The enclosing component has
 // its own length, so an older save can still use spatial branch matching.
@@ -29,7 +29,8 @@ export function readPlantComponent(plant:PlantState,name:string,data:Reader){
     const type=machines.string()
     machines.string()
     const state=machines.string(),params=machines.block(machines.int())
-    if(type==='StandardCropPlant+StatesInstance' || type==='SeaTreeRoot+Instance' || type==='SeaTreeBranch+Instance')plant.state=state
+    if(type==='StandardCropPlant+StatesInstance' || type==='SeaTreeRoot+Instance' || type==='SeaTreeBranch+Instance' ||
+      type==='OxyCoral+Instance')plant.state=state
     if(type!=='PlantBranch+Instance' && type!=='SeaTreeBranch+Instance')continue
     for(let k=params.int();k>0;k--){
       const entry=params.block(params.int())
@@ -43,7 +44,7 @@ export function readPlantComponent(plant:PlantState,name:string,data:Reader){
 }
 
 const slots=[[-1,0],[-1,1],[-1,2],[0,2],[1,2],[1,1],[1,0]]
-const maxGrowth:Record<string,number>={gasgrass:gasGrassCycles,foresttree:4.5,foresttreebranch:4.5,sealettuce:12,saltysticksplant:4,seatreebranch:3}
+const maxGrowth:Record<string,number>={gasgrass:gasGrassCycles,foresttree:4.5,foresttreebranch:4.5,sealettuce:12,saltysticksplant:4,seatreebranch:3,planktoncoral:4}
 const wilt=(fraction:number)=>fraction<.75?1:fraction<1?2:3
 
 // The game positions branch sprites at the parent's pivot even though the
@@ -87,6 +88,10 @@ export function plantPlacements(objects:Placement[]){
           percent:wilted || ready?undefined:fruit/3,fruit:name})
       }
       order=number??1
+    }else if(tag==='oxycoral'){
+      // The Flue Coral toggles its white bloom lines with the producing state.
+      // Wilted coral has a single frame; an unlit coral keeps the plain loop.
+      parts.push({name:wilted?'wilt':state==='root.producing'?'oxygen_idle_loop':'idle_loop'})
     }else{
       let prefix=''
       if(tag==='foresttreebranch'){

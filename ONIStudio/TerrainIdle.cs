@@ -16,6 +16,9 @@ internal sealed partial class LocalOniCatalog
         "foresttree" => "tree",
         "sealettuce" => "sea_lettuce",
         "saltysticksplant" => "salty_sticks",
+        // The DLC5 reef corals keep their animation files under separate names.
+        "oxycoral" => "thalassaire_coral",
+        "planktoncoral" => "parrotfish_coral",
         _ => null
     };
 
@@ -27,7 +30,7 @@ internal sealed partial class LocalOniCatalog
         var clipName = name + "_kanim";
         var motion = Items.FirstOrDefault(e => e.IsAnimation && e.Name.Equals(clipName, StringComparison.OrdinalIgnoreCase));
         if (motion == null) throw new InvalidDataException("缺少动画文件。");
-        if (tag is "seatree" or "foresttree" or "sealettuce" or "saltysticksplant")
+        if (tag is "seatree" or "foresttree" or "sealettuce" or "saltysticksplant" or "oxycoral" or "planktoncoral")
             return ReadPlantBanks(tag, motion, token);
         if (!bodyBuilds.TryGetValue(name + "_build_kanim", out var body))
             throw new InvalidDataException("缺少待机动画或身体图集。");
@@ -80,6 +83,7 @@ internal sealed partial class LocalOniCatalog
             token.ThrowIfCancellationRequested();
             var name = bank.Name;
             if (bank.Frames.Count == 0 || !(name.EndsWith("idle_full", StringComparison.Ordinal) ||
+                name.EndsWith("idle_loop", StringComparison.Ordinal) ||
                 name.EndsWith("grow", StringComparison.Ordinal) || name.Contains("wilt", StringComparison.Ordinal) ||
                 name is "branch_idle" or "end_branch_idle" or "bulb_meter_ready")) continue;
             // The meter target is a transform only. KAnimLink places the fruit there.

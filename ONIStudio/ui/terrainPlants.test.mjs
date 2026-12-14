@@ -70,3 +70,26 @@ test('gas grass uses the saved growth stage and holds the final wilt pose',async
   }
   assert.equal(parts[3].percent,.4)
 })
+
+test('reef corals pick their bank from the saved state instead of the atlas frame',()=>{
+  const state={}
+  const coral=Buffer.concat([int(0),text('OxyCoral+Instance'),int(-1),text('root.producing'),block(int(0))])
+  readPlantComponent(state,'StateMachineController',new Reader(Buffer.concat([int(20),block(int(1),coral)])))
+  assert.equal(state.state,'root.producing')
+
+  const parts=plantPlacements([
+    at('oxycoral',1.5,20,{state:'root.producing'}),
+    at('oxycoral',2.5,20,{state:'root.noProducing.noLight'}),
+    at('oxycoral',3.5,20,{state:'root.noProducing.wilted'}),
+    at('planktoncoral',4.5,20,{state:'root.alive.fruiting',maturity:4}),
+    at('planktoncoral',5.5,20,{state:'root.alive.wilting',maturity:1}),
+    at('planktoncoral',6.5,20,{state:'root.alive.idle',maturity:2})
+  ]).map(o=>o.renderPlant.parts)
+  assert.deepEqual(parts.map(part=>part.map(p=>p.name)),
+    [['oxygen_idle_loop'],['idle_loop'],['wilt'],['idle_full'],['wilt1'],['grow']])
+  // The Flue Coral reports no maturity: both of its live states loop the bank.
+  assert.equal(plantFrame(parts[0][0],126),undefined)
+  assert.equal(plantFrame(parts[1][0],112),undefined)
+  // The Starnacle is a standard crop, so growth still selects a single frame.
+  assert.equal(plantFrame(parts[5][0],5),2)
+})

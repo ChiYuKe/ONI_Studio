@@ -10,8 +10,44 @@ public sealed class TerrainIdleTests(ITestOutputHelper log)
     {
         Assert.Equal("pincher", LocalOniCatalog.TerrainMotion("crab"));
         Assert.Equal("drecko", LocalOniCatalog.TerrainMotion("drecko"));
+        Assert.Equal("thalassaire_coral", LocalOniCatalog.TerrainMotion("oxycoral"));
+        Assert.Equal("parrotfish_coral", LocalOniCatalog.TerrainMotion("planktoncoral"));
         Assert.Null(LocalOniCatalog.TerrainMotion("unknown"));
         Assert.Null(LocalOniCatalog.TerrainMotion("../hatch"));
+    }
+
+    // The reef corals use plant banks that the terrain renderer keys by name, so
+    // both loops the Flue Coral switches between must survive the bank filter.
+    [Fact]
+    public void InstalledCoralBanksKeepTheirIdleLoopsWhenConfigured()
+    {
+        var root = Environment.GetEnvironmentVariable("KANIM_ONI_ROOT");
+        if (string.IsNullOrEmpty(root)) return;
+        if (root == "auto") root = LocalOniCatalog.FindInstall();
+        Assert.NotNull(root);
+        var catalog = new LocalOniCatalog(root, default);
+        static Dictionary<string, int> Banks(string json)
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.GetProperty("terrainIdle").GetProperty("banks").EnumerateArray()
+                .ToDictionary(b => b.GetProperty("name").GetString()!, b => b.GetProperty("frames").GetArrayLength());
+        }
+
+        if (!catalog.Items.Any(item => item.Name == "thalassaire_coral_kanim") ||
+            !catalog.Items.Any(item => item.Name == "parrotfish_coral_kanim")) return;
+
+        var flue = Banks(catalog.ReadTerrainIdle("oxycoral", default));
+        Assert.True(flue["oxygen_idle_loop"] > 1);
+        Assert.True(flue["idle_loop"] > 1);
+        Assert.Equal(1, flue["wilt"]);
+        Assert.True(flue["grow"] > 1);
+        Assert.DoesNotContain("grow_pst", flue.Keys);
+
+        var starnacle = Banks(catalog.ReadTerrainIdle("planktoncoral", default));
+        Assert.True(starnacle["idle_full"] > 1);
+        Assert.True(starnacle["grow"] > 1);
+        foreach (var name in new[] { "wilt1", "wilt2", "wilt3" }) Assert.Equal(1, starnacle[name]);
+        log.WriteLine($"oxycoral: {flue.Count} banks, planktoncoral: {starnacle.Count} banks");
     }
 
     [Fact]
