@@ -11,10 +11,43 @@ const attributes:Record<string,string>={Immunity:'免疫',PowerTinker:'电力调
   SpaceNavigation:'太空驾驶',Construction:'建造',Digging:'挖掘',Machinery:'机械',Athletics:'运动',
   Learning:'科学',Cooking:'烹饪',Caring:'医疗',Strength:'力量',Art:'创造力',Botanist:'农业',
   Ranching:'畜牧',LifeSupport:'生命维持',Toggle:'操作开关'}
-const species:Record<string,string>={Hatch:'哈奇',Pacu:'帕库鱼',Crab:'抛壳蟹',LightBug:'发光虫',
-  Squirrel:'树鼠',Puft:'喷浮飞鱼',Drecko:'毛鳞壁虎',Oilfloater:'浮油生物',Mole:'锹环田鼠',
-  PacuCleaner:'吞水鱼',PacuTropical:'热带帕库鱼',PuftAlpha:'喷浮飞鱼王子',BeeHive:'蜂巢',
-  PufferFish:'河豚',ParrotFish:'鹦嘴鱼',Snail:'蜗牛',SeaHorse:'海马',SeaTurtle:'海龟',Squid:'鱿鱼'}
+// 物种中文名取自游戏中文语言包 strings_preinstalled_zh_klei.po，即
+// STRINGS.CREATURES.SPECIES.<物种>[.VARIANT_<变种>].NAME / .BABY.NAME（已去掉 <link> 标记）。
+// 键是存档里的 prefab 标识，值是 [成年体, 幼体]；没有幼体的物种沿用成年体名称。
+const species:Record<string,[string,string]>={
+  AlgaeStego:['叶块兽','叶块兽幼崽'],Bee:['辐射蜂','辐射蜂幼虫'],BeeHive:['辐射蜂巢','辐射蜂巢'],
+  Butterfly:['拟蛾','拟蛾'],Chameleon:['逸蜥','逸蜥幼崽'],Clam:['巨钳蚌','巨钳蚌'],
+  Crab:['抛壳蟹','抛壳蟹幼体'],CrabFreshWater:['沙泥蟹','沙泥蟹幼体'],CrabWood:['木壳蟹','木壳蟹幼体'],
+  DieselMoo:['魁梧海牛','魁梧海牛'],DivergentBeetle:['甜素甲虫','甜素甲虫幼虫'],
+  DivergentWorm:['虫果果虫','虫果果虫幼虫'],Drecko:['毛鳞壁虎','毛鳞壁虎幼崽'],
+  DreckoPlastic:['滑鳞壁虎','滑鳞壁虎幼崽'],GlassDeer:['碎晶狐鹿','碎晶狐鹿幼崽'],
+  Glom:['疫病章鱼','疫病章鱼'],GoldBelly:['皇犸兔','皇犸兔幼崽'],
+  Hatch:['好吃哈奇','好吃哈奇幼崽'],HatchHard:['石壳哈奇','石壳哈奇幼崽'],
+  HatchMetal:['光滑哈奇','光滑哈奇幼崽'],HatchVeggie:['草质哈奇','草质哈奇幼崽'],
+  IceBelly:['绒犸兔','绒犸兔幼崽'],LightBug:['发光虫','发光虫幼虫'],
+  LightBugBlack:['深渊虫','深渊虫幼虫'],LightBugBlue:['天蓝虫','天蓝虫幼虫'],
+  LightBugCrystal:['光耀虫','光耀虫幼虫'],LightBugOrange:['阳光虫','阳光虫幼虫'],
+  LightBugPink:['珊瑚虫','珊瑚虫幼虫'],LightBugPurple:['皇家虫','皇家虫幼虫'],
+  LightBugRadioactive:['电离虫','电离虫幼虫'],Mole:['锹环田鼠','锹环田鼠幼崽'],
+  MoleDelicacy:['珍馐田鼠','珍馐田鼠幼崽'],Moo:['释气海牛','释气海牛'],
+  Mosquito:['蚋虱','蚋虱幼虫'],Oilfloater:['浮油生物','浮油生物幼体'],
+  OilfloaterDecor:['长毛浮油生物','长毛浮油生物幼体'],OilfloaterHighTemp:['熔岩浮油生物','熔岩浮油生物幼体'],
+  Pacu:['帕库鱼','帕库鱼苗'],PacuCleaner:['大嘴鱼','大嘴鱼苗'],PacuTropical:['热带帕库鱼','热带帕库鱼苗'],
+  ParrotFish:['灯喙鱼','灯喙鱼苗'],PrehistoricPacu:['颚鱼','颚鱼苗'],PufferFish:['鼓气鱼','鼓气鱼苗'],
+  Puft:['喷浮飞鱼','喷浮飞鱼幼体'],PuftAlpha:['贵族飞鱼','贵族飞鱼幼体'],
+  PuftBleachstone:['洁净飞鱼','洁净飞鱼幼体'],PuftOxylite:['厚壳飞鱼','厚壳飞鱼幼体'],
+  Raptor:['霸王鹦','霸王鹦幼鸟'],SeaFairy:['藻蝌蚪','藻蝌蚪'],SeaHorse:['海马','海马鱼苗'],
+  SeaTurtle:['矿甲龟','矿甲龟幼体'],Seal:['栓角海豹','栓角海豹幼崽'],Shockworm:['闪电虫','闪电虫'],
+  Snail:['缓螺','缓螺幼体'],SnailIron:['金螺','金螺幼体'],Squid:['彩斑鱿','彩斑鱿幼体'],
+  Squirrel:['树鼠','树鼠幼崽'],SquirrelAquatic:['树鼠鱼','树鼠鱼幼崽'],
+  SquirrelHug:['毛绒树鼠','毛绒树鼠幼崽'],Staterpillar:['电弧蛞蝓','电弧蛞蝓幼体'],
+  StaterpillarGas:['烟雾蛞蝓','烟雾蛞蝓幼体'],StaterpillarLiquid:['海绵蛞蝓','海绵蛞蝓幼体'],
+  Stego:['尖块兽','尖块兽幼崽'],Urchin:['针胆','针胆'],WoodDeer:['狐鹿','狐鹿幼崽']}
+// 幼体 prefab 标识一律是成年标识加 Baby 后缀，例如 PacuBaby、LightBugOrangeBaby。
+function speciesName(tag:string){
+  const baby=tag.endsWith('Baby'),names:[string,string]|undefined=species[baby?tag.slice(0,-4):tag]
+  return names?.[baby?1:0]??tag
+}
 
 export type EntityChanges=ReadonlyMap<number,string>
 type Stat={id:string,label:string,unit:string,max:number,level:boolean,offset:number,value:number}
@@ -88,9 +121,7 @@ export function readEntities(bytes:Uint8Array,templates:Templates){
           const accessories=components.get('Accessorizer')
           const face=identity&&accessories?readFace(accessories,templates):undefined
           if(!identity&&!components.has('CreatureBrain'))break // same prefab throughout this group
-          const base=tag.replace(/Baby$/,'')
-          const name=identity?fields(identity,templates,'MinionIdentity').get('name'):
-            Object.hasOwn(species,base)?species[base]+(base===tag?'':'幼崽'):tag
+          const name=identity?fields(identity,templates,'MinionIdentity').get('name'):speciesName(tag)
           items.push({id,tag,face,components:records,name:String(name||tag),kind:identity?'复制人':'动物',x,y,stats:statsFor(components,templates)})
         }
       }catch{error='部分实体格式不受支持，已跳过'}
