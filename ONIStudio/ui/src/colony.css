@@ -1,0 +1,31 @@
+.colony-summary { font-size:13px; font-variant-numeric:tabular-nums; color:var(--ink); display:flex; flex-direction:column; flex:1; min-height:0 }
+.colony-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; color:var(--muted) }
+.colony-heading b { font-size:15px; color:var(--ink); overflow-wrap:anywhere }
+.colony-heading strong { color:var(--ink); display:inline }
+.colony-chart .colony-heading > span { flex:none; display:inline; white-space:normal }
+.colony-grid { display:grid; grid-template-columns:clamp(210px,22%,310px) minmax(0,1fr); gap:16px; margin-top:14px; align-items:start; min-height:0; overflow:auto; overscroll-behavior:contain }
+.colony-buildings { display:flex; flex-direction:column; gap:12px; min-height:0 }
+@media(min-width:681px){
+  .colony-grid { flex:1; grid-template-rows:minmax(0,1fr); align-items:stretch; overflow:hidden }
+  .colony-history { overflow:auto; align-content:start; padding-right:6px }
+}
+.colony-buildings input { background:var(--panel); color:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; width:100% }
+.colony-ranking { overflow:auto; padding-right:8px }
+.colony-ranking > div { display:flex; align-items:center; gap:10px; position:relative; padding:6px 0; border-bottom:1px solid var(--line) }
+.colony-ranking span { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.colony-ranking .building-icon { flex:none; width:32px; height:32px }
+.colony-ranking span.building-icon { background:url('/building-icons.webp') no-repeat; background-size:1024px auto }
+.colony-ranking svg.building-icon { padding:5px; color:var(--muted) }
+.colony-ranking i { position:absolute; bottom:0; left:0; height:2px; background:var(--accent) }
+.colony-history { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:max-content; gap:12px }
+.colony-chart { padding:14px; border:1px solid var(--line); border-radius:8px; background:var(--panel) }
+.colony-plot { height:165px; margin:22px 14px 22px 50px; position:relative; color:var(--muted); font-size:11px; cursor:crosshair }
+.colony-summary .colony-plot svg { width:100%; height:100%; overflow:visible; position:absolute; inset:0 }
+.colony-level { position:absolute; width:100%; border-top:1px solid var(--line) }
+.colony-level span { position:absolute; right:calc(100% + 8px); transform:translateY(-50%); white-space:nowrap }
+.colony-tick,.colony-cursor { position:absolute; height:100%; border-left:1px solid var(--line) }
+.colony-tick span { position:absolute; top:calc(100% + 7px); transform:translateX(-50%) }
+.colony-cursor { border-color:var(--muted); pointer-events:none }
+.colony-plot i { position:absolute; width:7px; height:7px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none }
+@media(max-width:1080px){ .colony-history { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:680px){ .colony-grid { grid-template-columns:minmax(0,1fr) } .colony-buildings { max-height:260px } }

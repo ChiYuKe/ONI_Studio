@@ -1,0 +1,382 @@
+import {flowRadius,pressureByte,updateGasField} from './gasField'
+import {vertex,terrain,sprite,liquid} from './terrainShaders'
+import {liquidHeight,updateDepth,updateLiquidMask} from './liquidField'
+import {meshDecor} from './meshDecor'
+import {loadIdle,type IdlePose} from './terrainIdle'
+import {plantKey,plantPlacements} from './terrainPlants'
+import {foundationCells,tileMain,tiles} from './terrainFoundations'
+import {spriteLayer} from './terrainLayers'
+import type {Placement} from './scenery'
+import {hasWaterCaustics,liquidHeat,scrollSpeeds,type TerrainClock} from './terrainPlayback'
+import palette from './oniPalette.json'
+import type {openSave} from './oniSave'
+import type {Terrain} from './terrain'
+
+type Source=Awaited<ReturnType<typeof openSave>>
+// Render-only material: preserve the editor's unknown-element round-trip.
+const waste=palette.length+1
+type Art={material:Record<string,number>,background:number,objects:Record<string,number[]>}
+const doorFrames={sealed:0,closed:1,open:2,locked:3}
+async function bitmap(name:string,ext='webp',folder='terrain') {
+  const image=new Image()
+  image.src=`./${folder}/${name}.${ext}`
+  await image.decode()
+  return image
+}
+type UnityData={
+  colors:number[][],masks:number[][][],perm:number[],
+  materials:Record<string,[number,number,number,number[][]]>
+}
+function loadAtlas(){
+  return Promise.all([fetch('./terrain/index.json').then(r=>r.json() as Promise<Art>),bitmap('rock'),bitmap('objects'),
+    fetch('./terrain/unity.json').then(r=>r.json() as Promise<UnityData>),bitmap('masks','png'),bitmap('steam'),bitmap('liquids'),
+    bitmap('pod','png').catch(()=>null),bitmap('mesh','png').catch(()=>null),bitmap('stars','webp','sky').catch(()=>null),
+    bitmap('poiDoor','png').catch(()=>null),bitmap('shine'),
+    fetch('./terrain/shine.json').then(r=>r.json() as Promise<Record<string,number[]>>),
+    bitmap('artifacts'),fetch('./terrain/artifacts.json').then(r=>r.json() as Promise<Record<string,number>>)])
+}
+let images:ReturnType<typeof loadAtlas>|undefined
+export function loadArtwork(){
+  return images??=loadAtlas().catch(error=>{images=undefined;throw error})
+}
+
+// GroundRenderer.GetStaticRandom samples 2D simplex at integer Unity world coordinates.
+function variant(x:number,y:number,perm:number[]){
+  const f=(x+y)*.3660254038,i=Math.floor(x+f),j=Math.floor(y+f)
+  const g=.2113248654,u=x-i+(i+j)*g,v=y-j+(i+j)*g
+  function corner(a:number,b:number,dx:number,dy:number){
+    const t=.5-a*a-b*b
+    if(t<=0)return 0
+    const h=perm[(i+dx+perm[(j+dy)&255])&255]%12
+    const dot=h<4?((h&1)?-a:a)+((h&2)?-b:b):((h&1)?-1:1)*(h<8?a:b)
+    return t*t*t*t*dot
+  }
+  const mid=u>v?corner(u-1+g,v+g,1,0):corner(u+g,v-1+g,0,1)
+  return Math.min(255,Math.max(0,Math.floor(128+8960*(corner(u,v,0,0)+mid+corner(u-1+2*g,v-1+2*g,1,1)))))
+}
+
+function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<typeof loadArtwork>>,poses?:Map<string,IdlePose>) {
+  const [art,,image,unity,,,,podImage,mesh,,poiDoor,,,,artifactSlots]=assets
+  const list:number[]=[],width=source.map.width
+  const faces:number[]=[],decor:number[]=[]
+  const noise=(x:number,y:number)=>variant(x,y,unity.perm)/255
+  const blocks=new Map<number,string>()
+  for (const o of objects) if(tiles[o.tag]) blocks.set(Math.floor(o.row)*width+Math.floor(o.x),o.tag)
+  let dupe=0
+  for (const o of [...objects].sort((a,b)=>spriteLayer(a)-spriteLayer(b))) {
+    const tile=tiles[o.tag]
+    const plant=o.renderPlant
+    const parts=plant?plant.parts.map(p=>poses?.get(plantKey(plant.tag,p))):[poses?.get(o.tag)]
+    for(const pose of parts){
+      if(!pose)continue
+      const {left,top,size,first,count,fps}=pose
+      const offset=Math.floor(noise(Math.floor(o.x),Math.floor(o.row))*count)
+      list.push(o.x+(o.orientation===5?-left-size:left),o.row+top,size,size,first,count,fps,offset,o.orientation,-1)
+    }
+    // The fallback atlas already contains a complete canopy, once per trunk.
+    if(parts.some(Boolean) || o.tag==='foresttreebranch' || o.tag==='seatreebranch')continue
+    if(o.tag==='headquarters' && o.facade==='permit_hqbase_aquatic' && podImage){
+      list.push(o.x-1.75,o.row-4.25,4.5,4.5,0,0,1,1,0,3)
+      continue
+    }
+    if(tile==='mesh' && mesh){
+      const x=Math.floor(o.x),y=Math.floor(o.row)
+      const same=(dx:number,dy:number)=>Number(x+dx>=0 && x+dx<width && blocks.get((y+dy)*width+x+dx)===o.tag)
+      const mask=same(-1,0)+2*same(1,0)+4*same(0,-1)+8*same(0,1)+16*same(-1,-1)+32*same(1,-1)+64*same(-1,1)+128*same(1,1)
+      meshDecor(o.x,o.row,mask,noise,source.map.height).forEach(([u,v,w,h,dx,dy,sx,sy],i)=>{
+        const target=i===0?faces:decor
+        target.push(o.x+dx,o.row+dy,sx,sy,(u+.5)/mesh.width,(v+.5)/mesh.height,(w-1)/mesh.width,(h-1)/mesh.height,0,i===0?4:5)
+      })
+      continue
+    }
+    if(o.tag==='poibunkerexteriordoor' && poiDoor){
+      const frame=doorFrames[o.doorPose??'sealed']
+      list.push(o.x-1,o.row-2.5,2,3,frame/4,0,.25,1,o.orientation,6)
+      continue
+    }
+    const tag=o.tag==='poibunkerexteriordoor'?'poidoorinternal':o.tag
+    const r=art.objects[tile?'tiles_'+tile:tag==='minion'?'minion'+(1+dupe++%4):tag]
+    if(!Array.isArray(r)) continue
+    let [u,v,w,h,x,y,sx,sy]=r
+    if(tile){
+      const i=Math.floor(o.row)*width+Math.floor(o.x)
+      const same=(offset:number)=>Number(blocks.get(i+offset)===o.tag)
+      const l=same(-1),right=same(1),up=same(-width),down=same(width)
+      u+=4+104*(down+2*right)+16*l
+      v+=4+104*(l+2*up)+16*up
+      w=96-16*(l+right);h=96-16*(up+down)
+      x=-.5-.25*(1-l);y=-1-.25*(1-up);sx=w/64;sy=h/64
+    }else if(o.orientation===1 || o.orientation===3){
+      // Rotate around the saved pivot cell, not the centre of the cropped image.
+      const sign=o.orientation===1?1:-1
+      const cx=x+sx/2,cy=y+sy/2+.5
+      x=-sign*cy-sy/2;y=sign*cx-sx/2-.5
+      ;[sx,sy]=[sy,sx]
+    }
+    // Grid.SceneLayer.TileMain (30) and TileFront (31) sit above Ground (29).
+    const target=(tile && tile!=='glass') || tileMain.has(o.tag)?faces:list
+    target.push(o.x+x,o.row+y,sx,sy,(u+.5)/image.width,(v+.5)/image.height,(w-1)/image.width,(h-1)/image.height,
+      o.orientation,tile?1:o.tag==='headquarters'?2:0)
+    const slot=o.displayItem && artifactSlots[o.displayItem]
+    if(typeof slot==='number'){
+      // Both pedestal configs use a 1.2-cell lift. The baked pivot is (2,3) in a 4-cell tile.
+      list.push(o.x-2,o.row-1.2-3,4,4,(slot%8)/8,Math.floor(slot/8)/9,1/8,1/9,0,7)
+    }
+  }
+  return {objects:new Float32Array(list),foreground:new Float32Array(faces.concat(decor))}
+}
+
+export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:number)=>number[],assets:Awaited<ReturnType<typeof loadArtwork>>,clock:TerrainClock) {
+  const gl=el.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
+  if(!gl) throw Error('WebGL 2 不可用')
+  const [art,rocks,objects,unity,masks,steam,liquids,podImage,mesh,stars,poiDoor,shine,facets,artifacts]=assets
+  const {width,height}=source.map
+  const {zones,pod,types,walls,objects:placementsInSave}=source.readWorld()
+  const foundations=foundationCells(placementsInSave,width,height)
+  const cleanup:(()=>void)[]=[]
+  function program(fragment:string) {
+    const p=gl!.createProgram()!
+    cleanup.push(()=>gl!.deleteProgram(p))
+    for(const [type,code] of [[gl!.VERTEX_SHADER,vertex],[gl!.FRAGMENT_SHADER,fragment]] as const){
+      const shader=gl!.createShader(type)!
+      gl!.shaderSource(shader,code)
+      gl!.compileShader(shader)
+      gl!.attachShader(p,shader)
+      gl!.deleteShader(shader)
+      if(!gl!.getShaderParameter(shader,gl!.COMPILE_STATUS)) throw Error(gl!.getShaderInfoLog(shader)!)
+    }
+    gl!.linkProgram(p)
+    if(!gl!.getProgramParameter(p,gl!.LINK_STATUS)) throw Error(gl!.getProgramInfoLog(p)!)
+    gl!.useProgram(p)
+    const loc=(s:string)=>gl!.getUniformLocation(p,s)
+    for(const [i,name] of ['sim','palette','rocks','objectsAtlas','groundMasks','steam','liquids','worldData','podAtlas','meshAtlas','idleAtlas','liquidMask','sceneColor','stars','poiDoorAtlas','shineAtlas','artifactAtlas'].entries()) gl!.uniform1i(loc(name),i)
+    gl!.uniform1i(loc('gasField'),17)
+    gl!.uniform1fv(loc('scrollSpeeds[0]'),scrollSpeeds)
+    gl!.uniform1i(loc('background'),art.background)
+    gl!.uniform1ui(loc('waste'),waste)
+    gl!.uniform1i(loc('objects'),Number(fragment===sprite))
+    gl!.uniform2f(loc('pod'),pod?.x??-100,pod?.row??-100)
+    return {p,camera:loc('camera'),shineView:loc('shineView'),pixels:loc('pixels'),grid:loc('grid'),textured:loc('textured'),seconds:loc('seconds'),gasTime:loc('gasTime')}
+  }
+  const ground=program(terrain), buildings=program(sprite),water=program(liquid)
+  const rows=6+unity.colors.length+3
+  const lut=new Uint8Array(1024*rows)
+  unity.masks.forEach((group,z)=>{
+    group.forEach((m,bits)=>lut.set(m,(6+z)*1024+bits*4))
+    lut.set(unity.colors[z],(6+z)*1024+64)
+  })
+  palette.forEach((row,i)=>{
+    const n=parseInt(String(row[1]).slice(1),16)
+    lut.set([n>>16,(n>>8)&255,n&255,['vacuum','gas','liquid','solid'].indexOf(String(row[3]))],i*4)
+    lut[5*1024+i*4+2]=row[2]===-1528777920?0:255 // only oxygen uses gasSteam01
+    // Last three rows hold atlas indices/frequency, normal UV transform and shine RGBA.
+    const shineData=facets[String(row[2])]
+    if(shineData) for(let k=0;k<3;k++) lut.set(shineData.slice(k*4,k*4+4),(rows-3+k)*1024+i*4)
+    const m=unity.materials[String(row[2])]
+    if(m){
+      lut.set([m[0],Math.round(m[1]*4),m[2]],1025+i*4)
+      m[3].forEach((rgb,k)=>lut.set(rgb,(2+k)*1024+i*4))
+    }
+    lut[1024+i*4]=(art.material[String(row[2])]??-1)+1
+    lut[5*1024+i*4]=Number(hasWaterCaustics(Number(row[2])))
+    lut[5*1024+i*4+1]=Number(row[2]===-878033482) // liquid chlorine
+  })
+  lut.set([116,87,120,3],palette.length*4)
+  lut.set([194,224,42,2],waste*4)
+  for(const row of [2,3,4])lut.set([166,202,25],row*1024+waste*4)
+  const cells=new Uint8Array(width*height*4)
+  const gasField=new Uint8Array(cells.length)
+  const liquidMask=new Uint8Array(cells.length)
+  const worldData=new Uint8Array(width*height*4)
+  for(let i=0;i<width*height;i++){
+    worldData[i*4]=types[i]
+    worldData[i*4+1]=walls[i]
+    worldData[i*4+2]=variant(i%width,height-1-Math.floor(i/width),unity.perm)
+  }
+  const target=gl.TEXTURE_2D
+  for(const [unit,image] of [[0,null],[1,null],[2,rocks],[3,objects],[4,masks],[5,steam],[6,liquids],
+    [7,null],[8,podImage],[9,mesh],[10,null],[13,stars],[14,poiDoor],[15,shine],[16,artifacts]] as const){
+    gl.activeTexture(gl.TEXTURE0+unit)
+    const texture=gl.createTexture()
+    cleanup.push(()=>gl.deleteTexture(texture))
+    gl.bindTexture(target,texture)
+    gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,image?gl.LINEAR_MIPMAP_LINEAR:gl.NEAREST)
+    gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,image?gl.LINEAR:gl.NEAREST)
+    if(unit>=8 && !image){
+      gl.texImage2D(target,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+    }else if(image){
+      gl.texImage2D(target,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
+      gl.generateMipmap(target)
+    } else gl.texImage2D(target,0,gl.RGBA8UI,unit===1?256:width,unit===1?rows:height,0,gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,unit===1?lut:unit===7?worldData:null)
+  }
+  // The liquid pass reads one continuous scene across sprite and tile borders.
+  const gasTexture=gl.createTexture()
+  cleanup.push(()=>gl.deleteTexture(gasTexture))
+  const mask=gl.createTexture(),color=gl.createTexture(),scene=gl.createFramebuffer()
+  const depth=gl.createRenderbuffer()
+  cleanup.push(()=>{gl.deleteFramebuffer(scene);gl.deleteRenderbuffer(depth);gl.deleteTexture(color);gl.deleteTexture(mask)})
+  for(const [unit,texture] of [[11,mask],[12,color],[17,gasTexture]] as const){
+    gl.activeTexture(gl.TEXTURE0+unit)
+    gl.bindTexture(target,texture)
+    gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+    gl.texParameteri(target,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+    gl.texParameteri(target,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+    if(unit!==12)gl.texStorage2D(target,1,gl.RGBA8,width,height)
+  }
+  gl.activeTexture(gl.TEXTURE0)
+  let sceneWidth=0,sceneHeight=0
+  function batch(data:Float32Array){
+    const vao=gl!.createVertexArray(),buffer=gl!.createBuffer()
+    cleanup.push(()=>{gl!.deleteVertexArray(vao);gl!.deleteBuffer(buffer)})
+    gl!.bindVertexArray(vao)
+    gl!.bindBuffer(gl!.ARRAY_BUFFER,buffer)
+    for(let i=0;i<3;i++){
+      gl!.enableVertexAttribArray(i)
+      gl!.vertexAttribPointer(i,i===2?2:4,gl!.FLOAT,false,40,16*i)
+      gl!.vertexAttribDivisor(i,1)
+    }
+    gl!.bindVertexArray(null)
+    let count=0
+    function set(next:Float32Array){
+      count=next.length/10
+      gl!.bindBuffer(gl!.ARRAY_BUFFER,buffer)
+      gl!.bufferData(gl!.ARRAY_BUFFER,next,gl!.STATIC_DRAW)
+    }
+    set(data)
+    return {set,draw(){
+      if(!count)return
+      gl!.bindVertexArray(vao)
+      gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP,0,4,count)
+      gl!.bindVertexArray(null)
+    }}
+  }
+  const placements=plantPlacements(placementsInSave)
+  const initial=instances(source,placements,assets)
+  const props=batch(initial.objects),foreground=batch(initial.foreground)
+  // Scene alpha codes open background (0), inspectable sprites (.5), rock (1).
+  gl.blendColor(0,0,0,.5)
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.CONSTANT_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+  cleanup.push(loadIdle(gl,el,placements,poses=>{
+    props.set(instances(source,placements,assets,poses).objects)
+    el.dispatchEvent(new Event('redraw'))
+  }))
+  let previous:Terrain|undefined
+  // Collect all brush samples since the previous frame into one texture upload.
+  let l=width,r=-1,t=height,b=-1
+  function mark(i:number){
+    const x=i%width,y=Math.floor(i/width)
+    l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+  }
+  function write(map:Terrain,i:number,brush=false){
+    const id=map.cells[i]
+    const radioactive=id===palette.length && source.inspect(i).id===-232430636
+    const phase=radioactive?'liquid':palette[id]?.[3]
+    const params=brush && previous?.cells[i]!==id ? undefined : map.parameters
+    let mass=0
+    if(phase==='gas' || phase==='liquid'){
+      const saved=source.map.cells[i]===id?source.inspect(i):undefined
+      const fallback=saved?undefined:defaults(id)
+      const m=params?.mass?.[i]??NaN
+      mass=Number.isNaN(m)?saved?.mass??fallback![1]:m
+      if(phase==='liquid'){
+        const temp=params?.temperature?.[i]??NaN
+        worldData[i*4+3]=liquidHeat(saved?.id??Number(palette[id][2]),Number.isNaN(temp)?saved?.temperature??fallback![0]:temp)
+      }
+    }
+    if(phase==='gas')gasField[4*i]=pressureByte(mass)
+    cells[4*i]=radioactive?waste:id
+    cells[4*i+1]=zones[i]
+    // SIM.B is free for solids. Only the geology shader consumes the foundation flag.
+    const gasMass=Math.max(0,Math.min(255,Math.round(mass*32)))
+    cells[4*i+2]=phase==='liquid'?liquidHeight(mass):phase==='gas'?gasMass:foundations[i]
+  }
+  function upload(x:number,y:number,w:number,h:number){
+    gl!.pixelStorei(gl!.UNPACK_ROW_LENGTH,width)
+    gl!.texSubImage2D(target,0,x,y,w,h,gl!.RGBA_INTEGER,gl!.UNSIGNED_BYTE,cells,(y*width+x)*4)
+    gl!.activeTexture(gl!.TEXTURE7)
+    gl!.texSubImage2D(target,0,x,y,w,h,gl!.RGBA_INTEGER,gl!.UNSIGNED_BYTE,worldData,(y*width+x)*4)
+    gl!.activeTexture(gl!.TEXTURE0+17)
+    gl!.texSubImage2D(target,0,x,y,w,h,gl!.RGBA,gl!.UNSIGNED_BYTE,gasField,(y*width+x)*4)
+    gl!.activeTexture(gl!.TEXTURE11)
+    gl!.texSubImage2D(target,0,x,y,w,h,gl!.RGBA,gl!.UNSIGNED_BYTE,liquidMask,(y*width+x)*4)
+    gl!.activeTexture(gl!.TEXTURE0)
+    gl!.pixelStorei(gl!.UNPACK_ROW_LENGTH,0)
+  }
+  function update(map:Terrain){
+    if(previous===map) return
+    for(let i=0;i<map.cells.length;i++){
+      if(previous && Math.min(cells[i*4],palette.length)===map.cells[i] && previous.parameters===map.parameters) continue
+      write(map,i)
+      mark(i)
+    }
+    previous=map
+  }
+  function draw(x:number,y:number,w:number,h:number,px:number,grid:boolean,textured=true,fullMap=false) {
+    if(r>=l){
+      t=Math.max(0,t-1);b=Math.min(height-1,b+7)
+      l=Math.max(0,l-flowRadius);r=Math.min(width-1,r+flowRadius)
+      t=Math.max(0,t-flowRadius)
+      updateGasField(gasField,cells,lut,width,l,t,r,b)
+      updateDepth(cells,lut,width,l,t,r,b)
+      updateLiquidMask(liquidMask,cells,lut,width,l,t,r,b)
+      upload(l,t,r-l+1,b-t+1)
+      l=width;r=-1;t=height;b=-1
+    }
+    gl!.viewport(0,0,el.width,el.height)
+    if(textured){
+      gl!.bindFramebuffer(gl!.FRAMEBUFFER,scene)
+      if(sceneWidth!==el.width || sceneHeight!==el.height){
+        sceneWidth=el.width;sceneHeight=el.height
+        gl!.activeTexture(gl!.TEXTURE12)
+        gl!.texImage2D(target,0,gl!.RGBA8,sceneWidth,sceneHeight,0,gl!.RGBA,gl!.UNSIGNED_BYTE,null)
+        gl!.framebufferTexture2D(gl!.FRAMEBUFFER,gl!.COLOR_ATTACHMENT0,target,color,0)
+        gl!.bindRenderbuffer(gl!.RENDERBUFFER,depth)
+        gl!.renderbufferStorage(gl!.RENDERBUFFER,gl!.DEPTH_COMPONENT16,sceneWidth,sceneHeight)
+        gl!.framebufferRenderbuffer(gl!.FRAMEBUFFER,gl!.DEPTH_ATTACHMENT,gl!.RENDERBUFFER,depth)
+        gl!.bindRenderbuffer(gl!.RENDERBUFFER,null)
+        gl!.activeTexture(gl!.TEXTURE0)
+      }
+      // The full-screen pass replaces every depth sample with ground (0) or background (1).
+      gl!.enable(gl!.DEPTH_TEST)
+      gl!.depthFunc(gl!.ALWAYS)
+    }
+    for (const pass of [ground,buildings,water]) {
+      gl!.useProgram(pass.p)
+      gl!.uniform4f(pass.camera,x,y,w,h)
+      gl!.uniform1f(pass.pixels,px)
+      gl!.uniform1f(pass.seconds,clock.seconds)
+      gl!.uniform3f(pass.gasTime,clock.gasTime,clock.flow0,clock.flow1)
+      gl!.uniform1i(pass.grid,Number(grid && (!textured || pass===water)))
+      gl!.uniform1i(pass.textured,Number(textured))
+      if(pass===ground){
+        // Export tiles share one camera in upward-positive world coordinates.
+        if(fullMap) gl!.uniform4f(pass.shineView,width/2,height/2,width,height)
+        else gl!.uniform4f(pass.shineView,x+w/2,height-y-h/2,w,h)
+        gl!.disable(gl!.BLEND)
+        gl!.drawArrays(gl!.TRIANGLE_STRIP,0,4)
+        if(!textured) break
+      }else if(pass===buildings){
+        // Sprites at .5 share the terrain silhouette but retain their own blend order.
+        gl!.depthFunc(gl!.LESS)
+        gl!.depthMask(false)
+        gl!.enable(gl!.BLEND)
+        props.draw()
+        gl!.depthMask(true)
+        gl!.disable(gl!.DEPTH_TEST)
+      }else{
+        gl!.bindFramebuffer(gl!.FRAMEBUFFER,null)
+        gl!.disable(gl!.BLEND)
+        gl!.drawArrays(gl!.TRIANGLE_STRIP,0,4)
+        gl!.useProgram(buildings.p)
+        gl!.uniform1i(buildings.grid,Number(grid))
+        gl!.enable(gl!.BLEND)
+        foreground.draw()
+      }
+    }
+  }
+  return {el,pod,draw,update,paint(map:Terrain,i:number){
+    write(map,i,true)
+    mark(i)
+  },destroy(){for(const dispose of cleanup) dispose()}}
+}
+export type Scene=ReturnType<typeof createScene>

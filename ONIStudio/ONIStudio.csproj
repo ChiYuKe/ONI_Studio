@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>home.ico</ApplicationIcon>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <DefineConstants>$(DefineConstants);STUDIO_HOST</DefineConstants>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);ui/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != '' and '$(Configuration)' == 'Release'">
+    <DebugType>None</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+  <Import Project="../Mcp/McpDependencies.props" />
+  <ItemGroup>
+    <!-- Share the server implementation, but use Studio's own headless entry point. -->
+    <Compile Include="../Mcp/Animation/*.cs" />
+    <Compile Include="../Mcp/Mcp*.cs;../Mcp/Conversion/*.cs;../Mcp/ResourceBridge/*.cs;../Mcp/Security/*.cs" />
+    <Compile Include="../Shared/Conversion/BuiltInConversionService.cs" />
+    <Compile Include="../Shared/Platform/*.cs" />
+    <InternalsVisibleTo Include="ONIStudio.Tests" />
+    <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="ONIStudio.ico" />
+    <EmbeddedResource Include="../Shared/Resources/ONIResourceBridge-clean.zip" LogicalName="ONIResourceBridge.zip" />
+    <ProjectReference Include="../KAnimGui.Core/KAnimGui.Core.csproj" />
+    <ProjectReference Include="../KAnimGui.Application/KAnimGui.Application.csproj" />
+    <!-- Program.cs and StudioWindow.Workspace.cs are partial declarations of the same form. -->
+    <EmbeddedResource Remove="Program.resx" />
+    <Compile Include="../Shared/KAnimCore/KAnimBinaryFileCodec.cs;../Shared/KAnimCore/KAnimToScmlExporter.cs;../Shared/KAnimCore/ScmlToKanimExporter.cs" />
+    <Compile Include="../Shared/KAnimCore/ScmlAnimationSampler.cs;../Shared/KAnimCore/KAnimToScmlExporter.Images.cs" />
+    <Compile Include="../Shared/Conversion/ConversionOutputPathResolver.cs" />
+    <Compile Include="../Shared/Mcp/McpConfigurationWriter.cs" />
+    <Compile Include="../Shared/ResourceBridge/*.cs" />
+    <Compile Include="../Shared/KanimFileMatcher.cs" Link="KanimFileMatcher.cs" />
+    <PackageReference Include="AssetsTools.NET.Texture" Version="3.0.6" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3405.78" PrivateAssets="all" GeneratePathProperty="true" />
+    <!-- Self-contained WebView2 hosts probe the executable directory for the native loader when not single-file. -->
+    <Content Include="$(PkgMicrosoft_Web_WebView2)/runtimes/$(RuntimeIdentifier)/native/WebView2Loader.dll"
+             Condition="'$(SelfContained)' == 'true' and '$(RuntimeIdentifier)' != '' and '$(PublishSingleFile)' != 'true'"
+             Link="WebView2Loader.dll" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="ui/dist/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="TemplateAssets/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ExcludeWebViewWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CheckUI" BeforeTargets="Build" Condition="!Exists('ui/dist/index.html')">
+    <Error Text="Run npm ci and npm run build in ONIStudio/ui first." />
+  </Target>
+</Project>

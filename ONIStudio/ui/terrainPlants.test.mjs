@@ -1,0 +1,72 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {plantFrame,plantPlacements,readPlantComponent} from './src/terrainPlants.ts'
+import {Reader} from './src/cluster.ts'
+
+const at=(tag,x,row,plant={})=>({tag,x,row,orientation:0,plant})
+const int=n=>{const b=Buffer.alloc(4);b.writeInt32LE(n);return b}
+const block=(...data)=>{const b=Buffer.concat(data);return Buffer.concat([int(b.length),b])}
+const text=s=>block(Buffer.from(s))
+
+test('read only bounded state parameters, including branch number and parent',()=>{
+  const state={}
+  const machine=(type,key,value)=>Buffer.concat([int(0),text(type+'+Instance'),int(-1),text('root.mature.healthy.growing.wild'),
+    block(int(1),block(text('IntParameter'),text(key),int(value)))])
+  const data=Buffer.concat([int(20),block(int(2),machine('PlantBranch','Trunk',53),machine('SeaTreeBranch','BranchNumber',8))])
+  readPlantComponent(state,'StateMachineController',new Reader(data))
+  assert.deepEqual(state,{trunk:53,number:8,state:'root.mature.healthy.growing.wild'})
+  const legacy={}
+  readPlantComponent(legacy,'StateMachineController',new Reader(int(17)))
+  assert.deepEqual(legacy,{})
+})
+
+test('the seven arbor slots use the parent pivot and keep original placement intact',()=>{
+  const tree=at('foresttree',5.5,10.99,{id:81})
+  const offsets=[[-1,0],[-1,1],[-1,2],[0,2],[1,2],[1,1],[1,0]]
+  const branches=offsets.map(([x,y])=>at('foresttreebranch',tree.x+x,tree.row-y,{trunk:81}))
+  const other=at('foresttree',7.5,10.99,{id:82})
+  const sample=[...branches,other,tree,at('foresttreebranch',35,18)]
+  const before=structuredClone(sample)
+  const result=plantPlacements(sample)
+  assert.equal(result.length,9)
+  for(const [index,slot] of [...'abcdefg'].entries()){
+    assert.equal(result[index].renderPlant.parts[0].name,`branch_${slot}_idle_full`)
+    assert.equal(result[index].x,tree.x)
+    assert.equal(result[index].row,tree.row)
+  }
+  assert.deepEqual(sample,before)
+})
+
+test('sea tree segments start two cells above the root, with a separate growing fruit and eighth tip',()=>{
+  const result=plantPlacements([at('seatree',1.5,12.99),at('seatreebranch',1.5,10.99,{maturity:3,fruit:1.5}),
+    at('seatreebranch',1.5,3.99,{maturity:3,fruit:3}),at('seatreebranch',1.5,9.99,{number:2,maturity:1,fruit:0})])
+  const parts=result.map(o=>o.renderPlant.parts)
+  assert.deepEqual(parts.map(a=>a.map(p=>p.name)),[['idle_full'],['branch_idle','bulb_meter_grow'],['end_branch_idle','bulb_meter_ready'],['branch_grow']])
+  assert.equal(plantFrame(parts[1][1],5),2)
+  assert.equal(plantFrame(parts[2][1],41),undefined)
+  assert.equal(plantFrame(parts[3][0],5),1)
+})
+
+test('saved mature crop determines growth frame and wilt stage for this save',()=>{
+  const parts=plantPlacements([at('sealettuce',1,2,{state:'root.alive.fruiting',maturity:6}),
+    at('sealettuce',2,2,{state:'root.alive.idle',maturity:3}),at('sealettuce',3,2,{state:'root.alive.wilting',maturity:5})])
+    .map(o=>o.renderPlant.parts[0])
+  assert.deepEqual(parts.map(p=>p.name),['idle_full','grow','wilt2'])
+  assert.equal(plantFrame(parts[1],7),3)
+})
+
+test('gas grass uses the saved growth stage and holds the final wilt pose',async()=>{
+  const {gasGrassCycles}=await import('./src/gasGrassGrowth.generated.ts')
+  const {readFileSync}=await import('node:fs')
+  const banks=JSON.parse(readFileSync(new URL('./public/terrain/gasgrass.json',import.meta.url)))
+  const grass=(fraction,state='root.alive.wilting')=>at('gasgrass',3,5,{state,maturity:fraction*gasGrassCycles})
+  const parts=plantPlacements([grass(.2),grass(.82),grass(1),grass(.4,'root.alive.idle'),grass(1,'root.alive.fruiting')])
+    .map(o=>o.renderPlant.parts[0])
+  assert.deepEqual(parts.map(p=>p.name),['wilt1','wilt2','wilt3','grow','idle_full'])
+  for(const {name} of parts){
+    const bank=banks.find(b=>b.name===name)
+    assert.ok(bank.frames.every(frame=>frame.length>0))
+    assert.equal(bank.frames.length===1,name.startsWith('wilt'))
+  }
+  assert.equal(parts[3].percent,.4)
+})

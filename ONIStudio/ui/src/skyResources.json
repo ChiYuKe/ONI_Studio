@@ -1,0 +1,174 @@
+{
+  "HarvestableSpacePOI_CarbonAsteroidField": [
+    -902240476,
+    947100397
+  ],
+  "HarvestableSpacePOI_MetallicAsteroidField": [
+    502659099,
+    -1736594426,
+    -474151749,
+    -1558864561
+  ],
+  "HarvestableSpacePOI_SatelliteField": [
+    381796644,
+    1608833498,
+    2128494380,
+    623986332
+  ],
+  "HarvestableSpacePOI_RockyAsteroidField": [
+    1071649902,
+    -105943486,
+    183408504,
+    -355957251
+  ],
+  "HarvestableSpacePOI_InterstellarIceField": [
+    873952427,
+    83003332,
+    973502379
+  ],
+  "HarvestableSpacePOI_OrganicMassField": [
+    -1153056158,
+    -1870043872,
+    721531317,
+    1624244999
+  ],
+  "HarvestableSpacePOI_IceAsteroidField": [
+    873952427,
+    83003332,
+    -1528777920,
+    1183979137
+  ],
+  "HarvestableSpacePOI_GasGiantCloud": [
+    -841236436,
+    371787440,
+    1183979137,
+    -1046145888
+  ],
+  "HarvestableSpacePOI_ChlorineCloud": [
+    -878033482,
+    -839728230
+  ],
+  "HarvestableSpacePOI_GildedAsteroidField": [
+    -279785280,
+    245514112,
+    -902240476,
+    183408504
+  ],
+  "HarvestableSpacePOI_GlimmeringAsteroidField": [
+    -509585641,
+    -1208854194,
+    947100397,
+    1960575215
+  ],
+  "HarvestableSpacePOI_HeliumCloud": [
+    -1046145888,
+    1836671383
+  ],
+  "HarvestableSpacePOI_OilyAsteroidField": [
+    83003332,
+    1183979137,
+    -1412059381
+  ],
+  "HarvestableSpacePOI_OxidizedAsteroidField": [
+    -233232444,
+    83003332
+  ],
+  "HarvestableSpacePOI_SaltyAsteroidField": [
+    1911997537,
+    -324547888,
+    83003332
+  ],
+  "HarvestableSpacePOI_FrozenOreField": [
+    873952427,
+    1664334585,
+    489261827,
+    167973730
+  ],
+  "HarvestableSpacePOI_ForestyOreField": [
+    -355957251,
+    167973730,
+    1960575215
+  ],
+  "HarvestableSpacePOI_SwampyOreField": [
+    908179228,
+    869554203,
+    -1411918265
+  ],
+  "HarvestableSpacePOI_SandyOreField": [
+    493438017,
+    -1870043872,
+    -1736594426,
+    381796644
+  ],
+  "HarvestableSpacePOI_RadioactiveGasCloud": [
+    134298891,
+    -878033482,
+    1960575215
+  ],
+  "HarvestableSpacePOI_RadioactiveAsteroidField": [
+    134298891,
+    -729385479,
+    -839728230,
+    -233232444
+  ],
+  "HarvestableSpacePOI_OxygenRichAsteroidField": [
+    1836671383,
+    721531317,
+    873952427
+  ],
+  "HarvestableSpacePOI_InterstellarOcean": [
+    1911997537,
+    -324547888,
+    381665462,
+    873952427
+  ],
+  "HarvestableSpacePOI_DLC2CeresField": [
+    1875790680,
+    873952427
+  ],
+  "HarvestableSpacePOI_DLC2CeresOreField": [
+    1875790680,
+    873952427
+  ],
+  "HarvestableSpacePOI_DLC4PrehistoricMixingField": [
+    1387581016,
+    -1927771704,
+    -1708952091,
+    -1130501789
+  ],
+  "HarvestableSpacePOI_DLC4PrehistoricOreField": [
+    1387581016,
+    -1927771704,
+    -1708952091,
+    -1130501789
+  ],
+  "HarvestableSpacePOI_DLC4ImpactorDebrisField1": [
+    -198894563,
+    1282846257,
+    -279785280,
+    -105943486
+  ],
+  "HarvestableSpacePOI_DLC4ImpactorDebrisField2": [
+    -2008682336,
+    -486269331,
+    -1108652427
+  ],
+  "HarvestableSpacePOI_DLC4ImpactorDebrisField3": [
+    -1214831670,
+    -1908044868,
+    -751997156,
+    -1075911705
+  ],
+  "HarvestableSpacePOI_DLC5AquaticMixingField": [
+    -1921520130,
+    -328791769,
+    -1705953114,
+    1347222069
+  ],
+  "HarvestableSpacePOI_DLC5AquaticOreField": [
+    -1921520130,
+    -328791769,
+    -1705953114,
+    1347222069
+  ]
+}

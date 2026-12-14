@@ -1,0 +1,39 @@
+.scml-export-dialog {
+  width: min(560px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); padding: 0;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 16px 64px #0006; font: inherit; overflow: auto;
+}
+.scml-export-dialog::backdrop { background: #0006; }
+.scml-export-heading { display: flex; align-items: center; gap: 10px; padding: 15px 20px; border-bottom: 1px solid var(--line); }
+.scml-export-heading > svg { color: var(--accent); width: 19px; height: 19px; }
+.scml-export-heading h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.scml-export-heading button { margin-left: auto; padding: 6px; }
+.scml-export-body { padding: 20px 24px 22px; }
+.scml-export-resource { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 12px; }
+.scml-export-resource > span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scml-export-resource > span:last-child { flex: none; margin-left: auto; padding: 3px 8px; border-radius: 5px; color: var(--accent); background: var(--selected); }
+.scml-export-body h3 { padding: 0; min-height: 0; margin: 18px 0 8px; border: 0; font-size: 18px; font-weight: 600; }
+.scml-export-body p { margin: 0; text-align: left; font-size: 13px; line-height: 1.8; }
+.scml-export-modes { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; border: 0; min-width: 0; }
+.scml-export-modes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.scml-export-modes label { gap: 12px; margin: 0; padding: 12px 14px; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; background: var(--stage); }
+.scml-export-modes label:hover { background: var(--hover); }
+.scml-export-modes label[data-selected=true] { border-color: var(--accent); background: var(--selected); }
+.scml-export-modes input { flex: none; margin: 0; width: 15px; height: 15px; accent-color: var(--accent); }
+.scml-export-modes label > svg { width: 19px; height: 19px; color: var(--accent); }
+.scml-export-modes label > span { display: grid; gap: 4px; min-width: 0; }
+.scml-export-modes strong { font-size: 13px; }
+.scml-export-modes label > span > span { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.scml-export-dialog .scml-export-summary { margin-top: 12px; color: var(--accent); font-size: 12px; }
+.scml-export-modes input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.scml-export-destination { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 15px; color: var(--muted); font-size: 11px; }
+.scml-export-destination > span:last-child { margin-left: auto; }
+.scml-export-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; padding: 15px 20px; border-top: 1px solid var(--line); }
+.scml-export-actions button { min-height: 34px; padding: 7px 13px; font-size: 13px; white-space: nowrap; }
+.scml-export-actions > button:first-child { margin-right: auto; }
+.scml-export-dialog button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 520px) {
+  .scml-export-body { padding: 18px; }
+  .scml-export-actions { padding: 12px; gap: 6px; flex-wrap: wrap; }
+  .scml-export-actions button { padding-inline: 9px; }
+}

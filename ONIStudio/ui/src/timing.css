@@ -1,0 +1,32 @@
+.timing-dialog {
+  width:min(380px,92vw); margin:auto; padding:20px 22px; border-radius:16px; font-size:14px;
+  background:color-mix(in srgb,var(--chrome) 95%,var(--ink)); color:var(--ink);
+  border:1px solid var(--line); box-shadow:0 14px 48px #0004;
+}
+.timing-dialog::backdrop { background:rgb(5 9 16 / 44%); }
+.timing-dialog .bubble { max-width:270px; white-space:normal; }
+.timing-heading, .timing-row, .timing-actions { display:flex; align-items:center; gap:10px; }
+.timing-heading h2 { margin:0; font-size:18px; }
+.timing-heading > svg { color:var(--accent); width:19px; height:19px; }
+.timing-heading button { margin-left:auto; padding:6px; color:var(--muted); }
+.timing-fields { margin:16px 0; display:grid; gap:10px; }
+.timing-dialog .timing-row { justify-content:space-between; background:none; border:none; margin:0; padding:0; color:inherit; outline:none; }
+.timing-row span {
+  display:flex; align-items:center; gap:10px; padding:0 10px; height:34px; width:154px;
+  border-radius:8px; border:1px solid var(--line); color:var(--muted); font-size:12px; background:var(--chrome);
+}
+.timing-dialog .timing-row input[type=number] {
+  min-width:0; width:94px; text-align:left; font-size:14px; font-weight:500; padding:0; border:none; outline:none;
+}
+.timing-dialog input[type=number]::-webkit-inner-spin-button { display:block; opacity:.75; cursor:pointer; }
+.timing-dialog [role=alert] { font-size:12px; color:var(--ink); }
+.timing-options.convert-flags { align-items:flex-start; flex-direction:column; gap:5px; border-top:1px solid var(--line); padding:14px 0 16px; }
+.timing-row [role=group] { background:var(--chrome); border-radius:8px; padding:3px; display:flex; }
+.timing-row button { justify-content:center; width:74px; height:28px; font-size:13px; color:var(--muted); }
+.timing-row button[aria-pressed=true] { background:var(--selected); color:var(--accent); }
+.timing-actions { border-top:1px solid var(--line); margin-top:20px; padding-top:16px; }
+.timing-actions button { height:32px; padding:0 16px; font-size:13px; border-radius:8px; }
+.timing-actions button:first-child { margin-right:auto; padding:0 6px; gap:6px; color:var(--muted); }
+.timing-actions button:nth-child(2) { border:1px solid var(--line); }
+.timing-actions .accent:enabled { color:var(--button-text); background:var(--user-accent); }
+.timing-actions .accent:enabled:hover { filter:brightness(1.1); }

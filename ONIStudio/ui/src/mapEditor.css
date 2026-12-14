@@ -1,0 +1,161 @@
+.terrain[hidden] { display:none }
+.map-overwrite {
+  width:min(420px,90vw); margin:auto; padding:22px 24px; border-radius:16px;
+  background:var(--panel); color:var(--ink); border:1px solid var(--line);
+  box-shadow:0 16px 48px #0005; text-align:left; white-space:normal;
+}
+.map-overwrite::backdrop { background:rgb(5 9 16 / 48%) }
+.map-overwrite h2 { display:flex; align-items:center; gap:10px; margin:0; font-size:18px }
+.map-overwrite h2 svg { width:21px; height:21px; color:var(--accent) }
+.map-overwrite #overwrite-detail { margin:14px 0 22px; font-size:14px; line-height:1.65; color:var(--muted) }
+.map-overwrite strong { display:block; margin-bottom:6px; color:var(--ink); overflow-wrap:anywhere }
+.map-overwrite-actions { display:flex; justify-content:flex-end; gap:10px }
+.map-overwrite-actions button { min-width:76px; justify-content:center }
+.terrain-window {
+  display:flex; flex-direction:column; flex:1; min-height:0; font-size:13px;
+  --chrome:var(--user-background); --ink:var(--user-foreground);
+  --muted:var(--user-muted); --line:var(--user-line);
+  background:var(--chrome); color:var(--ink)
+}
+.terrain-window header .menus { margin-left:6px; margin-right:0 }
+.terrain-window .editor-caption { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.terrain-window .statusbar { padding:0 14px; flex-wrap:nowrap }
+.terrain-tools { padding:6px 10px; border-bottom:1px solid var(--line) }
+.terrain .terrain-tools > button { height:30px; padding:4px 8px; border-color:transparent; border-radius:5px }
+.terrain-tools > button:nth-child(5) { margin-left:10px }
+.terrain-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:var(--muted) }
+.terrain-row h1, .terrain-row span { flex:1; margin:0; white-space:nowrap }
+.terrain-row h1 { color:var(--ink); font-size:22px }
+.terrain button { display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:8px; padding:6px 10px; height:34px; white-space:nowrap }
+.terrain button.accent { height:34px }
+.terrain button.accent svg { color:inherit }
+.terrain button[aria-pressed=true] { background:var(--selected); color:var(--accent); border-color:var(--accent) }
+.terrain button[aria-pressed=true] svg { color:inherit }
+.terrain-playback { display:flex; align-items:center; padding:2px; gap:2px; border:1px solid var(--line); border-radius:7px; background:var(--panel) }
+.terrain-playback button { height:24px; min-width:32px; padding:0 6px; justify-content:center; border-radius:4px; border-color:transparent; font-variant-numeric:tabular-nums }
+.terrain-playback button:first-child { min-width:64px }
+@media(max-width:1020px){
+  .terrain .terrain-tools { gap:3px; padding-inline:5px }
+  .terrain .terrain-tools > button { padding-inline:5px }
+  .terrain-tools > button:nth-child(5) { margin-left:0 }
+}
+.terrain-body { display:grid; flex:1; min-height:315px; grid-template-columns:minmax(0,1fr) clamp(152px,18vw,236px); grid-template-rows:100% }
+.terrain-board, .terrain-palette { background:var(--chrome); color:var(--ink) }
+.terrain-board { display:flex; flex-direction:column; min-height:0; overflow:hidden }
+.terrain-board .terrain-row { border-top:1px solid var(--line); padding:4px 12px; flex-wrap:nowrap; gap:6px }
+.terrain-board button { padding:6px 8px; border-color:transparent }
+.terrain-view { flex:1; overflow:auto; display:flex; background:var(--stage) radial-gradient(var(--dot) 1px,transparent 1.2px) center / 20px 20px; padding:8px; min-height:0 }
+.terrain-world { position:relative; flex:none; margin:auto; overflow:clip; outline:1px solid #ffffff38 }
+.terrain-view canvas { position:absolute; cursor:crosshair; touch-action:none; max-width:none; max-height:none }
+.terrain-palette { border-left:1px solid var(--line); overflow:auto; padding:12px; display:grid; grid-auto-rows:max-content; grid-template-columns:repeat(auto-fit,minmax(94px,1fr)); gap:6px; align-content:start }
+.terrain-palette strong { grid-column:1/-1; padding:4px; min-height:30px; font-size:15px }
+.terrain-palette button { height:40px; padding:6px; border-color:transparent; justify-content:flex-start }
+.terrain-host[hidden] { display:none }
+.terrain-host { gap:12px; position:relative }
+.terrain-drop {
+  position:absolute; inset:12px; z-index:5; pointer-events:none;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  border:2px dashed var(--accent); border-radius:12px;
+  background:color-mix(in srgb,var(--chrome) 94%,transparent); color:var(--ink);
+  font-size:16px; font-weight:500;
+}
+.terrain { display:flex; flex-direction:column; flex:1; min-height:390px }
+.terrain-host[data-empty=false] > .terrain-row h1 { flex:none; margin-right:clamp(6px,1.6vw,24px) }
+.terrain-host[data-empty=false] > .terrain-row > button { margin-left:auto }
+.atlas-tabs { display:flex; align-items:center; padding:4px; gap:4px; border-radius:10px; background:color-mix(in srgb,var(--ink) 5%,var(--chrome)) }
+.atlas-tabs button { color:var(--muted); height:31px; padding:0 14px; font-size:13px; font-weight:500; white-space:nowrap }
+.atlas-tabs button[aria-pressed=true] { color:var(--ink); background:var(--chrome); box-shadow:0 1px 5px #0002 }
+.terrain-row .atlas-count { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; text-align:right; font-size:12px; margin-right:6px }
+.terrain-host > .terrain-row > button { padding:7px 10px; border-radius:8px; border:1px solid var(--line); gap:6px }
+.terrain-palette input { grid-column:1/-1; min-width:0; padding:8px; background:var(--panel); color:inherit; border:1px solid var(--line); border-radius:6px }
+.terrain-palette span, .terrain-row span { overflow:hidden; text-overflow:ellipsis }
+.terrain-view { position:relative }
+
+.terrain-host[data-empty=true] { align-items:center; justify-content:center }
+.terrain-host[data-empty=true] > .terrain-row { flex-direction:column; gap:18px }
+.terrain-host[data-empty=true] > .terrain-row button { background:var(--selected); color:var(--accent); padding:10px 18px }
+.map-data { display:flex; flex-direction:column; flex:1; min-height:724px; gap:12px; font-size:13px; font-variant-numeric:tabular-nums }
+.map-data h2 { margin:0 6px 0 0; font-size:17px; color:var(--ink); overflow-wrap:anywhere }
+.map-data .accent { height:34px; gap:6px }
+.map-data .accent svg { color:inherit }
+.map-data dl { display:grid; grid-template-columns:1fr 1fr 1.4fr 1fr 1fr; padding:11px 0; margin:0; background:var(--panel); border:1px solid var(--line); border-radius:12px }
+.map-data dl div { padding:0 clamp(10px,1.5vw,26px) }
+.map-data dl div + div { border-left:1px solid var(--line) }
+.map-data dt,.map-data th,.map-empty { color:var(--muted) }
+.map-data dd { margin:6px 0 0; font-weight:600; font-size:clamp(16px,1.5vw,22px) }
+.map-data input,.map-data select,.map-data .map-choice { background:var(--panel); color:var(--ink); padding:0 10px; height:34px; border:1px solid var(--line); border-radius:8px; font:inherit }
+.map-data input { width:clamp(120px,17vw,260px) }
+.map-data .map-choice { min-width:136px; justify-content:space-between; gap:8px }
+.map-data .map-choice svg { width:14px; height:14px; flex:none; color:var(--muted) }
+.map-data .map-choice:is(:hover,[aria-expanded=true]) { border-color:var(--accent); background:var(--selected) }
+.map-data .map-choice[aria-expanded=true] svg { transform:rotate(180deg); color:var(--accent) }
+.color-list.map-choices { width:max-content; min-width:136px; max-width:min(240px,calc(100vw - 16px)) }
+/* The cycle sits inside the metric row, so it reads as a value rather than a form field. */
+.map-data dl input.cycle { width:100%; max-width:9ch; height:auto; padding:1px 5px; font:inherit; font-weight:600;
+  background:transparent; border:0; border-bottom:1px dashed color-mix(in srgb,var(--muted) 60%,transparent); border-radius:0 }
+.map-data dl input.cycle::-webkit-inner-spin-button { appearance:none; margin:0 }
+.map-data dl input.cycle:hover,.map-data dl input.cycle:focus { background:var(--panel); border-bottom:1px solid var(--accent) }
+.map-table { overflow:auto; flex:1; border:1px solid var(--line); border-radius:12px; user-select:text }
+.map-table table { border-spacing:0; width:100%; white-space:nowrap; text-align:right }
+.map-table :is(th,td) { padding:10px 12px; border-bottom:1px solid var(--line) }
+.map-table :is(th,td):nth-child(-n+2) { text-align:left }
+.map-table th { position:sticky; top:0; background:var(--panel); font-weight:500 }
+.map-table tr:hover td { background:var(--hover) }
+
+.map-empty { padding:32px; text-align:center }
+.element-icon, .element-fallback { display:inline-block; flex:none; width:26px; height:26px; object-fit:contain; vertical-align:middle }
+i.element-icon { background:center/contain no-repeat; background-blend-mode:multiply; mask:center/contain no-repeat }
+.element-fallback { width:18px; height:18px; border-radius:5px }
+.map-table :is(.element-icon,.element-fallback) { margin-right:10px }
+.map-table td:first-child { padding-block:7px }
+.map-table th { z-index:1 }
+.map-data { container-type:inline-size }
+.map-data > .terrain-row button { display:flex; align-items:center; gap:6px; border:1px solid var(--line); height:34px; padding:6px 12px }
+.map-data > .terrain-row > button[aria-label] { width:34px; padding:0; justify-content:center; border-color:transparent }
+.map-data > .terrain-row > button[aria-label]:disabled { background:transparent; opacity:.4 }
+.map-data h2 { display:flex; align-items:center; gap:9px; font-size:16px }
+.resource-charts, .resource-work { display:grid; gap:14px }
+.resource-charts { grid-template-columns: minmax(340px, 4fr) minmax(424px,6fr) }
+.resource-charts section,.resource-detail { padding:13px 16px; border:1px solid var(--line); border-radius:12px; background:var(--chrome) }
+.resource-charts button { margin:0; padding:0; display:flex; align-items:center; font-size:12px; white-space:nowrap }
+.resource-charts button[aria-pressed=true] { background:var(--selected); color:var(--accent) }
+.resource-charts h2 button { font-weight:400; color:var(--accent); width:auto }
+.phase-chart { display:flex; align-items:center; height:120px; gap:clamp(16px,3cqw,44px); padding:7px 1cqw 0 }
+.phase-ring { display:grid; grid-template:100% / 100%; place-items:center; width:100px; aspect-ratio:1; border-radius:50%; flex:none }
+.phase-ring b { display:grid; place-items:center; background:var(--chrome); width:72%; height:72%; border-radius:50%; font-size:15px }
+.phase-chart > div + div { flex:1 }
+.phase-chart button { gap:7px; padding:4px 6px; height:23px }
+.phase-chart i { width:9px; height:9px; border-radius:3px }
+.phase-chart span { text-align:right; color:var(--muted) }
+.phase-chart b { width:55px; text-align:right; font-weight:500 }
+.heat-chart { display:flex; height:120px; gap:3px; padding-top:4px }
+.heat-chart button { flex:1; flex-direction:column; justify-content:end; gap:4px; color:var(--muted); font-size:11px }
+.heat-chart i { width:62%; max-width:52px; border-radius:4px 4px 0 0 }
+.heat-chart span { flex:none; color:var(--ink); font-size:12px }
+.resource-work { flex:1; min-height:0; grid-template-columns:minmax(0,1fr) clamp(280px,26cqw,340px); grid-template-rows:minmax(0,1fr) }
+.resource-work:has(.map-empty) { grid-template-columns:1fr }
+.map-table tbody tr { cursor:pointer }
+.map-table tbody tr[aria-selected=true] td { background:var(--selected) }
+.map-table tbody tr[aria-selected=true] td:first-child { box-shadow:inset 3px 0 var(--accent) }
+.map-table td button { padding:0; display:flex; align-items:center }
+.resource-detail { display:flex; flex-direction:column; gap:9px; overflow:auto }
+.resource-detail h2 { margin:0 0 3px }
+.resource-detail div,.resource-detail label { display:flex; align-items:center; justify-content:space-between; gap:6px; color:var(--muted); font-size:12px }
+.resource-detail b { font-weight:500; color:var(--ink); user-select:text }
+.resource-detail h3 { border-top:1px solid var(--line); padding-top:10px; margin:3px 0 }
+.resource-detail input { width:52%; height:31px; font-size:13px }
+.resource-detail input:not(:placeholder-shown) { color:var(--ink) }
+.resource-detail p { font-size:12px; margin:0 }
+.resource-detail button { flex:none; margin-top:auto }
+@container (max-width: 820px) {
+  .resource-charts { grid-template-columns:1fr }
+  .resource-work { grid-template-columns:1fr; grid-template-rows:300px auto }
+}
+.terrain-host:has(.map-data) { container-type:inline-size }
+@container (max-width: 820px) {
+  .map-data { min-height:1340px }
+}
+.resource-detail h3 { min-height:0; padding:9px 0 0; border-bottom:0; flex:none }
+.phase-chart b { justify-content:flex-end }
+.phase-ring b { justify-content:center }
+.map-table td button { gap:0 }

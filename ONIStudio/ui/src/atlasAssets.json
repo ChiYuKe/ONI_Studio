@@ -1,0 +1,234 @@
+{
+  "planets": {
+    "aquatic_asteroid_base_kanim": "./atlas/aquatic_asteroid_base.webp",
+    "aquatic_asteroid_classic_kanim": "./atlas/aquatic_asteroid_classic.webp",
+    "aquatic_asteroid_mixing_kanim": "./atlas/aquatic_asteroid_mixing.webp",
+    "aquatic_asteroid_so_kanim": "./atlas/aquatic_asteroid_so.webp",
+    "asteroid01_kanim": "./atlas/asteroid01.webp",
+    "asteroid_base_ceres_shattered_kanim": "./atlas/asteroid_base_ceres_shattered.webp",
+    "asteroid_classic_base_kanim": "./atlas/asteroid_classic_base.webp",
+    "asteroid_classic_ceres_kanim": "./atlas/asteroid_classic_ceres.webp",
+    "asteroid_classic_ceres_shattered_kanim": "./atlas/asteroid_classic_ceres_shattered.webp",
+    "asteroid_classic_mini_ceres_so_kanim": "./atlas/asteroid_classic_mini_ceres_so.webp",
+    "asteroid_classic_so_kanim": "./atlas/asteroid_classic_so.webp",
+    "asteroid_forest_rocket_kanim": "./atlas/asteroid_forest_rocket.webp",
+    "asteroid_forest_start_kanim": "./atlas/asteroid_forest_start.webp",
+    "asteroid_ice_planet_kanim": "./atlas/asteroid_ice_planet.webp",
+    "asteroid_lab_kanim": "./atlas/asteroid_lab.webp",
+    "asteroid_marshy_moonlet_kanim": "./atlas/asteroid_marshy_moonlet.webp",
+    "asteroid_mini_badlands_kanim": "./atlas/asteroid_mini_badlands.webp",
+    "asteroid_mini_flipped_kanim": "./atlas/asteroid_mini_flipped.webp",
+    "asteroid_mini_forestfrozen_kanim": "./atlas/asteroid_mini_forestfrozen.webp",
+    "asteroid_mini_metallicswampy_kanim": "./atlas/asteroid_mini_metallicswampy.webp",
+    "asteroid_mini_radiation_kanim": "./atlas/asteroid_mini_radiation.webp",
+    "asteroid_moo_planet_kanim": "./atlas/asteroid_moo_planet.webp",
+    "asteroid_moonlet_bottom_kanim": "./atlas/asteroid_moonlet_bottom.webp",
+    "asteroid_moonlet_middle_kanim": "./atlas/asteroid_moonlet_middle.webp",
+    "asteroid_moonlet_top_kanim": "./atlas/asteroid_moonlet_top.webp",
+    "asteroid_niobium_planet_kanim": "./atlas/asteroid_niobium_planet.webp",
+    "asteroid_oil_planet_kanim": "./atlas/asteroid_oil_planet.webp",
+    "asteroid_prehistoric_kanim": "./atlas/asteroid_prehistoric.webp",
+    "asteroid_regolith_moonlet_kanim": "./atlas/asteroid_regolith_moonlet.webp",
+    "asteroid_sandstone_rocket_kanim": "./atlas/asteroid_sandstone_rocket.webp",
+    "asteroid_sandstone_start_kanim": "./atlas/asteroid_sandstone_start.webp",
+    "asteroid_sandstone_teleport_kanim": "./atlas/asteroid_sandstone_teleport.webp",
+    "asteroid_standard_kanim": "./atlas/asteroid_standard.webp",
+    "asteroid_strange_kanim": "./atlas/asteroid_strange.webp",
+    "asteroid_swamp_oil_kanim": "./atlas/asteroid_swamp_oil.webp",
+    "asteroid_swamp_rocket_kanim": "./atlas/asteroid_swamp_rocket.webp",
+    "asteroid_swamp_sandyoil_kanim": "./atlas/asteroid_swamp_sandyoil.webp",
+    "asteroid_swamp_start_kanim": "./atlas/asteroid_swamp_start.webp",
+    "asteroid_swamp_teleport_kanim": "./atlas/asteroid_swamp_teleport.webp",
+    "asteroid_vanilla_badlands_kanim": "./atlas/asteroid_vanilla_badlands.webp",
+    "asteroid_vanilla_forest_start_kanim": "./atlas/asteroid_vanilla_forest_start.webp",
+    "asteroid_vanilla_forest_warp_kanim": "./atlas/asteroid_vanilla_forest_warp.webp",
+    "asteroid_vanilla_forestdefault_kanim": "./atlas/asteroid_vanilla_forestdefault.webp",
+    "asteroid_vanilla_foresthot_kanim": "./atlas/asteroid_vanilla_foresthot.webp",
+    "asteroid_vanilla_mediumforestywasteland_kanim": "./atlas/asteroid_vanilla_mediumforestywasteland.webp",
+    "asteroid_vanilla_mediumsandyswamp_kanim": "./atlas/asteroid_vanilla_mediumsandyswamp.webp",
+    "asteroid_vanilla_mediumswampy_kanim": "./atlas/asteroid_vanilla_mediumswampy.webp",
+    "asteroid_vanilla_oasis_kanim": "./atlas/asteroid_vanilla_oasis.webp",
+    "asteroid_vanilla_oceania_kanim": "./atlas/asteroid_vanilla_oceania.webp",
+    "asteroid_vanilla_sandstone_start_kanim": "./atlas/asteroid_vanilla_sandstone_start.webp",
+    "asteroid_vanilla_sandstone_warp_kanim": "./atlas/asteroid_vanilla_sandstone_warp.webp",
+    "asteroid_vanilla_sandstonefrozen_kanim": "./atlas/asteroid_vanilla_sandstonefrozen.webp",
+    "asteroid_vanilla_swamp_start_kanim": "./atlas/asteroid_vanilla_swamp_start.webp",
+    "asteroid_vanilla_swamp_warp_kanim": "./atlas/asteroid_vanilla_swamp_warp.webp",
+    "asteroid_vanilla_volcanic_kanim": "./atlas/asteroid_vanilla_volcanic.webp",
+    "asteroid_water_moonlet_kanim": "./atlas/asteroid_water_moonlet.webp",
+    "prehistoric_asteroid_base_kanim": "./atlas/prehistoric_asteroid_base.webp",
+    "prehistoric_asteroid_classic_kanim": "./atlas/prehistoric_asteroid_classic.webp",
+    "prehistoric_asteroid_so_kanim": "./atlas/prehistoric_asteroid_so.webp"
+  },
+  "vents": {
+    "GeyserGeneric_steam": {
+      "name": "低温蒸汽喷孔",
+      "icon": "./atlas/geyser_gas_steam_0_ui_False.png",
+      "output": "蒸汽",
+      "celsius": 110
+    },
+    "GeyserGeneric_hot_steam": {
+      "name": "蒸汽喷孔",
+      "icon": "./atlas/geyser_gas_steam_hot_0_ui_False.png",
+      "output": "蒸汽",
+      "celsius": 500
+    },
+    "GeyserGeneric_hot_water": {
+      "name": "清水泉",
+      "icon": "./atlas/geyser_liquid_water_hot_0_ui_False.png",
+      "output": "水",
+      "celsius": 95
+    },
+    "GeyserGeneric_slush_water": {
+      "name": "低温泥浆泉",
+      "icon": "./atlas/geyser_liquid_water_slush_0_ui_False.png",
+      "output": "污染水",
+      "celsius": -10
+    },
+    "GeyserGeneric_filthy_water": {
+      "name": "污水泉",
+      "icon": "./atlas/geyser_liquid_water_filthy_0_ui_False.png",
+      "output": "污染水",
+      "celsius": 30
+    },
+    "GeyserGeneric_slush_salt_water": {
+      "name": "低温盐泥泉",
+      "icon": "./atlas/geyser_liquid_salt_water_cool_slush_0_ui_False.png",
+      "output": "浓盐水",
+      "celsius": -10
+    },
+    "GeyserGeneric_salt_water": {
+      "name": "盐水泉",
+      "icon": "./atlas/geyser_liquid_salt_water_0_ui_False.png",
+      "output": "盐水",
+      "celsius": 95
+    },
+    "GeyserGeneric_small_volcano": {
+      "name": "小型火山",
+      "icon": "./atlas/geyser_molten_volcano_small_0_ui_False.png",
+      "output": "岩浆",
+      "celsius": 1726.9
+    },
+    "GeyserGeneric_big_volcano": {
+      "name": "火山",
+      "icon": "./atlas/geyser_molten_volcano_big_0_ui_False.png",
+      "output": "岩浆",
+      "celsius": 1726.9
+    },
+    "GeyserGeneric_liquid_co2": {
+      "name": "二氧化碳泉",
+      "icon": "./atlas/geyser_liquid_co2_0_ui_False.png",
+      "output": "液态二氧化碳",
+      "celsius": -55.1
+    },
+    "GeyserGeneric_hot_co2": {
+      "name": "二氧化碳喷孔",
+      "icon": "./atlas/geyser_gas_co2_hot_0_ui_False.png",
+      "output": "二氧化碳",
+      "celsius": 500
+    },
+    "GeyserGeneric_hot_hydrogen": {
+      "name": "氢气喷孔",
+      "icon": "./atlas/geyser_gas_hydrogen_hot_0_ui_False.png",
+      "output": "氢气",
+      "celsius": 500
+    },
+    "GeyserGeneric_hot_po2": {
+      "name": "高温污氧喷孔",
+      "icon": "./atlas/geyser_gas_po2_hot_0_ui_False.png",
+      "output": "污染氧",
+      "celsius": 500
+    },
+    "GeyserGeneric_slimy_po2": {
+      "name": "含菌污氧喷孔",
+      "icon": "./atlas/geyser_gas_po2_slimy_0_ui_False.png",
+      "output": "污染氧",
+      "celsius": 60
+    },
+    "GeyserGeneric_chlorine_gas": {
+      "name": "氯气喷孔",
+      "icon": "./atlas/geyser_gas_chlorine_0_ui_False.png",
+      "output": "氯气",
+      "celsius": 60
+    },
+    "GeyserGeneric_chlorine_gas_cool": {
+      "name": "低温氯气喷孔",
+      "icon": "./atlas/geyser_gas_chlorine_0_ui_False.png",
+      "output": "氯气",
+      "celsius": 5
+    },
+    "GeyserGeneric_methane": {
+      "name": "天然气喷孔",
+      "icon": "./atlas/geyser_gas_methane_0_ui_False.png",
+      "output": "天然气",
+      "celsius": 150
+    },
+    "GeyserGeneric_molten_copper": {
+      "name": "铜火山",
+      "icon": "./atlas/geyser_molten_copper_0_ui_False.png",
+      "output": "熔融铜",
+      "celsius": 2226.9
+    },
+    "GeyserGeneric_molten_iron": {
+      "name": "铁火山",
+      "icon": "./atlas/geyser_molten_iron_0_ui_False.png",
+      "output": "熔融铁",
+      "celsius": 2526.9
+    },
+    "GeyserGeneric_molten_gold": {
+      "name": "金火山",
+      "icon": "./atlas/geyser_molten_gold_0_ui_False.png",
+      "output": "熔融金",
+      "celsius": 2626.9
+    },
+    "GeyserGeneric_molten_aluminum": {
+      "name": "铝火山",
+      "icon": "./atlas/geyser_molten_aluminum_0_ui_False.png",
+      "output": "熔融铝",
+      "celsius": 1726.9
+    },
+    "GeyserGeneric_molten_tungsten": {
+      "name": "钨火山",
+      "icon": "./atlas/geyser_molten_tungsten_0_ui_False.png",
+      "output": "熔融钨",
+      "celsius": 3726.9
+    },
+    "GeyserGeneric_molten_niobium": {
+      "name": "铌火山",
+      "icon": "./atlas/geyser_molten_niobium_0_ui_False.png",
+      "output": "熔融铌",
+      "celsius": 3226.9
+    },
+    "GeyserGeneric_molten_cobalt": {
+      "name": "钴火山",
+      "icon": "./atlas/geyser_molten_cobalt_0_ui_False.png",
+      "output": "熔融钴",
+      "celsius": 2226.9
+    },
+    "GeyserGeneric_oil_drip": {
+      "name": "渗油裂缝",
+      "icon": "./atlas/geyser_liquid_oil_0_ui_False.png",
+      "output": "原油",
+      "celsius": 326.9
+    },
+    "GeyserGeneric_liquid_sulfur": {
+      "name": "液硫泉",
+      "icon": "./atlas/geyser_liquid_sulfur_0_ui_False.png",
+      "output": "液态硫",
+      "celsius": 165.2
+    },
+    "GeyserGeneric_murky_brine": {
+      "name": "污染浓盐水喷孔",
+      "icon": "./atlas/geyser_liquid_murkybrine_0_ui_False.png",
+      "output": "污染浓盐水",
+      "celsius": 95
+    },
+    "OilWell": {
+      "name": "油井",
+      "icon": "./atlas/4b797d6d5a09b7e98a40.webp"
+    },
+    "SmallReefGeyser": {
+      "name": "潮汐泉"
+    }
+  }
+}
