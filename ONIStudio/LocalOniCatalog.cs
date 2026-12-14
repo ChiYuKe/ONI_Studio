@@ -113,17 +113,19 @@ internal sealed partial class LocalOniCatalog
                 var build = LocalPointer(reader);
                 if (reader.ReadInt32() != 1) continue;
                 var texture = LocalPointer(reader);
-                if (!names.ContainsKey(texture) || build == 0 ||
-                    file.GetAssetInfo(build)?.TypeId != (int)AssetClassID.TextAsset) continue;
+                if (build == 0 || file.GetAssetInfo(build)?.TypeId != (int)AssetClassID.TextAsset) continue;
+#if STUDIO_HOST
+                // Some body sheets (Pacu, Puft) have no animation pointer and aren't
+                // library clips. A few newer sheets point at a texture in another
+                // bundle; they keep texture 0 and borrow the clip's sheet instead.
+                if (name.EndsWith("_build_kanim", StringComparison.OrdinalIgnoreCase))
+                    bodyBuilds.TryAdd(name, new(path, modified, bundle, name, texture, anim, build));
+#endif
+                if (!names.ContainsKey(texture)) continue;
                 if (name == "body_comp_default_kanim")
                     duplicantBody ??= new(path, modified, bundle, name, texture, anim, build);
                 if (IsWardrobePart(name, WardrobeMeta.knownAnims))
                     wardrobe.TryAdd(name[..^6], new(path, modified, bundle, name, texture, anim, build));
-#if STUDIO_HOST
-                // Some body sheets (Pacu, Puft) have no animation pointer and aren't library clips.
-                if (name.EndsWith("_build_kanim", StringComparison.OrdinalIgnoreCase))
-                    bodyBuilds.TryAdd(name, new(path, modified, bundle, name, texture, anim, build));
-#endif
                 if (anim == 0 ||
                     file.GetAssetInfo(anim)?.TypeId != (int)AssetClassID.TextAsset) continue;
                 entries.Add(new(path, modified, bundle, name, texture, anim, build));

@@ -12,8 +12,80 @@ public sealed class TerrainIdleTests(ITestOutputHelper log)
         Assert.Equal("drecko", LocalOniCatalog.TerrainMotion("drecko"));
         Assert.Equal("thalassaire_coral", LocalOniCatalog.TerrainMotion("oxycoral"));
         Assert.Equal("parrotfish_coral", LocalOniCatalog.TerrainMotion("planktoncoral"));
+        Assert.Equal("geyser_reef", LocalOniCatalog.TerrainMotion("smallreefgeyser"));
+        Assert.Equal("underwater_vent", LocalOniCatalog.TerrainMotion("underwatervent"));
+        Assert.Equal("warp_conduit_sender", LocalOniCatalog.TerrainMotion("warpconduitsender"));
+        Assert.Equal("warp_portal_receiver", LocalOniCatalog.TerrainMotion("warpreceiver"));
+        Assert.Equal("filament_plant", LocalOniCatalog.TerrainMotion("filamentplant"));
+        Assert.Equal("mussel_sprout", LocalOniCatalog.TerrainMotion("musselsprout"));
+        Assert.Equal("watercups", LocalOniCatalog.TerrainMotion("watercups"));
+        Assert.Equal("potted_toes", LocalOniCatalog.TerrainMotion("toeplant"));
+        Assert.Equal("swamplilyflower", LocalOniCatalog.TerrainMotion("swamplilyflower"));
+        Assert.Equal("urchin_plant", LocalOniCatalog.TerrainMotion("urchinplant"));
+        Assert.Equal("squid", LocalOniCatalog.TerrainMotion("squid"));
+        Assert.Equal("blowfish", LocalOniCatalog.TerrainMotion("pufferfish"));
+        Assert.Equal("fish_bioluminescent", LocalOniCatalog.TerrainMotion("parrotfish"));
+        Assert.Equal("snail", LocalOniCatalog.TerrainMotion("snail"));
+        Assert.Equal("snail", LocalOniCatalog.TerrainMotion("snailiron"));
         Assert.Null(LocalOniCatalog.TerrainMotion("unknown"));
         Assert.Null(LocalOniCatalog.TerrainMotion("../hatch"));
+    }
+
+    // Geysers, thermal gas fissures and the supply teleporter report their active
+    // state from the save, so every bank the client can ask for must be returned.
+    [Fact]
+    public void InstalledStateBanksKeepEverySavedStateWhenConfigured()
+    {
+        var root = Environment.GetEnvironmentVariable("KANIM_ONI_ROOT");
+        if (string.IsNullOrEmpty(root)) return;
+        if (root == "auto") root = LocalOniCatalog.FindInstall();
+        Assert.NotNull(root);
+        var catalog = new LocalOniCatalog(root, default);
+        static (Dictionary<string, int> Banks, bool Motion) Clip(string json)
+        {
+            using var doc = JsonDocument.Parse(json);
+            var clip = doc.RootElement.GetProperty("terrainIdle");
+            var banks = clip.GetProperty("banks").EnumerateArray()
+                .ToDictionary(b => b.GetProperty("name").GetString()!, b => b.GetProperty("frames").GetArrayLength());
+            return (banks, clip.TryGetProperty("motion", out var flag) && flag.GetBoolean());
+        }
+
+        var (geyser, geyserMotion) = Clip(catalog.ReadTerrainIdle("smallreefgeyser", default));
+        Assert.True(geyserMotion);
+        Assert.True(geyser["inhale_loop"] > 1);
+        Assert.True(geyser["exhale_loop"] > 1);
+        Assert.True(geyser["inactive"] > 1);
+        Assert.DoesNotContain("geotracker", geyser.Keys);
+
+        var (vent, ventMotion) = Clip(catalog.ReadTerrainIdle("underwatervent", default));
+        Assert.True(ventMotion);
+        Assert.True(vent["erupting"] > 1);
+        Assert.True(vent.ContainsKey("blocked"));
+        Assert.True(vent.ContainsKey("idle"));
+
+        var (sender, senderMotion) = Clip(catalog.ReadTerrainIdle("warpconduitsender", default));
+        Assert.True(senderMotion);
+        Assert.True(sender["sending_loop"] > 1);
+        Assert.True(sender["working_loop"] > 1);
+        Assert.True(sender.ContainsKey("off"));
+
+        // The sprite atlas never had the warp portal receiver; its banks stand in for it.
+        var (receiver, receiverMotion) = Clip(catalog.ReadTerrainIdle("warpreceiver", default));
+        Assert.True(receiverMotion);
+        Assert.True(receiver.ContainsKey("idle"));
+        Assert.True(receiver["printing_loop"] > 1);
+
+        // Plants missing from the sprite atlas must still resolve their banks.
+        foreach (var (tag, bank) in new[] { ("filamentplant", "idle"), ("musselsprout", "idle"),
+                                            ("watercups", "idle"), ("watercups", "wilt1"),
+                                            ("toeplant", "wilt1"), ("swamplilyflower", "object"),
+                                            ("urchinplant", "idle_full"), ("urchinplant", "wilt1") })
+        {
+            var (banks, motion) = Clip(catalog.ReadTerrainIdle(tag, default));
+            Assert.True(motion, tag);
+            Assert.True(banks.ContainsKey(bank), tag + "/" + bank);
+        }
+        log.WriteLine($"geyser {geyser.Count} banks, vent {vent.Count}, sender {sender.Count}");
     }
 
     // The reef corals use plant banks that the terrain renderer keys by name, so
@@ -89,7 +161,8 @@ public sealed class TerrainIdleTests(ITestOutputHelper log)
         Assert.NotNull(root);
         var catalog = new LocalOniCatalog(root, default);
         Assert.Throws<OperationCanceledException>(() => catalog.ReadTerrainIdle("crab", new(true)));
-        foreach (var tag in new[] { "crab", "hatch", "drecko", "pacu", "puft", "lightbug" })
+        foreach (var tag in new[] { "crab", "hatch", "drecko", "pacu", "puft", "lightbug",
+                                    "squid", "pufferfish", "parrotfish", "snail", "snailiron" })
         {
             var json = catalog.ReadTerrainIdle(tag, default);
             using var doc = JsonDocument.Parse(json);

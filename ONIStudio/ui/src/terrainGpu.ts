@@ -4,6 +4,7 @@ import {liquidHeight,updateDepth,updateLiquidMask} from './liquidField'
 import {meshDecor} from './meshDecor'
 import {loadIdle,type IdlePose} from './terrainIdle'
 import {plantKey,plantPlacements} from './terrainPlants'
+import {motionKey,motionPlacements} from './terrainMotion'
 import {foundationCells,tileMain,tiles} from './terrainFoundations'
 import {spriteLayer} from './terrainLayers'
 import type {Placement} from './scenery'
@@ -65,8 +66,9 @@ function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<t
   let dupe=0
   for (const o of [...objects].sort((a,b)=>spriteLayer(a)-spriteLayer(b))) {
     const tile=tiles[o.tag]
-    const plant=o.renderPlant
-    const parts=plant?plant.parts.map(p=>poses?.get(plantKey(plant.tag,p))):[poses?.get(o.tag)]
+    const plant=o.renderPlant,motion=o.renderMotion
+    const parts=plant?plant.parts.map(p=>poses?.get(plantKey(plant.tag,p)))
+      :motion?[poses?.get(motionKey(motion.tag,motion.part))]:[poses?.get(o.tag)]
     for(const pose of parts){
       if(!pose)continue
       const {left,top,size,first,count,fps}=pose
@@ -250,7 +252,7 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
       gl!.bindVertexArray(null)
     }}
   }
-  const placements=plantPlacements(placementsInSave)
+  const placements=motionPlacements(plantPlacements(placementsInSave))
   const initial=instances(source,placements,assets)
   const props=batch(initial.objects),foreground=batch(initial.foreground)
   // Scene alpha codes open background (0), inspectable sprites (.5), rock (1).

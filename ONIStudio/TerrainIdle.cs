@@ -19,6 +19,48 @@ internal sealed partial class LocalOniCatalog
         // The DLC5 reef corals keep their animation files under separate names.
         "oxycoral" => "thalassaire_coral",
         "planktoncoral" => "parrotfish_coral",
+        // Natural vents and the supply teleporter play the bank of their saved state.
+        "smallreefgeyser" => "geyser_reef",
+        "underwatervent" => "underwater_vent",
+        "warpconduitsender" => "warp_conduit_sender",
+        // The warp portal receiver is missing from the sprite atlas, so it is drawn
+        // from its animation even though it never reports a state.
+        "warpreceiver" => "warp_portal_receiver",
+        // Ornamental plants the sprite atlas never included; without these they
+        // render as nothing at all in the terrain view.
+        "filamentplant" => "filament_plant",
+        "musselsprout" => "mussel_sprout",
+        "watercups" => "watercups",
+        "toeplant" => "potted_toes",
+        "swamplilyflower" => "swamplilyflower",
+        // The DLC5 urchin plant plays its bloom loop; a wilted plant keeps wilt1.
+        "urchinplant" => "urchin_plant",
+        // Aquatic critters whose prefab id differs from the animation sheet name.
+        "squid" => "squid",
+        "pufferfish" => "blowfish",
+        "parrotfish" => "fish_bioluminescent",
+        // Snail morphs share one body sheet; the shell morph is a symbol override.
+        "snail" or "snailiron" => "snail",
+        _ => null
+    };
+
+    private static string BodySheet(string name) => name + "_build_kanim";
+
+    // Banks the terrain renderer asks for: the idle loops, plus the single-frame
+    // states that keep a geyser or teleporter looking right while it is off.
+    private static string[]? MotionBanks(string tag) => tag switch
+    {
+        "smallreefgeyser" => ["inactive", "inhale_loop", "exhale_loop"],
+        "underwatervent" => ["idle", "erupting", "blocked"],
+        "warpconduitsender" => ["off", "idle", "working_loop", "sending_loop"],
+        "warpreceiver" => ["idle", "off", "printing_loop"],
+        "filamentplant" => ["idle"],
+        "musselsprout" => ["idle"],
+        "watercups" => ["idle", "wilt1"],
+        "toeplant" => ["idle", "wilt1"],
+        "swamplilyflower" => ["object"],
+        // The map plays the bloom loop; a wilting urchin plant keeps its wilt frame.
+        "urchinplant" => ["idle_full", "wilt1"],
         _ => null
     };
 
@@ -32,8 +74,15 @@ internal sealed partial class LocalOniCatalog
         if (motion == null) throw new InvalidDataException("缺少动画文件。");
         if (tag is "seatree" or "foresttree" or "sealettuce" or "saltysticksplant" or "oxycoral" or "planktoncoral")
             return ReadPlantBanks(tag, motion, token);
-        if (!bodyBuilds.TryGetValue(name + "_build_kanim", out var body))
-            throw new InvalidDataException("缺少待机动画或身体图集。");
+        if (MotionBanks(tag) is { } motionBanks)
+            return ReadMotionBanks(tag, motion, motionBanks, token);
+        var sheet = BodySheet(name);
+        if (!bodyBuilds.TryGetValue(sheet, out var body))
+        {
+            // Body sheets without an animation pointer live in Items instead.
+            body = Items.FirstOrDefault(e => e.Build != 0 && e.Name.Equals(sheet, StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidDataException("缺少待机动画或身体图集。");
+        }
 
         KAnimBank? bank = null;
         VisitMetadata([motion], (_, animation, _, _, _) => bank = animation?.GetBank("idle_loop"), false, token);
@@ -47,7 +96,10 @@ internal sealed partial class LocalOniCatalog
             var instance = Open(manager, stream);
             using var data = new MemoryStream(Convert.FromBase64String(ReadData(instance.file, body.Build, "BILD"u8)));
             var build = KAnimBinaryCodec.ReadBuild(data);
-            var (png, width, height) = DecodeTexture(instance, body, token);
+            // A body sheet whose texture lives in another bundle borrows the clip's sheet.
+            if (body.Texture == 0 && !motion.File.Equals(body.File, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("身体图集贴图缺失。");
+            var (png, width, height) = DecodeTexture(instance, body.Texture != 0 ? body : motion, token);
             var frames = bank.Frames.Select(frame =>
             {
                 token.ThrowIfCancellationRequested();
@@ -57,7 +109,8 @@ internal sealed partial class LocalOniCatalog
                     var symbol = bank.Parent.SymbolNames.GetValueOrDefault(e.SymbolHash);
                     // Attachment locators and the domestication tag aren't part of the wild pose.
                     if (symbol == "tag" || symbol?.StartsWith("snapto_", StringComparison.Ordinal) == true || e.Alpha <= 0) continue;
-                    layers.Add(AnimationReader.Project(build, e, width, height) ?? throw new InvalidDataException("待机图层缺失。"));
+                    // A stand-in body sheet can miss optional symbols; keep the rest.
+                    if (AnimationReader.Project(build, e, width, height) is { } sprite) layers.Add(sprite);
                 }
                 if (layers.Count == 0) throw new InvalidDataException("待机帧为空。");
                 return layers;
@@ -109,5 +162,42 @@ internal sealed partial class LocalOniCatalog
         }
         if (banks.Count == 0) throw new InvalidDataException("未找到植物动画。");
         return JsonSerializer.Serialize(new { terrainIdle = new { tag, banks, texture = "data:image/png;base64," + sheet.PngBytes } });
+    }
+
+    // State-driven banks keep their own length; the client picks the one the save reports.
+    private string ReadMotionBanks(string tag, Entry motion, string[] names, CancellationToken token)
+    {
+        var index = entries.IndexOf(motion);
+        var package = Read(index, false, token).KAnimPackage!;
+        using var buildData = new MemoryStream(Convert.FromBase64String(package.BuildBytes));
+        using var animData = new MemoryStream(Convert.FromBase64String(package.AnimBytes));
+        var build = KAnimBinaryCodec.ReadBuild(buildData);
+        var animation = KAnimBinaryCodec.ReadAnim(animData);
+        animation.RepairStringsFromBuild(build);
+        var sheet = package.Textures.Single();
+        var banks = new List<object>();
+        foreach (var bank in animation.Banks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (bank.Frames.Count == 0 || !names.Contains(bank.Name, StringComparer.Ordinal)) continue;
+            var frames = bank.Frames.Select(frame =>
+            {
+                var layers = new List<object>();
+                foreach (var e in frame.Elements)
+                {
+                    // Attachment and meter targets are locators, not artwork.
+                    var symbol = build.GetSymbolName(e.SymbolHash);
+                    if (symbol == null || symbol == "tag" ||
+                        symbol.Contains("target", StringComparison.OrdinalIgnoreCase) ||
+                        symbol.StartsWith("snapto_", StringComparison.Ordinal) || e.Alpha <= 0) continue;
+                    if (AnimationReader.Project(build, e, sheet.Width, sheet.Height) is { } sprite) layers.Add(sprite);
+                }
+                return layers;
+            }).ToArray();
+            if (frames.All(frame => frame.Count == 0)) continue;
+            banks.Add(new { name = bank.Name, fps = bank.Rate, frames });
+        }
+        if (banks.Count == 0) throw new InvalidDataException("未找到状态动画。");
+        return JsonSerializer.Serialize(new { terrainIdle = new { tag, motion = true, banks, texture = "data:image/png;base64," + sheet.PngBytes } });
     }
 }

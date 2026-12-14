@@ -38,7 +38,7 @@ with sync_playwright() as playwright:
       gl.vertexAttrib2f(2, 0, -1);
       // The sea tree fruit starts at tile 6 and loops after 41 frames. Tile 47
       // belongs to a wilted branch. Include other lengths and the atlas end.
-      const clips = [[6,41,27], [6,41,30], [6,41,16], [6,41,0], [30,37,5], [978,46,45], [1023,1,0]];
+      const clips = [[6,41,27], [6,41,30], [6,41,16], [6,41,0], [30,37,5], [978,46,45], [2303,1,0]];
       const ticks = Array.from({length: 125}, (_, i) => i);
       const samples = [];
       gl.enable(gl.RASTERIZER_DISCARD);
@@ -61,11 +61,14 @@ with sync_playwright() as playwright:
       const error = gl.getError();
       if (error) throw Error('WebGL error '+error);
       samples.forEach((sample,i) => {
-        const x=points[2*i]*32, y=points[2*i+1]*32;
-        if (x!==sample.expected%32 || y!==Math.floor(sample.expected/32))
+        // 48 is not a power of two, so the UV round trip lands a few ulps off the
+        // exact tile index; compare the rounded cell instead of the raw float.
+        const x=Math.round(points[2*i]*48), y=Math.round(points[2*i+1]*48);
+        if (x!==sample.expected%48 || y!==Math.floor(sample.expected/48))
           throw Error(JSON.stringify({...sample,x,y}));
       });
       return samples.length;
     }''', vertex)
     browser.close()
     print(f'PASS: {result} animation frame selections')
+

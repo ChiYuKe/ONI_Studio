@@ -1,8 +1,9 @@
 import {fields,Reader,type Templates} from './cluster.ts'
 import {plantTags,readPlantComponent,type PlantPart,type PlantState} from './terrainPlants.ts'
+import {motionTags,readMotionComponent,type MotionState} from './terrainMotion.ts'
 
 export type Placement={tag:string,x:number,row:number,orientation:number,displayItem?:string,facade?:string,plant?:PlantState,doorPose?:'sealed'|'closed'|'open'|'locked',
-  renderPlant?:{tag:string,parts:PlantPart[],order:number}}
+  motion?:MotionState,renderPlant?:{tag:string,parts:PlantPart[],order:number},renderMotion?:{tag:string,part:string}}
 const biome=[0,1,2,3,4,5,5,3,6,7,8,9,10,11,12,7,3,13,0,0,0,14,15,16,4,6,18,17]
 // Keep saved Space polygons distinct from unassigned cells between worlds (255).
 const spaceBackground=254
@@ -54,6 +55,7 @@ export function readScenery(bytes:Uint8Array,templates:Templates,width:number,he
           group.take(33)
           const object:Placement={tag,x,row,orientation:0}
           if(plantTags.has(tag) || tag==='foresttreebranch' || tag==='seatreebranch')object.plant={}
+          if(motionTags.has(tag))object.motion={states:[]}
           for(let n=group.int();n>0;n--) {
             const name=group.string(),block=group.block(group.int())
             if(name==='Storage' && (tag==='gravitaspedestal' || tag==='itempedestal') && templates.has(name)){
@@ -76,6 +78,9 @@ export function readScenery(bytes:Uint8Array,templates:Templates,width:number,he
             }
             if(object.plant){
               try{readPlantComponent(object.plant,name,block)}catch{ /* Optional plant metadata varies across saves. */ }
+            }
+            if(object.motion){
+              try{readMotionComponent(object.motion,name,block)}catch{ /* Optional state payload varies across saves. */ }
             }
             if(name==='Rotatable' && block.view.byteLength>=4) object.orientation=block.int()
             if(tag==='poibunkerexteriordoor' && name==='Door'){

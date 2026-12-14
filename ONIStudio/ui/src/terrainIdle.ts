@@ -1,16 +1,50 @@
 import {bounds,drawFrame,type Bank} from './animation'
 import {windowBridge} from './Shell'
+import {idleGrid,idleTile} from './terrainShaders'
 import type {Placement} from './scenery'
+import {motionKey,motionTags} from './terrainMotion'
 import {plantFrame,plantKey,plantTags,type PlantBank} from './terrainPlants'
 
 // Pack only requested growth frames. All instances share the looping clips.
-const tile=128,columns=32,rows=32
-const supported=new Set(['crab','hatch','drecko','lightbug','pacu','puft'])
-type Clip=Bank & {tag:string,texture:string,error?:boolean,banks?:PlantBank[]}
+const tile=idleTile,columns=idleGrid,rows=idleGrid
+// One atlas row is 48 clips; a colony can ask for more artwork than fits. Trim
+// long loops by sampling frames and stretch fps so the playback speed is kept.
+const maxFrames=64
+// Critters whose body sheet and idle loop resolve without symbol overrides.
+const supported=new Set(['crab','hatch','drecko','lightbug','pacu','puft',
+  'squid','pufferfish','parrotfish','snail','snailiron'])
+type Clip=Bank & {tag:string,texture:string,error?:boolean,banks?:PlantBank[],motion?:boolean}
 export type IdlePose={left:number,top:number,size:number,first:number,count:number,fps:number}
 
+function capped(bank:Bank):Bank{
+  if(bank.frames.length<=maxFrames)return bank
+  const step=bank.frames.length/maxFrames,frames:Bank['frames']=[]
+  for(let i=0;i<maxFrames;i++)frames.push(bank.frames[Math.floor(i*step)])
+  return {...bank,frames,fps:bank.fps*maxFrames/bank.frames.length}
+}
+
 function clipsFor(clip:Clip,objects:Placement[]){
-  if(!clip.banks)return [{keys:[clip.tag],bank:clip as Bank}]
+  if(!clip.banks)return [{keys:[clip.tag],bank:capped(clip as Bank)}]
+  if(clip.motion){
+    // State-driven objects play one bank at a time; only the saved states are packed.
+    const banks=new Map(clip.banks.map(b=>[b.name,b]))
+    const result=new Map<string,{keys:string[],bank:Bank}>()
+    for(const o of objects){
+      const motion=o.renderMotion
+      if(!motion || motion.tag!==clip.tag)continue
+      const key=motionKey(motion.tag,motion.part)
+      if(result.has(key))continue
+      const bank=banks.get(motion.part)
+      if(!bank?.frames.length)continue
+      let frames=bank.frames
+      if(frames.length>1){
+        const first=JSON.stringify(frames[0])
+        if(frames.every(f=>JSON.stringify(f)===first))frames=[frames[0]]
+      }
+      result.set(key,{keys:[key],bank:{...bank,frames}})
+    }
+    return [...result.values()].map(c=>({...c,bank:capped(c.bank)}))
+  }
   const banks=new Map(clip.banks.map(b=>[b.name,b]))
   const result=new Map<string,{keys:string[],bank:Bank}>()
   for(const o of objects){
@@ -40,14 +74,14 @@ function clipsFor(clip:Clip,objects:Placement[]){
       result.set(id,{keys:[key],bank:{...bank,frames}})
     }
   }
-  return [...result.values()]
+  return [...result.values()].map(c=>({...c,bank:capped(c.bank)}))
 }
 
 export function loadIdle(gl:WebGL2RenderingContext,el:HTMLCanvasElement,objects:Placement[],
   update:(poses:Map<string,IdlePose>)=>void){
   const bridge=windowBridge(el.ownerDocument.defaultView!)
   const tags=new Set(objects.map(o=>o.renderPlant?.tag??o.tag))
-  const pending=[...plantTags,...supported].filter(tag=>tags.has(tag))
+  const pending=[...plantTags,...motionTags,...supported].filter(tag=>tags.has(tag))
   const poses=new Map<string,IdlePose>()
   let disposed=false,first=0,waiting=false,atlas:WebGLTexture|null=null
   function request(){

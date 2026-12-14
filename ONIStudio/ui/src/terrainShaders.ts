@@ -1,4 +1,7 @@
 // World positions are in cells, with row zero at the top. Both passes use the same SIM texture.
+// The idle animation atlas packs square tiles into a square grid; the shader and
+// the packer in terrainIdle.ts must agree on this size.
+export const idleGrid=48,idleTile=112
 export const vertex=`#version 300 es
 precision highp float;
 layout(location=0) in vec4 rect;
@@ -31,7 +34,7 @@ void main(){
     // sampling the next clip for one frame. Keep atlas addressing integral.
     uint tick=uint(floor(seconds*uv.z));
     uint index=uint(uv.x)+(tick+uint(uv.w))%uint(uv.y);
-    tex=(vec2(index%32u,index/32u)+corner)/32.;
+    tex=(vec2(index%${idleGrid}u,index/${idleGrid}u)+corner)/${idleGrid}.;
   }
   gl_Position=vec4(pixel*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`
