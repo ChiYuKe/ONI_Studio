@@ -118,7 +118,10 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
     void open(externalSave.file)
   }, [active, externalSave, onExternalSaveOpened])
   useEffect(()=>{
-    publishMenu?.([{text:'重置',action:(save || template) && !busy ? reset : undefined}])
+    publishMenu?.([
+      {text:'打开存档或模板…', shortcut:'Ctrl+O', action:busy ? undefined : () => void chooseFile()},
+      {text:'重置', action:(save || template) && !busy ? reset : undefined}
+    ])
   },[save,template,busy,publishMenu])
   const openButton = <button disabled={busy} aria-label="打开存档或模板" data-tip="打开存档 (.sav) 或模板 (.yaml)" onClick={()=>void chooseFile()}>
     <FolderOpen/>{!save && !template && '打开存档 / 模板'}
@@ -563,7 +566,7 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
           <button aria-label="撤销" disabled={!index} onClick={() => select(index-1)}><Undo2/></button>
           <button aria-label="重做" disabled={index===maps.length-1} onClick={() => select(index+1)}><Redo2/></button>
           <span/>
-          <div className="terrain-playback" role="group" aria-label="动效预览" title={active?'空格播放或暂停 · 1 / 2 / 3 切换速度':'纹理视图加载后可播放动效'}>
+          <div className="terrain-playback" role="group" aria-label="动效预览" data-tip={active?'空格播放或暂停 · 1 / 2 / 3 切换速度':'纹理视图加载后可播放动效'}>
             <button disabled={!active} aria-label={active && playing?'暂停动效':'播放动效'} onClick={()=>setPlaying(!playing)}>
               {active && playing?<><Pause/>暂停</>:<><Play/>播放</>}
             </button>

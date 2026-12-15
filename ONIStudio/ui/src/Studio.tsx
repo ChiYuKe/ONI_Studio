@@ -9,7 +9,7 @@ import { useAppearance } from './appearance'
 import { useMotion } from './motion'
 import { Preferences, type McpState, type ThemeMode } from './Preferences'
 import type { StorageState } from './Storage'
-import { Conversion, type ConversionOptions, type Sprite } from './Conversion'
+import { Conversion, conversionFields, type ConversionOptions, type Sprite } from './Conversion'
 
 const pages = {转换: Repeat2, 预览: CirclePlay, 资源库: Layers, 地图编辑: MapIcon, 日志: Logs, 设置: Settings}
 type Page = keyof typeof pages
@@ -146,40 +146,49 @@ export function Studio({children, maximized, openFile, openResource}: {
   }
 
   const resources = useResourceActions(state, send)
-  const menus: Menus = {
-    文件: [
-      {text:'打开动画…', shortcut:'Ctrl+O', action:() => { go('预览'); openFile() }},
+  const closeSettings = () => history.index ? travel(-1) : go('转换')
+  const pageActions: Record<Page, Menus[string]> = {
+    转换: [
+      ...keys.map(key => ({
+        text:(key === 'scml' ? '选择 ' : '选择') + conversionFields[key].label + '…', action:running ? undefined : () => send('pick', key)
+      })),
+      {text:'清除输入', action:running || !count ? undefined : () => send('clear')},
       null,
-      {text:'更改转换输出目录…', action:running ? undefined : () => { go('转换'); send('pick', output) }},
-      {text:'批量转换…', action:running ? undefined : () => { go('转换'); send('batch') }},
-      null,
-      {text:'退出', action:native ? () => native?.postMessage('close') : undefined}
-    ],
-    编辑: [
-      {text:'清除当前转换输入', action:running || !count ? undefined : () => { go('转换'); send('clear') }},
+      {text:'更改输出目录…', action:running ? undefined : () => send('pick', output)},
       {text:'重置转换选项', action:running ? undefined : () => change({})},
       null,
-      {text:'设置', shortcut:'Ctrl+,', action:() => go('设置')}
+      running ? {text:'取消转换', action:() => send('cancel')}
+        : {text:'开始转换', action:count === keys.length ? () => send('run') : undefined},
+      {text:'批量转换…', action:running ? undefined : () => send('batch')}
+    ],
+    预览: [
+      {text:'打开动画…', shortcut:'Ctrl+O', action:() => { explain(false); openFile() }},
+      ...(previewMenu.length ? [null, ...previewMenu] : [])
+    ],
+    资源库: resources.menu,
+    地图编辑: mapMenu,
+    日志: [{text:'清空日志', action:running || !logs.length ? undefined : () => setLogs([])}],
+    设置: [{text:'返回工作台', action:closeSettings}]
+  }
+  const menus: Menus = {
+    [page]: pageActions[page],
+    工作台: [
+      ...(Object.keys(pages) as Page[]).filter(name => name !== page && name !== '设置').map(name => ({
+        text:name, action:() => go(name)
+      })),
+      null,
+      {text:'设置', shortcut:'Ctrl+,', action:page === '设置' ? undefined : () => go('设置')},
+      {text:'退出', action:native ? () => native?.postMessage('close') : undefined}
     ],
     视图: [
-      {text:sidebar ? '隐藏侧栏' : '显示侧栏', shortcut:sidebarShortcut, alternate:'Ctrl+B', action:() => showSidebar(!sidebar)},
-      null,
-      {text:'转换工作台', action:() => go('转换')},
-      {text:'动画预览', action:() => go('预览')},
-      {text:'资源库', action:() => go('资源库')},
-      {text:'地图编辑', action:() => go('地图编辑')},
-      {text:'操作日志', action:() => go('日志')},
-      null,
+      {text:sidebar ? '隐藏侧栏' : '显示侧栏', shortcut:sidebarShortcut, alternate:'Ctrl+B',
+        action:page === '设置' ? undefined : () => showSidebar(!sidebar)},
       {text:light ? '切换深色主题' : '切换浅色主题', action:() => theme(light ? 'dark' : 'light')},
       {text:pinned ? '取消置顶' : '窗口置顶', action:() => send('pin')}
     ],
-    ...(page === '预览' ? {操作: previewMenu} : page === '资源库' ? {操作: resources.menu}
-      : page === '地图编辑' ? {操作: mapMenu} : {}),
     帮助: [
       {text:'使用帮助', shortcut:'F1', action:() => explain('使用帮助')},
       {text:'显示键盘快捷键', shortcut:'Ctrl+/', action:() => explain('键盘快捷键')},
-      null,
-      {text:'查看操作日志', action:() => go('日志')},
       null,
       {text:'关于 ONI Studio', action:() => explain('关于 ONI Studio')}
     ]
@@ -216,7 +225,7 @@ export function Studio({children, maximized, openFile, openResource}: {
       <ResourceLibrary active={page === '资源库'} state={state} send={send} library={resources.library}/>
       {page === '设置' && <Preferences appearance={appearance} storage={state} mcp={state.mcp}
         {...{mode, theme, sidebar, showSidebar, pinned, paths, running, options, change, menus, send, motion, setMotion}}
-        back={() => history.index ? travel(-1) : go('转换')}/>}
+        back={closeSettings}/>}
       {help && <div className="sheet help">
         <h2>{help}</h2>
         {help === '键盘快捷键' && <>
@@ -224,7 +233,7 @@ export function Studio({children, maximized, openFile, openResource}: {
             <div className="summary-line" key={item.shortcut}>{item.text}<kbd>{item.shortcut}</kbd></div>)}
           <div className="summary-line">返回<kbd>{backShortcut}</kbd></div>
           <div className="summary-line">前进<kbd>{forwardShortcut}</kbd></div>
-          <p>动画预览：空格播放或暂停，左右方向键逐帧查看。</p>
+          {page === '预览' && <p>空格播放或暂停，左右方向键逐帧查看。</p>}
         </>}
         {help === '关于 ONI Studio' && <p>ONI Studio 2.0 · 缺氧动画资源工作台</p>}
         {help === '使用帮助' && <><p>转换：选择同名三件套，或选择 SCML 及其关联贴图所在的工程。批量转换支持选择文件夹或多个 SCML。</p>
@@ -236,7 +245,7 @@ export function Studio({children, maximized, openFile, openResource}: {
       onClick={() => target ? send('revealOutput',target) : go('日志')}
       data-tip={target ? '打开所在文件夹 · '+target : status}
       aria-label={target ? '打开所在文件夹 · '+target : '查看操作日志 · '+status}>
-      <span>状态：{running?'处理中 · ':''}{status}</span><small>ONI Studio 2.0</small>
+      <span role="status" aria-atomic="true">状态：{running?'处理中 · ':''}{status}</span><small>ONI Studio 2.0</small>
     </button>
   </>
 }

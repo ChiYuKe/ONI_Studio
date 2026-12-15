@@ -130,7 +130,7 @@ internal sealed partial class StudioWindow
                     await ReportStorageAsync(command.Action == "confirmClearCache");
                     return;
                 case "openRepository":
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/ChiYuKe/KAnim_GUI")
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/ChiYuKe/ONI_Studio")
                         { UseShellExecute = true });
                     return;
                 case "revealOutput":

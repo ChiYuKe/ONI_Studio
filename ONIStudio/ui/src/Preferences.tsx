@@ -10,7 +10,7 @@ import { preset } from './appearance'
 import './preferences.css'
 import './appearance.css'
 
-const repository = 'https://github.com/ChiYuKe/KAnim_GUI'
+const repository = 'https://github.com/ChiYuKe/ONI_Studio'
 const modes = [['system','跟随系统'], ['light','浅色'], ['dark','深色']] as const
 export type ThemeMode = typeof modes[number][0]
 
@@ -128,7 +128,8 @@ export function Preferences({appearance, mode, theme, sidebar, showSidebar, moti
       {title:'工作台', rows:Object.values(menus).flat().flatMap(item => item?.shortcut ?
         [{name:item.text, control:<kbd>{item.shortcut}{item.alternate && ' / ' + item.alternate}</kbd>}] : [])},
       {title:'页面导航', rows:[{name:'返回',control:<kbd>Ctrl+[</kbd>},{name:'前进',control:<kbd>Ctrl+]</kbd>}]},
-      {title:'动画预览', rows:[{name:'播放或暂停',control:<kbd>空格</kbd>},{name:'上一帧 / 下一帧',control:<kbd>← / →</kbd>}]}
+      {title:'动画预览', rows:[{name:'打开动画',control:<kbd>Ctrl+O</kbd>},{name:'播放或暂停',control:<kbd>空格</kbd>},{name:'上一帧 / 下一帧',control:<kbd>← / →</kbd>}]},
+      {title:'地图编辑', rows:[{name:'打开存档或模板',control:<kbd>Ctrl+O</kbd>}]}
     ]},
     {name:'关于', section:'帮助', icon:Info, description:'ONI Studio', groups:[
       {title:'应用信息', rows:[

@@ -74,7 +74,7 @@ header.resizable :is(.history, .menus, .editor-caption, .caption svg) { margin-b
 .menus [aria-expanded=true] { background: var(--hover); }
 .popup { position: absolute; z-index: 12; top: 100%; padding: 5px 0; width: 220px; background: var(--panel); border-radius: 8px; box-shadow: 0 5px 18px #0003, 0 1px 4px #0002; }
 .popup button { width: calc(100% - 8px); margin: 0 4px; padding: 0 16px; height: 28px; font-size: 13px; font-weight: 500; border-radius: 4px; }
-.popup button:disabled { background: transparent; }
+.popup button:disabled { background: transparent; color: var(--muted); cursor: default; }
 .popup kbd { margin-left: auto; font: 12px "Segoe UI", sans-serif; color: var(--muted); }
 .popup hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 :root[data-theme=dark] .popup { background: #27272c; --hover: #43454a; }
