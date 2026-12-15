@@ -77,4 +77,23 @@ for i in range(16):
         tile = liquids.crop(box).convert('RGB')
     detail.paste(tile.resize((512,512),Image.Resampling.LANCZOS),(i%4*512,i//4*512))
 detail.save(dest/'liquids.webp',quality=95)
+
+# Preserve RGB and premultiplied specular colour for crude oil. Petroleum
+# and other users of slice 3 still need the original packed channels.
+oil_box = (0, 3*1024, 1024, 4*1024)
+oil = liquids.crop(oil_box).convert('RGB')
+reflection = spec.crop(oil_box)
+highlight = Image.new('RGB', reflection.size)
+highlight.paste(reflection, mask=reflection.getchannel('A'))
+film = Image.new('RGB', (512, 1024))
+for i, layer in enumerate((oil, highlight)):
+    film.paste(layer.resize((512, 512), Image.Resampling.LANCZOS), (0, i*512))
+film.save(dest/'crudeOil.webp', lossless=True)
+# Stars_Surface: night and day each use a background and two transparent
+# parallax layers. Array textures require matching dimensions.
+for phase in ('', 'day_'):
+    for layer in range(3):
+        name = f'space_{phase}0{layer}'
+        with Image.open(root/'Texture2D'/f'{name}.png') as image:
+            image.resize((1024, 1024), Image.Resampling.LANCZOS).save(dest/f'{name}.webp', lossless=True)
 print(len(zoneNames),'zones,',len(materials),'substances')

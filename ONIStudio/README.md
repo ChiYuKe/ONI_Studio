@@ -27,9 +27,11 @@ py -X utf8 ONIStudio/ui/extractEntities.py E:\Unity\NOI1018\ExportedProject
 
 渲染时先查 `index.json`，未命中再用 `entities.json`。散落的资源、种子与蛋画在建筑之上，管道与线缆画在建筑之下。喷泉被岩石包住时按游戏的绘制层级被地面遮住，挖开后才可见。
 
-虫果植物与露棕榈走植物管线（成熟时循环 `idle_full`／`basic_idle_full`，枯萎按阶段取 `wilt1` 至 `wilt3`），凝胶树与捕虫草走状态管线（`idle`／`withered`，以及 `idle_open`、`harvestable_loop`、`digesting_loop`、`trap`）。它们需要本机游戏资源（桌面端）才能取到动画；没有游戏目录或动画文件缺失时自动回退到 `entities.webp` 的静态帧。
+虫果植物与露棕榈走植物管线（成熟时循环 `idle_full`／`basic_idle_full`，枯萎按阶段取 `wilt1` 至 `wilt3`），凝胶树与捕虫草走状态管线（`idle`／`withered`，以及 `idle_open`、`harvestable_loop`、`digesting_loop`、`trap`）。它们需要本机游戏资源（桌面端）才能取到动画；没有游戏目录或动画文件缺失时自动回退到 `entities.webp` 的静态帧。待机动画按存档实际使用的帧数统一分配图集，多个动作共享同一行。单帧最高 336 像素，图集边长不超过 5376 像素和显卡的纹理上限。动画较多时会降低单帧分辨率，保留原始帧序和播放速度。资源加载完成后统一切换到动画。
 
-四种 vista（`reefvista`、`kelpvista`、`beachvista`、`abyssvista`）是 17 × 10 的场景标记，画面来自 `Assets/GameObject/*Vista.prefab` 里按 `m_SortingOrder` 叠放的 `SpriteRenderer`。`ui/extractVistas.py` 把它们按位置、缩放与平铺尺寸合成为一张约 28 × 21 格的背景图，随实体图集一起烘焙（48 像素/格），并在精灵层排到最底（建筑与背墙之前）；地面着色器仍会把岩石前方的部分遮住，因此只在挖开的空腔里露出，与实机一致。
+四种 Vista（海滩、海带、珊瑚礁和深渊）的中心位于存档锚点上方 5 格。地形预览根据可见窗口中心和各层材质的距离、缩放与平铺参数计算视差，暂停时拖动地图也会更新。遮罩和外框固定在地形上。大范围缩略视图会减弱视差，整图 PNG 导出对每个 Vista 使用居中视角，分块之间保持连续。
+
+在仓库根目录运行 `py ONIStudio/ui/extractVistas.py "<ExportedProject>"`，从 Unity 预制体和材质生成 `public/terrain/vistas.webp` 和 `vistas.json`。只有存档包含 Vista 时才加载分层资源。预制体的尺寸或锚点变化时，还需运行 `py ONIStudio/ui/extractEntities.py "<ExportedProject>"` 更新实体图集中的边界和静态备用图。
 
 地形窗口默认定位到打印舱。滚轮缩放，中键拖动平移，「适应窗口」查看全图，「纹理」切换渲染模式。PNG 导出使用当前模式绘制整张地图。
 

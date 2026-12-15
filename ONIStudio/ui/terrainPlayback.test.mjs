@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {TerrainClock,liquidHeat,scrollSpeeds,hasWaterCaustics} from './src/terrainPlayback.ts'
+import {skyDaylight,idleLayout,TerrainClock,liquidHeat,scrollSpeeds,hasWaterCaustics} from './src/terrainPlayback.ts'
 
 test('blue caustics follow the substance, independent of crystal texture or hue',()=>{
   assert.ok(hasWaterCaustics(1836671383))
@@ -88,4 +88,33 @@ test('gas pressure carries into the liquid surface and local flow edits match a 
   assert.equal(field[mid+36],255)
   assert.equal(field[mid-6],128)
   assert.ok(field[mid+6]>128)
+})
+
+test('an idle atlas fits all installed critter loops without rounding each clip to a row',()=>{
+  const counts=[51,48,72,52,47,33,141,77,49,71,71]
+  const total=counts.reduce((a,b)=>a+b,0)
+  for(const limit of [2048,4096,8192,16384]){
+    const {grid,tile,edge}=idleLayout(total,limit)
+    assert.equal(grid,27)
+    assert.equal(edge,grid*tile)
+    assert.ok(edge<=Math.min(limit,5376))
+    assert.equal(tile%8,0)
+    assert.ok(grid*grid>=total)
+  }
+})
+
+test('small scenes keep full resolution and capacity grows past the old 256 frame boundary',()=>{
+  assert.deepEqual(idleLayout(1,8192),{grid:1,tile:336,edge:336})
+  assert.deepEqual(idleLayout(256,8192),{grid:16,tile:336,edge:5376})
+  assert.equal(idleLayout(257,8192).grid,17)
+  assert.throws(()=>idleLayout(0,8192))
+})
+
+test('surface sky follows the 525-second daylight curve and wraps at 600 seconds',()=>{
+  assert.equal(skyDaylight(0),0)
+  assert.equal(skyDaylight(262.5),1)
+  assert.equal(skyDaylight(525),0)
+  assert.equal(skyDaylight(599),0)
+  assert.equal(skyDaylight(610),skyDaylight(10))
+  assert.ok(Math.abs(skyDaylight(100)-skyDaylight(425))<1e-9)
 })

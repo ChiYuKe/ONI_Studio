@@ -10,15 +10,15 @@ const LIST_CODES=[17,19,20,21,22]
 
 // The JSON header only mirrors the cycle for the load screen; GameClock owns the real counter,
 // so an edited cycle has to reach both. Walk the game objects up to the GameClock component.
-function clockOffset(data:Uint8Array,templates:Templates,tailStart:number):number|undefined {
+function clockFields(data:Uint8Array,templates:Templates,tailStart:number) {
   const decoder = new TextDecoder()
   const view = new DataView(data.buffer,data.byteOffset,data.byteLength)
   const end = data.length
-  function fieldOffset(start:number,length:number,type:string) {
+  function fieldOffset(start:number,length:number,type:string,name:string) {
     let pos = start
     const stop = start+length
     for (const field of templates.get(type) ?? []) {
-      if (field.name==='cycle') return pos
+      if (field.name===name && pos+4<=stop && pos+4<=end) return pos
       if (pos>=stop) return undefined
       if (LIST_CODES.includes(field.code)) {
         const size = view.getInt32(pos,true)
@@ -61,8 +61,10 @@ function clockOffset(data:Uint8Array,templates:Templates,tailStart:number):numbe
           const length = view.getInt32(cursor,true)
           cursor += 4
           if (type==='GameClock') {
-            const offset = fieldOffset(cursor,length,type)
-            if (offset!==undefined) return offset
+            const cycle = fieldOffset(cursor,length,type,'cycle')
+            const time = fieldOffset(cursor,length,type,'timeSinceStartOfCycle')
+            const seconds = time===undefined ? 0 : view.getFloat32(time,true)
+            return {cycle,seconds:seconds>=0 && seconds<600 ? seconds : 0}
           }
           cursor += length
         }
@@ -183,7 +185,7 @@ export async function openSave(file:Blob, ids:number[]) {
   const offset = (i:number) => base+29+16*((height-Math.floor(i/width))*stride+1+i%width)
   const lookup = new Map(ids.map((id,i)=>[id,i]))
   const original = Array.from({length:width*height},(_,i)=>lookup.get(view.getInt32(offset(i),true)) ?? ids.length)
-  const clock = clockOffset(data,templates,base+length)
+  const {cycle:clock,seconds:cycleSeconds} = clockFields(data,templates,base+length) ?? {seconds:0}
   function inspect(i:number) {
     const p = offset(i)
     return {id:view.getInt32(p,true),temperature:view.getFloat32(p+4,true),mass:view.getFloat32(p+8,true)}
@@ -255,7 +257,7 @@ export async function openSave(file:Blob, ids:number[]) {
     await writeVerified(handle,blob,baseline)
     baseline = blob
   }
-  return {info,cluster,readWorld,writeTerrain,getSummary,getEntities,map:{version:1 as const,width,height,cells:original},inspect,encode,overwrite}
+  return {info,cycleSeconds,cluster,readWorld,writeTerrain,getSummary,getEntities,map:{version:1 as const,width,height,cells:original},inspect,encode,overwrite}
 }
 
 async function matches(handle:FileSystemFileHandle,expected:Blob) {

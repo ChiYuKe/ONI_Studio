@@ -9,7 +9,7 @@ import {foundationCells,tileMain,tiles} from './terrainFoundations'
 import {spriteLayer} from './terrainLayers'
 import {connectionMask} from './terrainNetworks'
 import type {Placement} from './scenery'
-import {hasWaterCaustics,liquidHeat,scrollSpeeds,type TerrainClock} from './terrainPlayback'
+import {hasWaterCaustics,liquidHeat,scrollSpeeds,skyDaylight,type TerrainClock} from './terrainPlayback'
 import palette from './oniPalette.json'
 import type {openSave} from './oniSave'
 import type {Terrain} from './terrain'
@@ -35,15 +35,38 @@ type UnityData={
 function loadAtlas(){
   return Promise.all([fetch('./terrain/index.json').then(r=>r.json() as Promise<Art>),bitmap('rock'),bitmap('objects'),
     fetch('./terrain/unity.json').then(r=>r.json() as Promise<UnityData>),bitmap('masks','png'),bitmap('steam'),bitmap('liquids'),
-    bitmap('pod','png').catch(()=>null),bitmap('mesh','png').catch(()=>null),bitmap('stars','webp','sky').catch(()=>null),
+    bitmap('pod','png').catch(()=>null),bitmap('mesh','png').catch(()=>null),Promise.all(['space_00','space_01','space_02','space_day_00','space_day_01','space_day_02'].map(name=>bitmap(name))),
     bitmap('poiDoor','png').catch(()=>null),bitmap('shine'),
     fetch('./terrain/shine.json').then(r=>r.json() as Promise<Record<string,number[]>>),
     bitmap('artifacts'),fetch('./terrain/artifacts.json').then(r=>r.json() as Promise<Record<string,number>>),
-    bitmap('entities'),fetch('./terrain/entities.json').then(r=>r.json() as Promise<Extra>)])
+    bitmap('entities'),fetch('./terrain/entities.json').then(r=>r.json() as Promise<Extra>),
+    bitmap('crudeOil')])
 }
 let images:ReturnType<typeof loadAtlas>|undefined
-export function loadArtwork(){
-  return images??=loadAtlas().catch(error=>{images=undefined;throw error})
+type VistaLayer={rect:number[],box:number[],uv:number[],motion:number[]}
+async function loadVistas(){
+  const [image,data]=await Promise.all([bitmap('vistas'),
+    fetch('./terrain/vistas.json').then(r=>r.json() as Promise<Record<string,VistaLayer[]>>)])
+  const offsets=new Map<string,number>(),values:number[]=[]
+  for(const [tag,layers] of Object.entries(data)){
+    offsets.set(tag,values.length/4)
+    values.push(layers.length,0,0,0)
+    for(const {rect,box,uv,motion} of layers) values.push(...rect,...box,...uv,...motion)
+  }
+  if(values.length>128*4)throw Error('Vista 图层超出着色器容量')
+  return {image,offsets,values:new Float32Array(values)}
+}
+let vistas:Promise<Awaited<ReturnType<typeof loadVistas>>|undefined>|undefined
+export async function loadArtwork(source:Source){
+  images??=loadAtlas().catch(error=>{images=undefined;throw error})
+  const needed=source.readWorld().objects.some(o=>o.tag.endsWith('vista'))
+  if(needed) vistas??=loadVistas().catch(error=>{
+    vistas=undefined
+    console.warn('Vista 图层加载失败，使用静态背景',error)
+    return undefined
+  })
+  const [base,backdrops]=await Promise.all([images,needed?vistas:undefined])
+  return [...base,backdrops] as const
 }
 
 // GroundRenderer.GetStaticRandom samples 2D simplex at integer Unity world coordinates.
@@ -62,7 +85,7 @@ function variant(x:number,y:number,perm:number[]){
 }
 
 function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<typeof loadArtwork>>,poses?:Map<string,IdlePose>) {
-  const [art,,image,unity,,,,podImage,mesh,,poiDoor,,,,artifactSlots,extraImage,extra]=assets
+  const [art,,image,unity,,,,podImage,mesh,,poiDoor,,,,artifactSlots,extraImage,extra,,backdrops]=assets
   const list:number[]=[],width=source.map.width
   const faces:number[]=[],decor:number[]=[]
   const noise=(x:number,y:number)=>variant(x,y,unity.perm)/255
@@ -88,7 +111,7 @@ function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<t
       if(!pose)continue
       const {left,top,size,first,count,fps}=pose
       const offset=Math.floor(noise(Math.floor(o.x),Math.floor(o.row))*count)
-      list.push(o.x+(o.orientation===5?-left-size:left),o.row+top,size,size,first,count,fps,offset,o.orientation,-1)
+      list.push(o.x+(o.orientation===5?-left-size:left),o.row+top,size,size,first,count,fps,offset,o.orientation,-pose.grid)
     }
     // The fallback atlas already contains a complete canopy, once per trunk.
     if(parts.some(Boolean) || o.tag==='foresttreebranch' || o.tag==='seatreebranch')continue
@@ -129,6 +152,12 @@ function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<t
     if(!Array.isArray(r)) continue
     const sheet=baked?extraImage:image
     let [u,v,w,h,x,y,sx,sy]=r
+    const vista=backdrops?.offsets.get(o.tag)
+    if(vista!==undefined){
+      // tex carries local coordinates relative to the visualizer centre.
+      list.push(o.x+x,o.row+y,sx,sy,x,y+5,sx,sy,0,9+vista)
+      continue
+    }
     if(tile){
       const i=Math.floor(o.row)*width+Math.floor(o.x)
       const same=(offset:number)=>Number(blocks.get(i+offset)===o.tag)
@@ -160,7 +189,7 @@ function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<t
 export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:number)=>number[],assets:Awaited<ReturnType<typeof loadArtwork>>,clock:TerrainClock) {
   const gl=el.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
   if(!gl) throw Error('WebGL 2 不可用')
-  const [art,rocks,objects,unity,masks,steam,liquids,podImage,mesh,stars,poiDoor,shine,facets,artifacts,,entityImage]=assets
+  const [art,rocks,objects,unity,masks,steam,liquids,podImage,mesh,stars,poiDoor,shine,facets,artifacts,,entityImage,,oilImage,backdrops]=assets
   const {width,height}=source.map
   const {zones,pod,types,walls,objects:placementsInSave}=source.readWorld()
   const foundations=foundationCells(placementsInSave,width,height)
@@ -183,12 +212,15 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
     for(const [i,name] of ['sim','palette','rocks','objectsAtlas','groundMasks','steam','liquids','worldData','podAtlas','meshAtlas','idleAtlas','liquidMask','sceneColor','stars','poiDoorAtlas','shineAtlas','artifactAtlas'].entries()) gl!.uniform1i(loc(name),i)
     gl!.uniform1i(loc('gasField'),17)
     gl!.uniform1i(loc('entityAtlas'),18)
+    gl!.uniform1i(loc('vistaAtlas'),19)
+    gl!.uniform1i(loc('oilAtlas'),20)
+    if(fragment===sprite && backdrops)gl!.uniform4fv(loc('vistaLayers[0]'),backdrops.values)
     gl!.uniform1fv(loc('scrollSpeeds[0]'),scrollSpeeds)
     gl!.uniform1i(loc('background'),art.background)
     gl!.uniform1ui(loc('waste'),waste)
     gl!.uniform1i(loc('objects'),Number(fragment===sprite))
     gl!.uniform2f(loc('pod'),pod?.x??-100,pod?.row??-100)
-    return {p,camera:loc('camera'),shineView:loc('shineView'),pixels:loc('pixels'),grid:loc('grid'),textured:loc('textured'),seconds:loc('seconds'),gasTime:loc('gasTime')}
+    return {p,skyView:loc('skyView'),daylight:loc('daylight'),vistaView:loc('vistaView'),camera:loc('camera'),shineView:loc('shineView'),pixels:loc('pixels'),grid:loc('grid'),textured:loc('textured'),seconds:loc('seconds'),gasTime:loc('gasTime')}
   }
   const ground=program(terrain), buildings=program(sprite),water=program(liquid)
   const rows=6+unity.colors.length+3
@@ -212,6 +244,7 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
     lut[1024+i*4]=(art.material[String(row[2])]??-1)+1
     lut[5*1024+i*4]=Number(hasWaterCaustics(Number(row[2])))
     lut[5*1024+i*4+1]=Number(row[2]===-878033482) // liquid chlorine
+    lut[5*1024+i*4+3]=Number(row[2]===-1412059381) // crude oil shares its slice with petroleum
   })
   lut.set([116,87,120,3],palette.length*4)
   lut.set([194,224,42,2],waste*4)
@@ -227,7 +260,7 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
   }
   const target=gl.TEXTURE_2D
   for(const [unit,image] of [[0,null],[1,null],[2,rocks],[3,objects],[4,masks],[5,steam],[6,liquids],
-    [7,null],[8,podImage],[9,mesh],[10,null],[13,stars],[14,poiDoor],[15,shine],[16,artifacts],[18,entityImage]] as const){
+    [7,null],[8,podImage],[9,mesh],[10,null],[14,poiDoor],[15,shine],[16,artifacts],[18,entityImage],[19,backdrops?.image],[20,oilImage]] as const){
     gl.activeTexture(gl.TEXTURE0+unit)
     const texture=gl.createTexture()
     cleanup.push(()=>gl.deleteTexture(texture))
@@ -241,6 +274,16 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
       gl.generateMipmap(target)
     } else gl.texImage2D(target,0,gl.RGBA8UI,unit===1?256:width,unit===1?rows:height,0,gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,unit===1?lut:unit===7?worldData:null)
   }
+  // Separate array layers let the hardware wrap and filter each sky without
+  // sampling the next layer at the edges or in the smaller mip levels.
+  const sky=gl.createTexture(),array=gl.TEXTURE_2D_ARRAY
+  cleanup.push(()=>gl.deleteTexture(sky))
+  gl.activeTexture(gl.TEXTURE13)
+  gl.bindTexture(array,sky)
+  const side=stars[0].width
+  gl.texStorage3D(array,1+Math.floor(Math.log2(side)),gl.RGBA8,side,side,stars.length)
+  stars.forEach((image,i)=>gl.texSubImage3D(array,0,0,0,i,side,side,1,gl.RGBA,gl.UNSIGNED_BYTE,image))
+  gl.generateMipmap(array)
   // The liquid pass reads one continuous scene across sprite and tile borders.
   const gasTexture=gl.createTexture()
   cleanup.push(()=>gl.deleteTexture(gasTexture))
@@ -343,7 +386,8 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
     }
     previous=map
   }
-  function draw(x:number,y:number,w:number,h:number,px:number,grid:boolean,textured=true,fullMap=false) {
+  function draw(x:number,y:number,w:number,h:number,px:number,grid:boolean,textured=true,fullMap=false,
+    eyeX=x+w/2,eyeY=y+h/2,viewHeight=h,viewWidth=w) {
     if(r>=l){
       t=Math.max(0,t-1);b=Math.min(height-1,b+7)
       l=Math.max(0,l-flowRadius);r=Math.min(width-1,r+flowRadius)
@@ -381,6 +425,9 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
       gl!.uniform1i(pass.grid,Number(grid && (!textured || pass===water)))
       gl!.uniform1i(pass.textured,Number(textured))
       if(pass===ground){
+        if(fullMap)gl!.uniform4f(pass.skyView,width/2,height/2,width,height)
+        else gl!.uniform4f(pass.skyView,eyeX,eyeY,viewWidth,viewHeight)
+        gl!.uniform1f(pass.daylight,skyDaylight(source.cycleSeconds+clock.seconds))
         // Export tiles share one camera in upward-positive world coordinates.
         if(fullMap) gl!.uniform4f(pass.shineView,width/2,height/2,width,height)
         else gl!.uniform4f(pass.shineView,x+w/2,height-y-h/2,w,h)
@@ -392,6 +439,9 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
         gl!.depthFunc(gl!.LESS)
         gl!.depthMask(false)
         gl!.enable(gl!.BLEND)
+        // Wide overview cameras can put the eye hundreds of cells away.
+        // Fade to the same centred pose as PNG export before layers leave the mask.
+        gl!.uniform3f(pass.vistaView,eyeX,eyeY,fullMap?0:Math.min(1,40/viewHeight)**2)
         props.draw()
         gl!.depthMask(true)
         gl!.disable(gl!.DEPTH_TEST)

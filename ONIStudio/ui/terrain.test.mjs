@@ -202,6 +202,7 @@ test('cycle edits reach the summary header and GameClock',async()=>{
   const template=Buffer.concat([text('GameClock'),int(names.length),int(0),
     ...names.map((name,i)=>Buffer.concat([text(name),Buffer.from([codes[i]])]))])
   const clock=Buffer.concat([int(7),Buffer.alloc(4),Buffer.alloc(4),int(42),Buffer.alloc(4)])
+  clock.writeFloatLE(262.5,8)
   const group=Buffer.concat([Buffer.alloc(12),int(1),text('SaveGame'),int(1),
     block(Buffer.alloc(41),int(1),text('GameClock'),block(clock))])
   const simLength=29+4*3*36
@@ -210,9 +211,11 @@ test('cycle edits reach the summary header and GameClock',async()=>{
   const file=Buffer.concat([int(0),int(header.length),int(0),int(0),header,int(1),template,sim,group])
   const source=await openSave(new Blob([file]),[])
   assert.equal(source.info.cycles,42)
+  assert.equal(source.cycleSeconds,262.5)
   const edited=await source.encode(source.map.cells,()=>[293.15,1000],undefined,{cycle:500})
   const reopened=await openSave(edited,[])
   assert.equal(reopened.info.cycles,500)
+  assert.equal(reopened.cycleSeconds,262.5)
   const bytes=new Uint8Array(await edited.arrayBuffer())
   // The directory also names the template, so take the component occurrence in the payload.
   const at=Buffer.from(bytes).lastIndexOf('GameClock')

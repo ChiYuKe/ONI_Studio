@@ -1,14 +1,12 @@
-"""Bake the vista backdrops (SpriteRenderer set pieces) into one image per prefab.
-
-Usage: py extractVistas.py <ExportedProject> [--look reef]
-Writes public/terrain/vistas.webp + vistas.json (tag -> [u,v,w,h,x,y,sx,sy]).
+"""Bake masked Vista layers for WebGL. Run with the ExportedProject directory.
+The entity atlas also uses composite() for its static fallback.
 """
 import json
 import re
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 HERE = Path(__file__).resolve().parent
 PIXELS = 48
@@ -32,107 +30,141 @@ def sprite_info(path):
     texture = re.search(r'\n\s*texture: \{fileID: \d+, guid: ([0-9a-f]{32})', text)
     if not (rect and ppu and texture):
         return None
-    return {'rect': [float(rect.group(i)) for i in range(1, 5)], 'ppu': float(ppu.group(1)),
+    pivot = vector(text, 'm_Pivot')
+    return {'pivot': pivot, 'rect': [float(rect.group(i)) for i in range(1, 5)], 'ppu': float(ppu.group(1)),
             'texture': texture.group(1)}
 
 
+def vector(block, name):
+    match = re.search(name + r': \{x: ([-\d.eE+]+), y: ([-\d.eE+]+)', block)
+    return tuple(map(float, match.groups()))
+
+
 def renderers(path):
-    text = path.read_text(encoding='utf8', errors='ignore')
-    out = []
-    for block in re.split(r'--- !u!212 ', text)[1:]:
-        def value(name, default='0'):
-            match = re.search(name + r': \{x: ([\d.eE+-]+), y: ([\d.eE+-]+)', block)
-            return (float(match.group(1)), float(match.group(2))) if match else (float(default), float(default))
-        sprite = re.search(r'm_Sprite: \{fileID: \d+, guid: ([0-9a-f]{32})', block)
-        size = re.search(r'm_Size: \{x: ([\d.eE+-]+), y: ([\d.eE+-]+)', block)
-        order = re.search(r'm_SortingOrder: (-?\d+)', block)
-        if not sprite:
+    # Unity stores transforms separately from renderers. Join by GameObject,
+    # then accumulate the axis-aligned transforms of the vista hierarchy.
+    text = path.read_text(encoding='utf8')
+    transforms, owners, sprites = {}, {}, []
+    for block in text.split('--- !u!')[1:]:
+        kind, key = block.splitlines()[0].split(' &')
+        if kind not in ('4', '212'):
             continue
-        out.append({'sprite': sprite.group(1), 'pos': value('m_LocalPosition'),
-                    'scale': value('m_LocalScale'), 'order': int(order.group(1)) if order else 0,
-                    'size': (float(size.group(1)), float(size.group(2))) if size else None})
-    return sorted(out, key=lambda r: r['order'])
+        owner = re.search(r'm_GameObject: \{fileID: (\d+)', block)[1]
+        if kind == '4':
+            owners[owner] = key
+            parent = re.search(r'm_Father: \{fileID: (\d+)', block)[1]
+            transforms[key] = (parent, vector(block, 'm_LocalPosition'), vector(block, 'm_LocalScale'))
+        else:
+            sprite = re.search(r'm_Sprite: \{fileID: \d+, guid: ([0-9a-f]{32})', block)[1]
+            order = int(re.search(r'm_SortingOrder: (-?\d+)', block)[1])
+            material = re.search(r'm_Materials:\s*- \{fileID: \d+, guid: ([0-9a-f]{32})', block)[1]
+            sprites.append((order, owner, sprite, material, 'm_FlipX: 1' in block))
+
+    for _, owner, sprite, material, flip in sorted(sprites):
+        key = owners[owner]
+        x = y = 0
+        sx = sy = 1
+        while key != '0':
+            key, (tx, ty), (kx, ky) = transforms[key]
+            x, y = tx + kx*x, ty + ky*y
+            sx, sy = sx*kx, sy*ky
+        yield sprite, flip, x, y, sx, sy, material
 
 
-def composite(root, assets, name, guids):
-    parts = []
-    for item in renderers(root / 'GameObject' / (name + '.prefab')):
-        path = guids.get(item['sprite'])
-        if not path or path.suffix != '.asset':
-            continue
-        info = sprite_info(path)
-        if not info:
-            continue
-        texture = guids.get(info['texture'])
-        if not texture or not texture.exists():
-            continue
-        image = Image.open(texture).convert('RGBA')
+def layers(root, name, guids, density):
+    for sprite, flip, cx, cy, sx, sy, material in renderers(root / 'GameObject' / (name + '.prefab')):
+        info = sprite_info(guids[sprite])
         x, y, w, h = (round(v) for v in info['rect'])
-        tile = image.crop((x, y, x + w, y + h))
-        unit = tile.width / info['ppu'], tile.height / info['ppu']
-        sx, sy = item['scale']
-        parts.append((item, tile, unit, sx, sy))
-    if not parts:
-        raise SystemExit(name + ': no sprites')
+        with Image.open(guids[info['texture']]) as image:
+            tile = image.crop((x, image.height-y-h, x+w, image.height-y)).convert('RGBA')
+        px, py = info['pivot']
+        if flip:
+            tile = tile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            px = 1-px
+        # SpriteDrawMode.Simple uses the sprite rect and pixels per unit.
+        width, height = w*sx/info['ppu'], h*sy/info['ppu']
+        size = round(width*density), round(height*density)
+        box = (cx-px*width, -cy-(1-py)*height, width, height)
+        yield tile.resize(size, Image.Resampling.LANCZOS), box, (cx, -cy, sx, sy), guids[material]
 
-    # Union box in cells, y up, relative to the prefab origin.
-    left = bottom = 1e9
-    right = top = -1e9
-    for item, tile, unit, sx, sy in parts:
-        width, height = (item['size'] if item['size'] else (unit[0] * sx, unit[1] * sy))
-        cx, cy = item['pos']
-        left = min(left, cx - width / 2)
-        right = max(right, cx + width / 2)
-        bottom = min(bottom, cy - height / 2)
-        top = max(top, cy + height / 2)
-    width_px, height_px = int((right - left) * PIXELS) + 1, int((top - bottom) * PIXELS) + 1
-    out = Image.new('RGBA', (width_px, height_px))
-    for item, tile, unit, sx, sy in parts:
-        width, height = (item['size'] if item['size'] else (unit[0] * sx, unit[1] * sy))
-        cx, cy = item['pos']
-        # Unity tiles from the sprite's bottom-left, so scale the tile in place.
-        tw, th = max(1, round(unit[0] * sx * PIXELS)), max(1, round(unit[1] * sy * PIXELS))
-        scaled = tile.resize((tw, th), Image.Resampling.LANCZOS)
-        x0 = int((cx - width / 2 - left) * PIXELS)
-        y0 = int((top - (cy + height / 2)) * PIXELS)
-        cols = max(1, round(width * PIXELS / tw))
-        rows = max(1, round(height * PIXELS / th))
-        for row in range(rows):
-            for col in range(cols):
-                out.alpha_composite(scaled, (x0 + col * tw, y0 + row * th))
-    return out, left, top
+
+def composite(root, name, guids):
+    parts = [(tile, box[0], -box[1]) for tile, box, _, _ in layers(root, name, guids, PIXELS)]
+
+    # The first renderer writes the stencil and the last draws its outline.
+    # The oversized parallax layers between them must not expand the viewport.
+    mask, mx, my = parts[0]
+    border, bx, by = parts[-1]
+    left, top = min(mx, bx), max(my, by)
+
+    def offset(x, y):
+        return round((x-left)*PIXELS), round((top-y)*PIXELS)
+
+    u, v = offset(mx, my)
+    i, j = offset(bx, by)
+    size = max(u+mask.width, i+border.width), max(v+mask.height, j+border.height)
+    out = Image.new('RGBA', size)
+    for tile, x, y in parts[1:-1]:
+        out.alpha_composite(tile, offset(x, y))
+    clip = Image.new('L', size)
+    clip.paste(mask.getchannel('A'), (u, v))
+    out.putalpha(ImageChops.multiply(out.getchannel('A'), clip))
+    out.alpha_composite(border, (i, j))
+    # Vista.OnSpawn centres the visualizer half a 10-cell marker above its base.
+    return out, left, top + 5
+
+
+def parameters(path, transform):
+    text = path.read_text(encoding='utf8')
+
+    def scalar(name):
+        match = re.search(name + r': ([-\d.eE+]+)', text)
+        return float(match[1]) if match else 0
+
+    distance = scalar('_Distance')
+    if not distance:
+        return [1, 1, 0, 0], [0, 0, 0, 0]
+    u, v = vector(text, 'm_Scale')
+    a, b = vector(text, 'm_Offset')
+    # Atlas V runs downwards. Tiled axes scroll UVs instead of moving vertices.
+    b = 1-v-b
+    x, y, sx, sy = transform
+    tx = scalar('_TileHorizontally')
+    ty = scalar('_TileVertically')
+    du, dv = tx*distance*u/sx, ty*distance*v/sy
+    uv = [u, v, a+x*du, b+y*dv]
+    motion = [(1-tx)*sx*distance, (1-ty)*sy*distance, du, dv]
+    return uv, motion
 
 
 def main():
     root = Path(sys.argv[1]) / 'Assets'
     guids = guid_index(root)
-    only = None
-    if '--look' in sys.argv:
-        only = sys.argv[sys.argv.index('--look') + 1]
-    if only:
-        image, left, top = composite(root, root, {v: k for k, v in TAGS.items()}.get(only, only), guids)
-        image.save(HERE.parents[1] / '.ai/tmp' / f'vista-{only}.png')
-        print(only, image.size, 'left', left, 'top', top)
-        return
-    entries, tiles = {}, []
+    groups, tiles = {}, []
     for name, tag in TAGS.items():
-        image, left, top = composite(root, root, name, guids)
-        tiles.append((tag, image))
-        entries[tag] = [left, -top, image.width / PIXELS, image.height / PIXELS]
-    width = sum(image.width for _, image in tiles) + 2 * len(tiles)
-    sheet = Image.new('RGBA', (width, max(image.height for _, image in tiles)))
-    x, data = 0, {}
-    for tag, image in tiles:
-        sheet.paste(image, (x, 0))
-        sx, sy = entries[tag][2], entries[tag][3]
-        data[tag] = [x, 0, image.width, image.height,
-                     round(entries[tag][0], 3), round(entries[tag][1], 3), round(sx, 3), round(sy, 3)]
-        x += image.width + 2
+        groups[tag] = []
+        for tile, box, transform, material in layers(root, name, guids, 32):
+            uv, motion = parameters(material, transform)
+            record = dict(box=box, uv=uv, motion=motion)
+            groups[tag].append(record)
+            tiles.append((tile, record))
+
+    # Keep the draw order in JSON independent of the shelf packing order.
+    width, gap = 4096, 8
+    x = y = row = 0
+    for tile, record in sorted(tiles, key=lambda pair: -pair[0].height):
+        if x+tile.width > width:
+            x, y, row = 0, y+row+gap, 0
+        record['rect'] = [x, y, tile.width, tile.height]
+        x += tile.width+gap
+        row = max(row, tile.height)
+    sheet = Image.new('RGBA', (width, y+row))
+    for tile, record in tiles:
+        sheet.paste(tile, record['rect'][:2])
     dest = HERE / 'public/terrain'
     sheet.save(dest / 'vistas.webp', lossless=True, quality=100)
-    data['__size'] = [width, sheet.height]
-    (dest / 'vistas.json').write_text(json.dumps(data, indent=1, sort_keys=True) + '\n', encoding='utf8')
-    print(len(tiles), 'vistas ->', sheet.size)
+    (dest / 'vistas.json').write_text(json.dumps(groups, indent=1) + '\n', encoding='utf8')
+    print(len(tiles), 'layers', sheet.size)
 
 
 if __name__ == '__main__':

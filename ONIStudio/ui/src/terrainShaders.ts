@@ -1,7 +1,4 @@
 // World positions are in cells, with row zero at the top. Both passes use the same SIM texture.
-// The idle animation atlas packs square tiles into a square grid; the shader and
-// the packer in terrainIdle.ts must agree on this size.
-export const idleGrid=48,idleTile=112
 export const vertex=`#version 300 es
 precision highp float;
 layout(location=0) in vec4 rect;
@@ -34,7 +31,9 @@ void main(){
     // sampling the next clip for one frame. Keep atlas addressing integral.
     uint tick=uint(floor(seconds*uv.z));
     uint index=uint(uv.x)+(tick+uint(uv.w))%uint(uv.y);
-    tex=(vec2(index%${idleGrid}u,index/${idleGrid}u)+corner)/${idleGrid}.;
+    // Negative sprite kinds encode the current idle atlas grid width.
+    uint grid=uint(-kind);
+    tex=(vec2(index%grid,index/grid)+corner)/float(grid);
   }
   gl_Position=vec4(pixel*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`
@@ -76,6 +75,7 @@ uniform sampler2D liquidMask;
 uniform sampler2D sceneColor;
 uniform sampler2D steam;
 uniform sampler2D liquids;
+uniform sampler2D oilAtlas;
 uniform float scrollSpeeds[11];
 // Catmull-Rom over 4x4 cell centres. Combine the two positive middle
 // coefficients in each dimension with the sampler's bilinear filter.
@@ -153,22 +153,27 @@ vec3 waterLight(vec2 wp,float depth,float shore){
 
 const geologyPass=`
 uniform sampler2D rocks;
-uniform sampler2D stars;
+uniform highp sampler2DArray stars;
+uniform vec4 skyView;
+uniform float daylight;
 uniform int background;
 uniform bool textured;
 
-// Anchor both layers to the map, including when PNG export changes the camera per tile.
-vec3 spaceSky(vec2 p){
-  vec3 sky=textureLod(stars,p*6./vec2(textureSize(stars,0)),max(0.,log2(6./pixels))).rgb;
-  // Sparse foreground stars stay sharp when the distant clusters are magnified.
-  vec2 q=p/4.;
-  vec3 h=fract(floor(q).xyx*vec3(.1031,.1030,.0973));
-  h+=dot(h,h.yxz+33.33);
-  vec3 seed=fract((h.xxy+h.yzz)*h.zyx);
-  float r=length(fract(q)-(.18+.64*seed.xy))*4.;
-  float size=max(.75/pixels,.045+.105*seed.z);
-  float light=(1.-smoothstep(0.,size*1.45,r))+.16*(1.-smoothstep(0.,size*3.,r));
-  return sky*1.45+vec3(.015,.02,.055)+vec3(.72,.83,1.)*light*seed.z;
+vec4 skyLayer(vec2 uv,float layer,float lod){
+  vec4 night=textureLod(stars,vec3(uv,layer),lod);
+  vec4 day=textureLod(stars,vec3(uv,layer+3.),lod);
+  return mix(night,day,daylight);
+}
+// Stars_Surface uses screen coordinates, independent of the map zoom.
+// Both axes use viewport width so the star field keeps its aspect ratio.
+vec3 spaceSky(){
+  vec2 uv=(pos-skyView.xy+.5*skyView.zw)*1.5/skyView.z;
+  vec2 pan=skyView.xy/vec2(textureSize(sim,0))-vec2(0.,1.);
+  float lod=log2(1.5*float(textureSize(stars,0).x)/(skyView.z*pixels));
+  vec3 sky=skyLayer(uv*3.,0.,lod+log2(3.)).rgb;
+  vec4 farStars=skyLayer(uv+.01*pan,1.,lod);
+  vec4 nearStars=skyLayer(uv+.02*pan,2.,lod);
+  return mix(mix(sky,farStars.rgb,farStars.a),nearStars.rgb,nearStars.a);
 }
 
 vec3 art(int slot,vec2 p,float period){
@@ -213,7 +218,7 @@ vec3 zoneLight(uvec4 ids,vec4 weights){
   return a*weights.x+zoneColor(ids.y)*weights.y+zoneColor(ids.z)*weights.z+zoneColor(ids.w)*weights.w;
 }
 vec3 backdrop(uint id,vec2 wp){
-  if(id==254u)return spaceSky(wp);
+  if(id==254u)return spaceSky();
   if(id==255u)return vec3(.036,.052,.068);
   return art(background+int(id),wp,20./1.1);
 }
@@ -231,7 +236,7 @@ vec3 zoneBackground(uvec4 ids,vec4 weights,vec2 wp){
   float cover=dot(weights,vec4(not(sky)));
   float edge=min(.25,.5/pixels);
   float fade=smoothstep(sqrt(.5)-edge,sqrt(.5)+edge,cover);
-  return col*fade+spaceSky(wp)*(1.-cover*fade);
+  return col*fade+spaceSky()*(1.-cover*fade);
 }
 uint groundId(vec2 p){
   uvec4 m=cell(p);
@@ -343,7 +348,7 @@ float particles(int slice,vec2 p){
 // toward the floor. Only the liquid immediately above can show through it.
 struct Mixture {
   vec3 dye;
-  float heat,opaque,clearWater,silt,caustics,glow,chlorine;
+  float heat,opaque,clearWater,silt,caustics,glow,chlorine,oil;
 };
 int contribute(inout Mixture mixIn,vec2 q,uvec4 m,float h,float w){
   int slice=int(properties(m.r).a)-1;
@@ -357,9 +362,10 @@ int contribute(inout Mixture mixIn,vec2 q,uvec4 m,float h,float w){
     uvec3 top=texelFetch(palette,ivec2(int(m.r),2),0).rgb;
     if(top.b>top.r && top.g>top.r)mixIn.clearWater+=w;
   }
-  uvec2 effects=texelFetch(palette,ivec2(int(m.r),5),0).rg;
+  uvec4 effects=texelFetch(palette,ivec2(int(m.r),5),0);
   mixIn.caustics+=w*float(effects.r);
   mixIn.chlorine+=w*float(effects.g);
+  mixIn.oil+=w*float(effects.a);
   if(m.r==waste)mixIn.glow+=w*float(m.b)/255.;
   return slice;
 }
@@ -434,7 +440,7 @@ void main(){
   vec2 f=smoothstep(vec2(0),vec2(1),uv);
   vec4 weights=vec4(1.-f.x,f.x,1.-f.x,f.x)*vec4(1.-f.y,1.-f.y,f.y,f.y);
   float total=0.,depth=0.;
-  Mixture blend=Mixture(vec3(0.),0.,0.,0.,0.,0.,0.,0.);
+  Mixture blend=Mixture(vec3(0.),0.,0.,0.,0.,0.,0.,0.,0.);
   ivec4 slices=ivec4(-1),upperSlices=ivec4(-1);
   vec4 upperWeights=vec4(0.);
   for(int i=0;i<4;i++){
@@ -500,12 +506,25 @@ void main(){
   body+=caustics*vec3(.044,-.055,-.11)*depth;
   body+=light*(.35*dye+vec3(.06,.10,.11));
   body+=vec3(.23,.36,.015)*smoothstep(.02,.88,glow);
-  // The oil ramp falls to pure black at depth. Retain ambient light and
-  // some of the scene behind dark, opaque liquids instead of crushing it.
+  // Crude oil gets its own dark base and iridescent texture below.
   float dark=opaque*(1.-smoothstep(.0,.34,max(dye.r,max(dye.g,dye.b))));
+  float oil=clamp(blend.oil/total,0.,1.);
+  dark*=1.-oil;
   body+=dark*vec3(.095,.115,.12);
+  if(oil>0.){
+    // Unity UVs scroll upwards in a bottom-origin texture. Keep the oil
+    // colour and premultiplied highlights aligned in the top-down atlas.
+    vec2 uv=refracted*vec2(.12,-.12)+vec2(0.,seconds*scrollSpeeds[3]);
+    float lod=clamp(log2(61./pixels),0.,5.);
+    float inset=exp2(ceil(lod))*.5/512.;
+    uv.y=.5*clamp(fract(uv.y),inset,1.-inset);
+    vec3 film=textureLod(oilAtlas,uv,lod).rgb;
+    vec3 reflection=textureLod(oilAtlas,uv+vec2(0.,.5),lod).rgb;
+    body+=oil*(vec3(.022,.013,.004)+.28*film+.16*reflection);
+  }
   float alpha=mix(.77,.95,opaque)-.24*dark;
   alpha=mix(alpha,.43+.04*depth+.23*opaque,object);
+  alpha=mix(alpha,.98,oil);
   // Keep the pod's emissive core white through the transparent water layer.
   float emission=smoothstep(.8,.99,min(through.r,min(through.g,through.b)))*smoothstep(.0,.25,light);
   alpha*=1.-emission*(1.-opaque);
@@ -549,6 +568,40 @@ void main(){
 export const sprite=common+`
 uniform sampler2D objectsAtlas;
 uniform sampler2D entityAtlas;
+uniform sampler2D vistaAtlas;
+uniform vec3 vistaView;
+// Each layer packs its atlas rect, local bounds, UV transform and motion.
+uniform vec4 vistaLayers[128];
+vec4 vistaSample(int index,vec2 local,vec2 eye){
+  vec4 rect=vistaLayers[index],box=vistaLayers[index+1];
+  vec4 st=vistaLayers[index+2],motion=vistaLayers[index+3];
+  // Invert the game's vertex displacement around the world-space camera.
+  vec2 point=(local+eye*motion.xy)/(1.+motion.xy);
+  vec2 uv=(point-box.xy)/box.zw;
+  if(any(lessThan(uv,vec2(0))) || any(greaterThan(uv,vec2(1))))return vec4(0);
+  uv=uv*st.xy+st.zw-eye*motion.zw;
+  uv=mix(clamp(uv,0.,1.),fract(uv),notEqual(motion.zw,vec2(0)));
+  vec2 size=vec2(textureSize(vistaAtlas,0));
+  vec2 footprint=rect.zw*st.xy/(box.zw*(1.+motion.xy)*pixels);
+  float lod=clamp(log2(max(footprint.x,footprint.y)),0.,5.);
+  vec2 inset=vec2(.5*exp2(ceil(lod)));
+  return textureLod(vistaAtlas,(rect.xy+clamp(uv*rect.zw,inset,rect.zw-inset))/size,lod);
+}
+vec4 vistaColor(int group,vec2 local){
+  int count=int(vistaLayers[group].x),start=group+1;
+  // Mask and outline are fixed. Export tiles share a centred view per vista.
+  vec2 eye=(vistaView.xy-(pos-local))*vistaView.z;
+  float mask=vistaSample(start,local,vec2(0)).a;
+  vec4 color=vec4(0);
+  for(int i=1;i<count;i++){
+    bool border=i==count-1;
+    if(!border && mask==0.)continue;
+    vec4 layer=vistaSample(start+4*i,local,eye);
+    if(border)color*=mask;
+    color=vec4(layer.rgb*layer.a,layer.a)+color*(1.-layer.a);
+  }
+  return vec4(color.rgb/max(color.a,.00001),color.a);
+}
 uniform sampler2D idleAtlas;
 uniform sampler2D meshAtlas;
 uniform sampler2D podAtlas;
@@ -563,6 +616,7 @@ void main(){
   else if(kind==3.)c=texture(podAtlas,tex);
   else if(kind==7.)c=texture(artifactAtlas,tex);
   else if(kind==6.)c=texture(poiDoorAtlas,tex);
+  else if(kind>=9.)c=vistaColor(int(kind-9.),tex);
   else if(kind==8.)c=texture(entityAtlas,tex);
   else if(kind>=4.)c=texture(meshAtlas,tex);
   else c=texture(objectsAtlas,tex);

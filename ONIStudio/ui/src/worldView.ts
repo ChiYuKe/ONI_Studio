@@ -57,7 +57,7 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
     function restored(){reset(n=>n+1)}
     el.addEventListener('webglcontextlost',lost)
     el.addEventListener('webglcontextrestored',restored)
-    loadArtwork().then(art=>{
+    loadArtwork(source).then(art=>{
       if(disposed) return
       current=createScene(el,source,defaults,art,clock.current)
       setScene(current)
@@ -104,8 +104,14 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
       const width=Math.round(w*size*ratio),height=Math.round(h*size*ratio)
       if(el.width!==width)el.width=width
       if(el.height!==height)el.height=height
-      if(scene) scene.draw(x,y,w,h,size*ratio,grid,textures)
-      else {
+      if(scene){
+        // The overscan canvas snaps to cells. Parallax follows the actual
+        // viewport centre, including centred margins when the map fits.
+        const world=el.parentElement!
+        const eyeX=(box.scrollLeft+box.clientWidth/2-world.offsetLeft)/size
+        const eyeY=(box.scrollTop+box.clientHeight/2-world.offsetTop)/size
+        scene.draw(x,y,w,h,size*ratio,grid,textures,false,eyeX,eyeY,box.clientHeight/size,box.clientWidth/size)
+      }else {
         const ctx=el.getContext('2d')!
         ctx.setTransform(ratio,0,0,ratio,0,0)
         for(let r=0;r<h;r++) for(let c=0;c<w;c++){

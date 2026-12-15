@@ -24,7 +24,6 @@ HERE = Path(__file__).resolve().parent
 PIXELS = 96                      # bake resolution, px per cell
 UNIT = PIXELS / 200              # px per KAnim unit
 ATLAS = 4096
-VISTA_PIXELS = 48
 
 # Loose ores: EntityTemplates.CreateOreEntity plays "idle1" and binds the element's
 # own substance anim, so the mapping comes from Assets/Resources/SubstanceHookup.asset
@@ -260,12 +259,11 @@ def bake(root, spec):
 
 def vista_tiles(root):
     """Composite the four SpriteRenderer set pieces the way the game does."""
-    from extractVistas import TAGS as VISTA_TAGS, composite, guid_index
+    from extractVistas import PIXELS as VISTA_PIXELS, TAGS as VISTA_TAGS, composite, guid_index
     guids = guid_index(root.parent)
     out = []
     for name, tag in VISTA_TAGS.items():
-        image, left, top = composite(root, root, name, guids)
-        # The prefab origin is the saved point: x right, y down from it.
+        image, left, top = composite(root, name, guids)
         out.append((tag, image, [left, -top, image.width / VISTA_PIXELS, image.height / VISTA_PIXELS]))
     return out
 

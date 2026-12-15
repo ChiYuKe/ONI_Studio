@@ -1,3 +1,18 @@
+// TimeOfDay.UpdateSunlightIntensity: daylight occupies 7/8 of a 600 s cycle.
+export function skyDaylight(seconds:number){
+  const t=seconds%600
+  return t<525?Math.sin(Math.PI*t/525):0
+}
+
+// Keep the old 16 × 336 pixel edge budget. Share rows across clips and
+// trade resolution for capacity only when the requested frames need it.
+export function idleLayout(frames:number,maxTextureSize:number){
+  const grid=Math.ceil(Math.sqrt(frames))
+  const tile=Math.min(336,Math.floor(Math.min(5376,maxTextureSize)/grid/8)*8)
+  if(!grid || tile<16)throw Error('待机动画图集尺寸无效')
+  return {grid,tile,edge:grid*tile}
+}
+
 // Keep the last displayed sample while paused, even across camera and map changes.
 export class TerrainClock {
   seconds=0
