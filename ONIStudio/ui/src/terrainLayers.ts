@@ -24,6 +24,10 @@ const backBuildings=new Set(['geysergeneric_hot_po2','geysergeneric_murky_brine'
 // and the ground pass still hides them wherever rock is in front.
 const vistas=new Set(['reefvista','kelpvista','beachvista','abyssvista'])
 
+export function isLooseItem(tag:string){
+  return debris.has(tag) || tag.endsWith('seed') || tag.endsWith('egg')
+}
+
 // Relative ordering within the sprite batches. Equal ranks preserve save order.
 export function spriteLayer({tag,renderPlant}:Placement){
   if(vistas.has(tag))return -1
@@ -39,6 +43,6 @@ export function spriteLayer({tag,renderPlant}:Placement){
   if(backBuildings.has(tag))return 2.5
   // Loose ore and debris (SceneLayer.Ore = 23) and the seeds and eggs the game
   // drops on the same layer or in front of buildings (SceneLayer.Front = 26).
-  if(debris.has(tag) || tag.endsWith('seed') || tag.endsWith('egg'))return 3.6
+  if(isLooseItem(tag))return 3.6
   return tag.endsWith('port')?4:3
 }

@@ -19,19 +19,22 @@ const footprints:Record<string,[number,number]>={
 // Equivalent to Grid.RenderedByWorld=false. Keep the SIM material for water and the colour view.
 export function foundationCells(objects:Placement[],width:number,height:number){
   const mask=new Uint8Array(width*height)
-  for(const {tag,x,row,orientation} of objects){
-    const size=tiles[tag]?[1,1]:footprints[tag]
-    if(!size)continue
-    const [w,h]=size,baseX=Math.floor(x),baseY=Math.floor(row)
-    // Saved position is the bottom pivot cell. Even widths extend one cell farther right.
-    for(let i=0;i<w;i++)for(let j=0;j<h;j++){
-      const dx=i-Math.floor((w-1)/2),dy=-j
-      let col=baseX+dx,y=baseY+dy
-      if(orientation===1){col=baseX-dy;y=baseY+dx}
-      if(orientation===2){col=baseX-dx;y=baseY-dy}
-      if(orientation===3){col=baseX+dy;y=baseY-dx}
-      if(col>=0 && col<width && y>=0 && y<height)mask[y*width+col]=1
-    }
+  for(const object of objects){
+    const size=tiles[object.tag]?[1,1]:footprints[object.tag]
+    if(size)visitFootprint(object,size[0],size[1],width,height,i=>{mask[i]=1})
   }
   return mask
+}
+
+export function visitFootprint({x,row,orientation}:Placement,w:number,h:number,width:number,height:number,visit:(i:number)=>void){
+  const baseX=Math.floor(x),baseY=Math.floor(row)
+  // Saved position is the bottom pivot cell. Even widths extend one cell farther right.
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++){
+    const dx=i-Math.floor((w-1)/2),dy=-j
+    let col=baseX+dx,y=baseY+dy
+    if(orientation===1){col=baseX-dy;y=baseY+dx}
+    if(orientation===2){col=baseX-dx;y=baseY-dy}
+    if(orientation===3){col=baseX+dy;y=baseY-dx}
+    if(col>=0 && col<width && y>=0 && y<height)visit(y*width+col)
+  }
 }

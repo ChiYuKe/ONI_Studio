@@ -17,6 +17,7 @@ const animations:Record<string,string>=sky
 const icons:Record<string,string>=assets.planets
 const ventTypes:Record<string,{name:string,icon?:string,output?:string,celsius?:number}>=assets.vents
 const title=(p:Planet)=>p.name||names[p.type]||'星球 '+p.id
+export const planetTitle=(p:Planet)=>title(p)
 const position=(p:Location)=>'R '+p.r+' · Q '+p.q
 // Space junk is a separate destination family: ArtifactSpacePOI_* carries ArtifactPOIClusterGridEntity.
 const artifact=(tag:string)=>tag.startsWith('ArtifactSpacePOI_')

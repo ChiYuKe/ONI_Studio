@@ -1,11 +1,12 @@
 import {useWorldView,exportTerrain} from './worldView'
-import {Atlas} from './Atlas'
+import {Atlas,planetTitle} from './Atlas'
 import {native,Titlebar,windowBridge,type Menus} from './Shell'
 import {ColonySummary} from './ColonySummary'
 import {EntityEditor} from './EntityEditor'
 import {openSave,writeSaveCopy} from './oniSave'
 import palette from './oniPalette.json'
 import {ElementIcon} from './ElementIcon'
+import {indexCellObjects} from './terrainInspection'
 import {TemplateBoard} from './TemplateBoard'
 import {buildTemplate,type Template} from './template'
 import { useMemo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
@@ -17,6 +18,8 @@ import './mapEditor.css'
 
 const tools = {画笔:Pencil, 橡皮:Eraser, 填充:PaintBucket, 取样:Pipette}
 type Tool = keyof typeof tools
+// Asteroid titles sit in the empty sky near the top of each world.
+const planetLabelOffset = 10
 
 function download(blob:Blob, extension:string) {
   const link = document.createElement('a')
@@ -51,13 +54,17 @@ function defaults(i:number) {
 const mapTabs = ['概要','地图数据','实体','星球','星图'] as const
 type MapTab = typeof mapTabs[number]
 
-export function MapEditor({active,report,publishMenu}:{active:boolean,report:(message:string)=>void,publishMenu?:(items:Menus[string])=>void}) {
+export function MapEditor({active,report,publishMenu,externalSave,onExternalSaveOpened}:{
+  active:boolean,report:(message:string)=>void,publishMenu?:(items:Menus[string])=>void
+  externalSave?:{file:File,id:number}, onExternalSaveOpened?:()=>void
+}) {
   const [tab,show] = useState<MapTab>('地图数据')
   const [save,load] = useState<Save>()
   const [template,setTemplate] = useState<{data:Template,name:string,size:number}>()
   const [busy,wait] = useState(false)
   const [dragging,drag] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  const openedSave = useRef(0)
   async function chooseFile() {
     if (!openPicker) return input.current!.click()
     try {
@@ -104,6 +111,12 @@ export function MapEditor({active,report,publishMenu}:{active:boolean,report:(me
     setTemplate(undefined)
     report('已重置，可重新打开 .sav 存档或 .yaml 模板')
   }
+  useEffect(() => {
+    if (!active || !externalSave || openedSave.current === externalSave.id) return
+    openedSave.current = externalSave.id
+    onExternalSaveOpened?.()
+    void open(externalSave.file)
+  }, [active, externalSave, onExternalSaveOpened])
   useEffect(()=>{
     publishMenu?.([{text:'重置',action:(save || template) && !busy ? reset : undefined}])
   },[save,template,busy,publishMenu])
@@ -225,6 +238,10 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
   const [zoom,scale] = useState(1)
   const [fit,setFit] = useState(1)
   const [hover,point] = useState(-1)
+  const cursor=useRef<{clientX:number,clientY:number}|null>(null)
+  const cellObjects=useMemo(()=>target
+    ? indexCellObjects(save.readWorld().objects,save.map.width,save.map.height,save.getEntities().items)
+    : null,[save,target])
   const [status,setTerrainStatus] = useState('')
   function report(message:string) {
     setTerrainStatus(message)
@@ -309,7 +326,6 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
     const previous = maps.slice(0,index+1).slice(-20)
     setMaps([...previous,resetPainted(map,next)])
     select(previous.length)
-    point(-1)
   }
 
   // Empty input means "leave the header alone"; the save writer validates the range again.
@@ -319,16 +335,39 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
       Math.max(0,Math.min(0x7fffffff,Math.trunc(parsed))))
   }
 
-  function position(e:PointerEvent<HTMLCanvasElement>) {
-    const rect = e.currentTarget.parentElement!.getBoundingClientRect()
+  function position(e:{clientX:number,clientY:number}) {
+    const rect = canvas.current?.parentElement?.getBoundingClientRect()
+    if(!rect?.width || !rect.height)return -1
     const x = Math.floor((e.clientX-rect.left)*map.width/rect.width)
     const y = Math.floor((e.clientY-rect.top)*map.height/rect.height)
     return x<0 || x>=map.width || y<0 || y>=map.height ? -1 : y*map.width+x
   }
 
+  function clearHover(){
+    cursor.current=null
+    point(-1)
+  }
+  useLayoutEffect(()=>{
+    const box=viewport.current, win=target?.ownerDocument.defaultView
+    if(!box || !win)return
+    function refresh(){
+      if(cursor.current)point(position(cursor.current))
+    }
+    refresh()
+    box.addEventListener('scroll',refresh)
+    win.addEventListener('resize',refresh)
+    win.addEventListener('blur',clearHover)
+    return ()=>{
+      box.removeEventListener('scroll',refresh)
+      win.removeEventListener('resize',refresh)
+      win.removeEventListener('blur',clearHover)
+    }
+  },[target,size,map.width,map.height])
+
   function start(e:PointerEvent<HTMLCanvasElement>) {
     if (loading) return
     if (e.button===1) {
+      clearHover()
       e.preventDefault()
       e.currentTarget.setPointerCapture(e.pointerId)
       pan.current={id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -365,8 +404,12 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
       return
     }
     const i = position(e)
-    point(i)
     const pen = drag.current
+    if(pen)clearHover()
+    else {
+      cursor.current={clientX:e.clientX,clientY:e.clientY}
+      point(i)
+    }
     if (!pen || pen.id!==e.pointerId || i<0) return
     const ctx = scene?null:e.currentTarget.getContext('2d')
     const gap = grid && size >= 6 ? 1 : 0
@@ -386,6 +429,7 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
 
   function finish(e:PointerEvent<HTMLCanvasElement>) {
     if (pan.current?.id===e.pointerId) pan.current=null
+    if(cursor.current)point(position(cursor.current))
     const pen = drag.current
     if (!pen || pen.id!==e.pointerId) return
     drag.current = null
@@ -535,8 +579,21 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
         <div className="terrain-view" ref={viewport}>
           <div className="terrain-world" style={{width:map.width*size,height:map.height*size}}>
           <canvas key={error} ref={canvas} aria-label="地形画布" onContextMenu={e => e.preventDefault()}
-            onPointerDown={start} onPointerMove={move} onPointerLeave={() => point(-1)}
+            onPointerDown={start} onPointerMove={move} onPointerLeave={clearHover}
+            onPointerUp={e=>{if(e.currentTarget.matches(':hover'))cursor.current={clientX:e.clientX,clientY:e.clientY}}}
             onLostPointerCapture={finish}/>
+          {!loading && cellObjects && hover>=0 && hover<map.cells.length &&
+            <CellInspector save={save} map={map} i={hover} size={size} objects={cellObjects}/>}
+          {save.cluster.planets.map((planet,index)=>{
+            if (!planet.width || !planet.height) return null
+            const top = map.height - planet.y - planet.height
+            if (top+planet.height<=0 || top>=map.height || planet.x+planet.width<=0 || planet.x>=map.width) return null
+            const title = planetTitle(planet)
+            return <span key={planet.id+'-'+index} className="terrain-planet-label"
+              style={{left:(planet.x+planet.width/2)/map.width*100+'%',
+                top:(top+planetLabelOffset)/map.height*100+'%',
+                maxWidth:Math.max(40,planet.width*size-4)+'px'}}>{title}</span>
+          })}
           </div>
         </div>
         <div className="terrain-row">
@@ -559,7 +616,7 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
       </div>
     </div>
     </div>
-    <div className="terrain-row statusbar"><span role="status">{message || status}</span>滚轮缩放 · 中键平移 · 左键绘制 · 右键擦除</div>
+      <div className="terrain-row statusbar"><span role="status">{message || status}</span>滚轮缩放 · 中键平移 · 左键绘制 · 右键擦除</div>
     <dialog className="map-overwrite" ref={help} aria-label="地形编辑说明">
       <h2>地形编辑说明</h2>
       <p>在右侧选择材料，按住左键绘制，按住右键擦除。填充会替换相连的同种材料，取样可吸取画布上的材料。</p>
@@ -571,6 +628,67 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
   </div>,target)}</>
 }
 
+
+const biomes='冰原 水晶洞穴 泥沼 砂岩 腐蚀丛林 岩浆核心 原油区 太空 海洋 铁锈 森林 放射区 沼泽 荒地 火箭内部 金属区 荒芜区 哞星 冰洞 胡萝卜矿区 糖木林 史前花园 猛禽区 史前湿地 海带林 珊瑚礁 深渊 海滩'.split(' ')
+
+function CellInspector({save,map,i,size,objects}:{save:Save,map:Terrain,i:number,size:number,objects:ReturnType<typeof indexCellObjects>}){
+  const frame=useRef<HTMLDivElement>(null)
+  const card=useRef<HTMLDivElement>(null)
+  const x=i%map.width,row=Math.floor(i/map.width)
+  const {walls,zones,types}=save.readWorld()
+  const material=paletteRows[map.cells[i]]
+  const [k,kg]=values(save,map,i,save.inspect(i))
+  useLayoutEffect(()=>{
+    const cell=frame.current!, panel=card.current!, view=cell.closest<HTMLElement>('.terrain-view')!
+    const list=panel.querySelector<HTMLElement>('.cell-layers')!
+    list.scrollTop=0
+    function place(){
+      const b=view.getBoundingClientRect(), r=cell.getBoundingClientRect()
+      const right=b.left+view.clientWidth-6, bottom=b.top+view.clientHeight-6
+      panel.style.maxWidth=Math.max(0,view.clientWidth-12)+'px'
+      panel.style.maxHeight=Math.max(0,view.clientHeight-12)+'px'
+      panel.classList.toggle('has-overflow',list.scrollHeight>list.clientHeight)
+      const w=panel.offsetWidth,h=panel.offsetHeight
+      const left=r.right+6+w<=right?r.right+6:r.left-6-w
+      const top=r.bottom+6+h<=bottom?r.bottom+6:r.top-6-h
+      panel.style.left=Math.max(b.left+6,Math.min(left,right-w))+'px'
+      panel.style.top=Math.max(b.top+6,Math.min(top,bottom-h))+'px'
+    }
+    function scrollList(e:WheelEvent){
+      if(!e.shiftKey || list.scrollHeight<=list.clientHeight)return
+      e.preventDefault()
+      list.scrollTop+=(e.deltaY||e.deltaX)*(e.deltaMode===1?20:1)
+    }
+    place()
+    const observer=new ResizeObserver(place)
+    observer.observe(view)
+    observer.observe(panel)
+    view.addEventListener('scroll',place)
+    view.addEventListener('wheel',scrollList,{passive:false})
+    return ()=>{
+      observer.disconnect()
+      view.removeEventListener('scroll',place)
+      view.removeEventListener('wheel',scrollList)
+    }
+  },[i,size])
+  return <>
+    <div ref={frame} className="terrain-cell-frame" style={{left:x*size,top:row*size,width:size,height:size}}/>
+    <div ref={card} className="terrain-inspector" role="tooltip">
+      <div className="cell-coords"><span>X {x}　Y {map.height-1-row}</span>{zones[i]!==255 && biomes[types[i]]}</div>
+      <div className="cell-material">
+        {material && <ElementIcon {...material}/>}
+        <strong>{material?.name??'未知元素'}</strong>
+        <span>{phases[material?.phase??'unknown']}</span>
+      </div>
+      <div className="cell-values">{(k-273.15).toFixed(1)} °C　{fmt(kg)} kg</div>
+      <div className="cell-layers">
+        {!!walls[i] && <div><span>天然背墙</span>{saveMaterials[walls[i]][0]}</div>}
+        {objects.get(i)?.map(({layer,name,count})=>
+          <div key={layer+':'+name}><span>{layer}</span>{name}{count>1?' × '+count:''}</div>)}
+      </div>
+    </div>
+  </>
+}
 
 const phases:Record<string,string> = {solid:'固体',liquid:'液体',gas:'气体',vacuum:'真空',unknown:'未识别'}
 const colors:Record<string,string> = {solid:'#b79877',liquid:'#50b5ec',gas:'#77c7a0',vacuum:'#80899d',unknown:'#bb8acf'}

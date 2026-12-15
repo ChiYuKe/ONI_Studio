@@ -48,6 +48,13 @@
 .terrain-view { flex:1; overflow:auto; display:flex; background:var(--stage) radial-gradient(var(--dot) 1px,transparent 1.2px) center / 20px 20px; padding:8px; min-height:0 }
 .terrain-world { position:relative; flex:none; margin:auto; overflow:clip; outline:1px solid #ffffff38 }
 .terrain-view canvas { position:absolute; cursor:crosshair; touch-action:none; max-width:none; max-height:none }
+.terrain-planet-label {
+  position:absolute; z-index:1; transform:translateX(-50%);
+  padding:2px 6px; border-radius:6px; background:rgb(6 11 20 / 58%);
+  color:#f2f7ff; font-size:12px; font-weight:600; line-height:1.2; letter-spacing:.03em;
+  text-shadow:0 1px 3px #000a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  pointer-events:none; user-select:none;
+}
 .terrain-palette { border-left:1px solid var(--line); overflow:auto; padding:12px; display:grid; grid-auto-rows:max-content; grid-template-columns:repeat(auto-fit,minmax(94px,1fr)); gap:6px; align-content:start }
 .terrain-palette strong { grid-column:1/-1; padding:4px; min-height:30px; font-size:15px }
 .terrain-palette button { height:40px; padding:6px; border-color:transparent; justify-content:flex-start }
@@ -199,3 +206,39 @@ i.element-icon { background:center/contain no-repeat; background-blend-mode:mult
 .template-material b { flex:none; font-size:12px; font-weight:500; color:var(--muted) }
 .template-palette .element-icon, .template-palette .element-fallback { width:20px; height:20px }
 .template-palette .map-empty { grid-column:1/-1; padding:18px 6px; font-size:12px }
+
+.terrain-cell-frame, .terrain-inspector { pointer-events:none; z-index:4; box-sizing:border-box }
+.terrain-cell-frame {
+  position:absolute; container-type:inline-size;
+  background:#8adfff16; border-radius:12%;
+  filter:drop-shadow(0 1px 1px #071928cc) drop-shadow(0 0 1px #07192899)
+}
+.terrain-cell-frame::before {
+  content:""; position:absolute; inset:0; border:2px solid #e2faff; border-radius:inherit;
+  mask:linear-gradient(#000 0 0) top left,linear-gradient(#000 0 0) top right,
+       linear-gradient(#000 0 0) bottom left,linear-gradient(#000 0 0) bottom right;
+  mask-size:31% 31%; mask-repeat:no-repeat
+}
+@container (width < 18px) {
+  .terrain-cell-frame::before { border-width:1px }
+}
+@container (width < 10px) {
+  .terrain-cell-frame::before { inset:-1px; mask:none }
+}
+.terrain-inspector {
+  display:flex; flex-direction:column;
+  position:fixed; width:212px; padding:10px 12px; overflow:hidden;
+  color:var(--ink); background:color-mix(in srgb,var(--chrome) 96%,transparent);
+  border:1px solid #419cef; border-radius:7px; box-shadow:0 4px 16px #0005;
+  line-height:1.5; font-variant-numeric:tabular-nums; overflow-wrap:anywhere
+}
+.cell-coords, .cell-material { display:flex; align-items:center; gap:8px }
+.cell-coords { justify-content:space-between; font-size:12px; color:var(--muted) }
+.cell-material { margin:7px 0 2px }
+.cell-material strong { font-size:15px; flex:1 }
+.cell-material span, .cell-layers span { color:var(--muted); font-size:12px }
+.cell-values { padding-left:34px; font-size:12px }
+.cell-layers { overflow:hidden }
+.cell-layers:not(:empty) { border-top:1px solid var(--line); margin-top:8px; padding-top:5px }
+.terrain-inspector.has-overflow::after { content:"Shift + 滚轮查看更多"; font-size:11px; color:var(--muted); padding-top:5px }
+.cell-layers div { display:grid; grid-template-columns:60px 1fr; padding-top:3px }
