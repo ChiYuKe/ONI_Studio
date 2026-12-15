@@ -128,18 +128,18 @@ export function ResourceLibrary({active, state, send, library}: {
         <button aria-pressed={local} onClick={() => setMode('local')}><HardDrive/>本地游戏</button>
         <button aria-pressed={!local} onClick={() => setMode('mod')}><Plug/>游戏连接<span>需要 Mod</span></button>
       </div>
+      <div className="library-status" role="status">
+        {loading ? hint : resourceBusy ? <><LoaderCircle className="library-spinner"/>{status}</> :
+          error && !!catalog?.items.length ? <><CircleAlert/><span data-tip={error}>{error}</span></> :
+          !local && state.installingBridge ? '正在配置资源桥…' : blocked ? '其他任务正在运行，请稍候…' :
+          <span data-tip={catalog?.path}>{catalog?.path || hint}</span>}
+      </div>
       <div className="library-actions">
         {resourceBusy ? <button onClick={() => send('cancel')}><X/>取消</button> : local ? <>
           <button disabled={blocked} onClick={() => send('pickGame')}><FolderOpen/>选择目录</button>
           <button disabled={blocked} onClick={() => send('scan')}><RefreshCw/>自动识别</button>
         </> : <button disabled={blocked} onClick={() => send('refresh')}><RefreshCw/>{catalog ? '刷新资源' : '连接游戏'}</button>}
       </div>
-    </div>
-    <div className="library-status" role="status">
-      {loading ? hint : resourceBusy ? <><LoaderCircle className="library-spinner"/>{status}</> :
-        error && !!catalog?.items.length ? <><CircleAlert/><span data-tip={error}>{error}</span></> :
-        !local && state.installingBridge ? '正在配置资源桥…' : blocked ? '其他任务正在运行，请稍候…' :
-        <span data-tip={catalog?.path}>{catalog?.path || hint}</span>}
     </div>
     {!catalog?.items.length && <div className="library-empty" role="status">
       {loading ? <><LoaderCircle className="library-spinner"/>{local ? '正在读取本地资源…' : '正在连接游戏…'}</>

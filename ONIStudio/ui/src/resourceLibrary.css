@@ -15,7 +15,7 @@
 .library-heading, .library-modes, .library-actions, .library-status, .library-pages, .library-preview-title {
   display:flex; align-items:center; gap:10px;
 }
-.library-heading { flex-wrap:wrap; gap:10px clamp(14px,2.4cqw,36px); }
+.library-heading { flex-wrap:wrap; gap:10px clamp(14px,2.4cqw,36px); margin-bottom:14px; }
 .library-heading h1 { font-size:23px; white-space:nowrap; }
 .library-modes { padding:4px; background:var(--library-soft); border-radius:10px; gap:4px; }
 .library-modes button { color:var(--muted); height:31px; padding:0 14px; font-weight:500; }
@@ -30,7 +30,7 @@
 }
 .library-actions button:last-child, .library-empty button { color:var(--accent); }
 .library-actions button:enabled:hover, .library-empty button:enabled:hover { border-color:var(--accent); background:var(--library-selection); }
-.library-status { color:var(--muted); gap:7px; min-height:20px; margin-block:10px 18px; }
+.library-status { flex:1; min-width:0; color:var(--muted); gap:7px; }
 .library-status span, .library-item, .library-item small, .library-detail h2, .library-pages span {
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
@@ -116,6 +116,9 @@
 .resource-library .library-empty > svg { width:32px; height:32px; stroke-width:1.4; }
 .library-spinner { animation:library-spin 1s linear infinite; }
 @keyframes library-spin { to { transform:rotate(360deg); } }
+@container (max-width:850px) {
+  .library-status { order:1; flex-basis:100%; }
+}
 @container (max-width:730px) {
   .library-heading { gap:8px 12px; }
   .library-heading h1 { font-size:20px; }
@@ -132,7 +135,7 @@
 }
 @media (max-height:680px) {
   .workpage.resource-library { padding-block:12px; }
-  .library-status { margin-block:6px 10px; }
+  .library-heading { margin-bottom:10px; }
   .library-detail h2 { margin-top:10px; }
   .library-detail dl { padding-block:8px 12px; gap:5px 10px; }
 }
