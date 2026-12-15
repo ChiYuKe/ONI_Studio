@@ -101,7 +101,7 @@ export function ColonySummary({name,summary}:{name:string,summary:ReturnType<typ
         <div className="colony-heading"><b>建筑</b><span>{rows.length} 种</span></div>
         <input type="search" placeholder="搜索建筑或 ID" aria-label="搜索建筑或 ID" value={query} onChange={e=>search(e.target.value)}/>
         <div className="colony-ranking">
-          {rows.map(({tag,count},index)=><div key={tag} title={tag} style={{animationDelay:Math.min(index,10)*22+'ms'}}>
+          {rows.map(({tag,count},index)=><div key={tag} data-tip={tag} style={{animationDelay:Math.min(index,10)*22+'ms'}}>
             <BuildingIcon tag={tag}/><span>{buildingNames[tag]??tag}</span><strong>{number.format(count)}</strong>
             <i style={{width:100*count/rows[0].count+'%',animationDelay:Math.min(index,10)*22+'ms'}}/></div>)}
           {!rows.length&&<p>{buildings.length?'没有匹配的建筑':'暂无建筑记录'}</p>}

@@ -181,7 +181,7 @@ function DressingRoom({pieces:original,group,meta}:{pieces:Map<string,Piece>; gr
         {filtered.map(look => {
           const selected = ids.every((id,i) => id === look.ids[i])
           const key = tab ? look.ids[tab-1] : look.id ?? look.ids.join('|')
-          return <button key={key} title={imported.get(key)?.name ?? key} aria-label={look.label} aria-pressed={selected} onClick={() => choose(look)}>
+          return <button key={key} data-tip={imported.get(key)?.name ?? key} aria-label={look.label} aria-pressed={selected} onClick={() => choose(look)}>
             {selected && <Check/>}<Portrait group={group} pieces={pieces} ids={look.ids} part={tab ? key : undefined}/>
             <span>{tab ? look.label : look.label.replace(/(气压服|喷气服)套装$/, '$1')}</span>
           </button>
@@ -194,7 +194,7 @@ function DressingRoom({pieces:original,group,meta}:{pieces:Map<string,Piece>; gr
         <button disabled={!changed} onClick={() => wear(base.ids)}><RotateCcw/>还原套装</button>
       </div>
       <div className="outfit-stage"><Portrait group={group} pieces={pieces} ids={ids} reaction={reaction} large/></div>
-      {ids.map((id,i) => <button key={slots[i]} aria-pressed={tab===i+1} title={pieces.get(id || defaults[group][i])?.name} onClick={() => switchTab(i+1)}>
+      {ids.map((id,i) => <button key={slots[i]} aria-pressed={tab===i+1} data-tip={pieces.get(id || defaults[group][i])?.name} onClick={() => switchTab(i+1)}>
         <small>{i || group !== '日常服' ? tabs[i+1] : '上衣'}</small><span>{describe(id)}</span>
       </button>)}
     </div>

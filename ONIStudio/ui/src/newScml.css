@@ -13,7 +13,7 @@
 .scml-add-first svg { color:var(--accent); }
 .editor-tools button { flex:none; white-space:nowrap; }
 .editor-tools strong { min-width:0; }
-.editor-status[title] { user-select:text; }
+.editor-status[data-tip] { user-select:text; }
 .project-name .discard-heading > svg { color:var(--accent); }
 .project-name label { display:grid; gap:6px; margin-top:18px; }
 .project-name input { background:var(--chrome); border:1px solid var(--line); border-radius:6px; padding:8px; }

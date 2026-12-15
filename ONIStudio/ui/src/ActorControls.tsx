@@ -9,7 +9,7 @@ export function ActorControls({actors,selected,change,stop}:{
   const actor = actors.find(a=>a.id===id) ?? actors[0]
   const edit = (update:Partial<Actor>)=>{stop();change({...actor,...update})}
   return <div className="actor-controls" role="group" aria-label="整体角色变换">
-    <label>角色<select aria-label="整体角色" value={actor.id} title={`${actor.template} · ${actor.motion}`}
+    <label>角色<select aria-label="整体角色" value={actor.id} data-tip={`${actor.template} · ${actor.motion}`}
       onChange={e=>choose(e.target.value)}>
       {actors.map(a=><option key={a.id} value={a.id}>{a.id} · {a.motion}</option>)}
     </select></label>
@@ -102,7 +102,7 @@ export function AnchorDialog({binding,parent,source,texture,pivot,apply,cancel}:
   }
   return <dialog ref={dialog} className="discard-dialog pivot-dialog anchor-dialog" aria-label="校准挂点" onCancel={cancel}>
     <form onSubmit={e=>{e.preventDefault();save()}}>
-      <div className="discard-heading"><h2>校准挂点</h2><span title={binding.layer}>{binding.layer}</span>
+      <div className="discard-heading"><h2>校准挂点</h2><span data-tip={binding.layer}>{binding.layer}</span>
         <button type="button" aria-label="关闭" onClick={cancel}><X/></button>
       </div>
       <div className="anchor-fields">
@@ -118,8 +118,8 @@ export function AnchorDialog({binding,parent,source,texture,pivot,apply,cancel}:
       }} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)) place(e)}}>
         <div style={{width:100*w/Math.max(w,h)+'%',aspectRatio:`${w}/${h}`}}>
           <canvas ref={canvas} aria-label="原图与非透明轮廓"/>
-          <b className="anchor-axis" title={`轴心 (${px}, ${py})`} style={{left:(.5+px/w)*100+'%',top:(.5+py/h)*100+'%'}}/>
-          {anchors.filter(a=>a.name!==selected).map(a=><span key={a.name} title={a.name}
+          <b className="anchor-axis" data-tip={`轴心 (${px}, ${py})`} style={{left:(.5+px/w)*100+'%',top:(.5+py/h)*100+'%'}}/>
+          {anchors.filter(a=>a.name!==selected).map(a=><span key={a.name} data-tip={a.name}
             style={{left:(.5+a.x/w)*100+'%',top:(.5+a.y/h)*100+'%'}}/>)}
           <i style={{left:(.5+Number(x)/w)*100+'%',top:(.5+Number(y)/h)*100+'%'}}/>
         </div>

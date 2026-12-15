@@ -97,7 +97,7 @@ export const GifExportDialog = memo(function GifExportDialog({asset, bank, textu
         <input type="checkbox" aria-label={clip.bank.name} checked={selected.has(clip.index)}
           onChange={event => toggle([clip.index],event.target.checked)}/>
         {clip.bank === bank && <small>当前</small>}
-        <strong title={clip.bank.name}>{clip.bank.name}</strong>
+        <strong data-tip={clip.bank.name}>{clip.bank.name}</strong>
         <span>{clip.bank.frames.length} 帧 · {(clip.bank.frames.length/clip.fps).toFixed(2)} 秒</span>
       </label>)}
       {!matches.length && <p>{clips.length ? '未找到匹配的动画' : '没有可导出的动画，请检查图层是否可见。'}</p>}

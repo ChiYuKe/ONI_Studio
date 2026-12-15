@@ -37,7 +37,7 @@ function GameComponents({records}:{records:Props['data']['items'][number]['compo
     </div>
     <div className="component-list" key={term}>
       {matches.map((c,i)=><details key={i}>
-        <summary title={c.name}>{componentLabels[c.name]||c.name}</summary>
+        <summary data-tip={c.name}>{componentLabels[c.name]||c.name}</summary>
         <div>{c.name} · {c.size} 字节</div>
         {c.fields.length>0&&<div>字段：{c.fields.join('、')}</div>}
       </details>)}
@@ -91,7 +91,7 @@ export function EntityEditor({data:{items,error},changes,update,actions,busy}:Pr
             <div className="entity-stats">{stats.map(stat=>{
               const original=String(Number(stat.value.toFixed(3))),text=changes.get(stat.offset)
               const invalid=text!==undefined&&!validStat(stat,text)
-              return <label key={stat.offset} title={stat.id}>
+              return <label key={stat.offset} data-tip={stat.id}>
                 <span>{stat.label}{!level&&stat.unit&&` (${stat.unit})`}</span>
                 <input type="number" min={0} max={stat.max} step={level?1:'any'} disabled={busy}
                   value={text??original} aria-invalid={invalid} data-changed={text!==undefined}

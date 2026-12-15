@@ -31,7 +31,7 @@ export function ScmlExportDialog({prompt, choose}:{prompt:ScmlExportPrompt; choo
       <button type="button" aria-label="取消导出" onClick={() => choose(-1)}><X/></button>
     </div>
     <div className="scml-export-body">
-      <div className="scml-export-resource"><Layers/><span title={prompt.name}>{prompt.name}</span><span>联合动画</span></div>
+      <div className="scml-export-resource"><Layers/><span data-tip={prompt.name}>{prompt.name}</span><span>联合动画</span></div>
       <h3>选择导出内容与工程组织方式</h3>
       <p id={description}>包含当前资源的全部动画及所选内容的配套 PNG。每个工程都可独立打开编辑。</p>
       <fieldset className="scml-export-modes">

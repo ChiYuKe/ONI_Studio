@@ -420,7 +420,7 @@ export function AnimationEditor() {
         ['删除选中的动画、图层或关键帧','Delete'],['添加关键帧','K'],['播放 / 暂停','空格']
       ].map(([label,keys])=><div key={label}><dt>{label}</dt><dd>{keys}</dd></div>)}</dl>
     </dialog>
-    <div className="editor-status" role="status" title={message}>{savingScml ? '正在保存 SCML…' : adding ? '正在添加图层…' : opening ? '正在打开…' : message || (dirty ? '有未保存的修改' : '就绪')}</div>
+    <div className="editor-status" role="status" data-tip={message}>{savingScml ? '正在保存 SCML…' : adding ? '正在添加图层…' : opening ? '正在打开…' : message || (dirty ? '有未保存的修改' : '就绪')}</div>
     {naming && <dialog className={'discard-dialog project-name'+(template?' template-project':'')} aria-labelledby="project-title"
       ref={el=>{if(el && !el.open){el.showModal();el.querySelector('input')?.select()}}}
       onCancel={()=>setNaming(false)}>
@@ -673,7 +673,7 @@ function PivotDialog({item,texture,initial,apply,cancel}:{
         <div className="pivot-presets" role="group" aria-label="锚点预设">
           {['左上','上中','右上','左中','居中','右中','左下','下中','右下'].map((name,index)=>{
             const px = index%3/2, py = Math.floor(index/3)/2
-            return <button key={name} type="button" aria-label={name} title={name}
+            return <button key={name} type="button" aria-label={name} data-tip={name}
               aria-pressed={x!=='' && y!=='' && Number(x)===px && Number(y)===py}
               onClick={()=>select(px,py)}>
               <span><i style={{left:px*100+'%',top:py*100+'%'}}/></span>
@@ -683,7 +683,7 @@ function PivotDialog({item,texture,initial,apply,cancel}:{
       </div>
       <div className="discard-actions">
         <button type="button" onClick={cancel}>取消</button>
-        <button className="accent" title="应用到所有引用此素材的动画">应用</button>
+        <button className="accent" data-tip="应用到所有引用此素材的动画">应用</button>
       </div>
       <div className="pivot-preview" onPointerDown={e=>{
         if (e.button!==0) return
