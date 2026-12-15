@@ -1,7 +1,7 @@
 import resources from './skyResources.json'
 import elements from './oniIcons.json'
 import sky from './sky.json'
-import {useLayoutEffect,useRef,useState} from 'react'
+import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react'
 import {Orbit, Waves, X} from 'lucide-react'
 import palette from './oniPalette.json'
 import type {Cluster,Planet,Location,Geyser} from './cluster'
@@ -99,23 +99,28 @@ function PlanetDetails({p}:{p:Planet}) {
   </div>
 }
 
-type Props={cluster:Cluster,stars:boolean,selected:number,select:(n:number)=>void}
+type Props={cluster:Cluster,stars:boolean,preview?:boolean,disabled?:boolean,selected:number,select:(n:number)=>void}
+type StarFocus={kind:'planet'|'point',index:number}
 // Unity AxialUtil.AxialToWorld, with SVG's downward Y axis.
 const project=({r,q}:Location)=>[Math.sqrt(3)*22*(r+q/2),33*q]
 const elementNames=new Map(palette.map(row=>[Number(row[2]),String(row[0])]))
 
-function SkyInfo({cluster,planet,site,close}:{cluster:Cluster,planet:Planet,site?:Cluster['points'][number],close:()=>void}) {
+function SkyInfo({cluster,planet,site,close,preview,onPointerEnter,onPointerLeave}:{
+  preview?:boolean,cluster:Cluster,planet:Planet,site?:Cluster['points'][number],close:()=>void,
+  onPointerEnter?:()=>void,onPointerLeave?:()=>void
+}) {
   const location=site??planet.location
   const start=cluster.planets.find(p=>p.start)?.location
   const ids=site?deposits[site.tag]:undefined
-  return <aside className="sky-info" aria-label="星图详情" aria-live="polite">
+  return <aside className="sky-info" aria-label="星图详情" aria-live="polite"
+    onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
     <div className="sky-heading">
       {!site&&<Portrait p={planet}/>}
       <h2>{site?pointName(site.tag):title(planet)}</h2>
       <button aria-label="关闭详情" data-tip="关闭详情" onClick={close}><X/></button>
     </div>
     {location&&<div className="sky-coords">{position(location)}{start&&` · 距起始星 ${distance(location,start)} 格`}</div>}
-    {site ? site.tag==='TemporalTear'?<div>状态：{site.open?'已开启':'未开启'}</div>:
+    {site ? site.tag==='TemporalTear'?(preview?null:<div>状态：{site.open?'已开启':'未开启'}</div>):
       artifact(site.tag)?<>
         <b>太空垃圾</b>
         <div>火箭装有工业品运输舱才能取用</div>
@@ -124,7 +129,7 @@ function SkyInfo({cluster,planet,site,close}:{cluster:Cluster,planet:Planet,site
         {elementFiles[id]&&<img src={'./element-icons/'+elementFiles[id]+'.webp'} alt=""/>}
         {elementNames.get(id)??elementFiles[id]??id}
       </div>)}</>:<div>暂无资源数据</div> : <>
-      <div>{planet.start?'起始星 · ':''}{planet.visited?'已到访':planet.discovered?'已发现':'未发现'} · {planet.width} × {planet.height}</div>
+      <div>{planet.start?'起始星 · ':''}{!preview && (planet.visited?'已到访 · ':planet.discovered?'已发现 · ':'未发现 · ')}{planet.width} × {planet.height}</div>
       <Traits label="世界特质" items={planet.traits}/>
       <b>资源点 · {planet.vents.length}</b>
       {[...new Set(planet.vents.map(v=>v.tag))].map(tag=><div key={tag}>{ventTypes[tag]?.name||tag} × {planet.vents.filter(v=>v.tag===tag).length}</div>)}
@@ -132,9 +137,26 @@ function SkyInfo({cluster,planet,site,close}:{cluster:Cluster,planet:Planet,site
   </aside>
 }
 
-function StarMap({cluster,selected,select}:Props) {
+function StarMap({cluster,selected,select,preview,disabled}:Props) {
+  const hex=useId()
   const {planets,points}=cluster
-  const [focus,point]=useState<number|'planet'>()
+  const [focus,setFocus]=useState<StarFocus|null>(null)
+  const hideTimer=useRef<number|null>(null)
+  const cancelHide=()=>{
+    if(hideTimer.current!==null)window.clearTimeout(hideTimer.current)
+    hideTimer.current=null
+  }
+  const hideSoon=(target?:StarFocus)=>{
+    cancelHide()
+    hideTimer.current=window.setTimeout(()=>{
+      hideTimer.current=null
+      setFocus(current=>!target || (current?.kind===target.kind && current.index===target.index) ? null : current)
+    },100)
+  }
+  const show=(target:StarFocus)=>{cancelHide();setFocus(target)}
+  const dismiss=()=>{cancelHide();setFocus(null)}
+  const release=(target:StarFocus)=>setFocus(current=>
+    current?.kind===target.kind&&current.index===target.index?null:current)
   const locations=[...points,...planets.flatMap(v=>v.location?[v.location]:[])]
   const radius=Math.max(2,...locations.map(v=>distance(v,{r:0,q:0})))
   const w=radius*38.11+46,h=radius*33+46
@@ -163,18 +185,19 @@ function StarMap({cluster,selected,select}:Props) {
     svg.addEventListener('wheel',wheel,{passive:false})
     return ()=>svg.removeEventListener('wheel',wheel)
   },[w,h,cluster])
+  useEffect(()=>()=>cancelHide(),[])
   if (!locations.length) return <div className="map-empty">此存档未记录星图坐标</div>
   if(radius>64)return <div className="map-empty">星图坐标超出显示范围</div>
   const grid=[]
   for(let r=-radius;r<=radius;r++)for(let q=-radius;q<=radius;q++){
     if(Math.abs(r+q)>radius)continue
     const [x,y]=project({r,q})
-    grid.push(<use key={r+','+q} className="sky-cell" href="#atlas-hex" x={x} y={y}/>)
+    grid.push(<use key={r+','+q} className="sky-cell" href={'#'+hex} x={x} y={y}/>)
   }
   return (
     <div className="atlas-sky">
-      <svg ref={viewport} viewBox={[-w,-h,2*w,2*h].join(' ')} aria-label="星群六边形星图"
-        onClick={()=>point(undefined)}
+      <svg ref={viewport} viewBox={[-w,-h,2*w,2*h].join(' ')} aria-label="星群六边形星图，悬停星球或资源点查看详情"
+        onClick={dismiss}
         onContextMenu={e=>e.preventDefault()}
         onAuxClick={e=>{if(e.button===1)e.preventDefault()}}
         onPointerDown={e=>{
@@ -197,7 +220,7 @@ function StarMap({cluster,selected,select}:Props) {
         }}
         onLostPointerCapture={()=>{drag.current=null}}>
         <defs>
-          <path id="atlas-hex" d="M-1.6 -18.8 Q0 -19.7 1.6 -18.8 L15.4 -10.9 Q17 -10 17 -8.2 V8.2 Q17 10 15.4 10.9 L1.6 18.8 Q0 19.7 -1.6 18.8 L-15.4 10.9 Q-17 10 -17 8.2 V-8.2 Q-17 -10 -15.4 -10.9 Z"/>
+          <path id={hex} d="M-1.6 -18.8 Q0 -19.7 1.6 -18.8 L15.4 -10.9 Q17 -10 17 -8.2 V8.2 Q17 10 15.4 10.9 L1.6 18.8 Q0 19.7 -1.6 18.8 L-15.4 10.9 Q-17 10 -17 8.2 V-8.2 Q-17 -10 -15.4 -10.9 Z"/>
         </defs>
         {grid}
         {planets.map(v=>{
@@ -209,9 +232,11 @@ function StarMap({cluster,selected,select}:Props) {
           const [x,y]=project(pt)
           const sprite=pt.open && pt.tag==='TemporalTear'?sky.TemporalTearOpen:animations[pt.tag]
           const materials=deposits[pt.tag]??[]
-          return <g key={i} className={focus===i?'is-current':''} transform={'translate('+x+','+y+')'}
-            data-tip={pointName(pt.tag)+' · '+position(pt)} onClick={e=>{e.stopPropagation();point(i)}}>
-            <use href="#atlas-hex"/>
+          const target:StarFocus={kind:'point',index:i}
+          return <g key={i} className={focus?.kind==='point'&&focus.index===i?'is-current':''} transform={'translate('+x+','+y+')'}
+            data-tip={pointName(pt.tag)+' · '+position(pt)} onClick={e=>{e.stopPropagation();show(target)}}
+            onPointerEnter={()=>show(target)} onPointerLeave={()=>hideSoon(target)}>
+            <use href={'#'+hex}/>
             {sprite?<image href={sprite} x="-22" y="-22" width="44" height="44"/>:
               artifact(pt.tag)?<path className="sky-artifact" d="M0 -8 L-6.6 0 L0 8 L6.6 0 Z"/>:<circle r="5" fill="#74cbe9"/>}
             {materials.map((id,index)=>{
@@ -224,20 +249,29 @@ function StarMap({cluster,selected,select}:Props) {
         {planets.map((v,i)=>{
           if(!v.location)return null
           const [x,y]=project(v.location)
-          const current=i===selected&&focus==='planet'
+          const target:StarFocus={kind:'planet',index:i}
+          const current=(focus?.kind==='planet'&&focus.index===i)||(focus===null&&preview&&i===selected)
+          const activate=()=>{if(!disabled){select(i);show(target)}}
           return <g key={v.id} className={current?'is-current':''} transform={'translate('+x+','+y+')'}
-            data-tip={title(v)+' · '+position(v.location)} onClick={e=>{e.stopPropagation();point('planet');select(i)}}>
-            <use href="#atlas-hex"/>
+            role="button" tabIndex={disabled?-1:0} aria-disabled={disabled} aria-label={title(v)}
+            onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}}}
+            data-tip={title(v)+' · '+position(v.location)} onClick={e=>{e.stopPropagation();activate()}}
+            onPointerEnter={()=>show(target)} onPointerLeave={()=>hideSoon(target)}
+            onFocus={()=>show(target)} onBlur={()=>{cancelHide();release(target)}}>
+            <use href={'#'+hex}/>
             <g className="sky-planet" style={{animationDelay:`-${i+2.0944}s`}}>
               {animations[v.icon]?<image href={animations[v.icon]} x="-57" y="-57" width="114" height="114"/>:
                 icons[v.icon]?<image href={icons[v.icon]} x="-34" y="-34" width="68" height="68"/>:<circle r="12" fill="#9ac6dc"/>}
             </g>
-            {current&&<use className="sky-outline" href="#atlas-hex"/>}
+            {current&&<use className="sky-outline" href={'#'+hex}/>}
           </g>
         })}
       </svg>
-      {focus!==undefined&&<SkyInfo key={focus==='planet'?'planet'+selected:focus} cluster={cluster}
-        planet={planets[selected]} site={focus==='planet'?undefined:points[focus]} close={()=>point(undefined)}/>}
+      {focus&&(focus.kind==='planet'?planets[focus.index]:points[focus.index])&&
+        <SkyInfo key={focus.kind+focus.index} cluster={cluster}
+          preview={preview} planet={focus.kind==='planet'?planets[focus.index]:planets[selected]}
+          site={focus.kind==='point'?points[focus.index]:undefined}
+          close={dismiss} onPointerEnter={cancelHide} onPointerLeave={()=>hideSoon()}/>}
     </div>
   )
 }

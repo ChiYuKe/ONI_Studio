@@ -228,7 +228,8 @@
       "icon": "./atlas/4b797d6d5a09b7e98a40.webp"
     },
     "SmallReefGeyser": {
-      "name": "潮汐泉"
+      "name": "潮汐泉",
+      "icon": "./atlas/geyser_reef_0_ui_False.png"
     }
   }
 }
