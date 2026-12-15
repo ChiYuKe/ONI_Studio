@@ -4,7 +4,7 @@ import { ArrowRight, Box, Check, FileCode2, Film, Folder, Grid2x2,
 import { native } from './Shell'
 import './conversion.css'
 
-const fields: Record<string, {label: string; icon: typeof Image; hint: string}> = {
+export const conversionFields: Record<string, {label: string; icon: typeof Image; hint: string}> = {
   png: {label:'纹理贴图', icon:Image, hint:'.png'},
   anim: {label:'动画数据', icon:Film, hint:'_anim.bytes / .txt'},
   build: {label:'构建数据', icon:Box, hint:'_build.bytes / .txt'},
@@ -198,7 +198,7 @@ export function Conversion({paths, running, preview, dimensions, sprites = [], s
               {dragging ? '松开以添加文件' : reverse ? '拖入 SCML 工程，保留贴图相对路径' : '将 PNG、Anim 和 Build 文件拖到这里'}
             </div>
             {inputs.map(key => {
-              const {label, icon: Icon, hint} = fields[key]
+              const {label, icon: Icon, hint} = conversionFields[key]
               const path = paths[key]
               const name = path && basename(path)
               return <button className="source" key={key} disabled={running} data-tip={path || label}
@@ -221,9 +221,10 @@ export function Conversion({paths, running, preview, dimensions, sprites = [], s
         </div>
         <div className="convert-label">转换选项</div>
         <div className="convert-flags">
-          {flags.map(([key, label, tip]) => <label key={key} data-tip={tip}>
-            <input type="checkbox" disabled={running} checked={!!options[key]}
-              onChange={event => change({...options,[key]:event.target.checked})}/>{label}</label>)}
+          {flags.map(([key, label, tip]) => <button key={key} type="button" className="frame-toggle convert-flag"
+            role="switch" aria-checked={!!options[key]} data-tip={tip} disabled={running}
+            onClick={() => change({...options,[key]:!options[key]})}>
+            <span aria-hidden="true"/>{label}</button>)}
         </div>
       </div>
       <div className="asset-inspector">

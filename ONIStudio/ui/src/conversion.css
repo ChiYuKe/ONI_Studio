@@ -53,6 +53,11 @@
 .destination { padding:10px 16px; gap:12px; }
 .destination input { min-width:0; flex:1; text-align:left; font-size:13px; text-overflow:ellipsis; }
 .convert-flags { gap:8px 20px; flex-wrap:wrap; }
+.convert-flags .convert-flag {
+  gap:8px; padding:4px 0; color:var(--ink); font-size:13px; background:transparent;
+}
+.convert-flags .convert-flag:hover:enabled { background:transparent; }
+.convert-flags .convert-flag:disabled { color:var(--muted); opacity:.6; cursor:not-allowed; }
 .convert-flags label {
   color:var(--ink); margin:0; padding:4px 0; gap:8px; background:none; border:none;
   font-size:13px; cursor:pointer; outline:none;
