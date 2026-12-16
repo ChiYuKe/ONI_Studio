@@ -242,3 +242,19 @@ i.element-icon { background:center/contain no-repeat; background-blend-mode:mult
 .cell-layers:not(:empty) { border-top:1px solid var(--line); margin-top:8px; padding-top:5px }
 .terrain-inspector.has-overflow::after { content:"Shift + 滚轮查看更多"; font-size:11px; color:var(--muted); padding-top:5px }
 .cell-layers div { display:grid; grid-template-columns:60px 1fr; padding-top:3px }
+
+.terrain-stage { position:relative; display:flex; flex:1; min-height:0; isolation:isolate }
+.build-categories {
+  position:absolute; left:12px; bottom:14px; z-index:6;
+  display:flex; max-width:calc(100% - 28px); overflow-x:auto; scrollbar-width:thin;
+  padding:3px; gap:2px; background:#25212e; border:1px solid #93899c;
+  border-radius:6px; box-shadow:0 2px 5px #0009;
+}
+.build-categories button {
+  flex:none; flex-direction:column; gap:2px; min-width:32px; padding:4px 3px;
+  font-size:11px; line-height:13px; color:#fff9ef; background:#51495d;
+  border-radius:3px; box-shadow:inset 0 1px #ffffff30,inset 0 -2px #0003;
+}
+.build-categories button svg { width:19px; height:19px; stroke-width:2.2 }
+.build-categories button:hover { background:#796b83; color:white }
+.build-categories button[aria-pressed=true] { background:#a63868; border-color:#ffaeca; color:white }
