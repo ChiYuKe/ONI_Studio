@@ -1,16 +1,21 @@
 import {fields,Reader,type Templates} from './cluster.ts'
 
-const amounts:Record<string,[string,string,number]>={
-  HitPoints:['生命值','',10000],Stress:['压力','%',100],Stamina:['耐力','%',100],
-  Breath:['呼吸','',1000],Bladder:['膀胱','%',100],ImmuneLevel:['免疫力','%',100],
-  Calories:['热量','千卡',1000000],RadiationBalance:['辐射剂量','',100000],
-  Age:['年龄','周期',100000],Wildness:['野性','%',100],Fertility:['繁殖进度','%',100],
+// Labels are checked against strings_preinstalled_zh_klei.po using the
+// STRINGS.DUPLICANTS.STATS, STRINGS.CREATURES.STATS, and
+// STRINGS.DUPLICANTS.ATTRIBUTES contexts.
+export const entityStatDefinitions:Record<string,[string,string,number]>={
+  HitPoints:['生命值','',10000],Stress:['压力','%',100],Stamina:['体力','%',100],
+  Breath:['呼吸','',1000],Bladder:['膀胱','%',100],ImmuneLevel:['免疫','%',100],
+  Calories:['卡路里','千卡',1000000],RadiationBalance:['吸收的辐射剂量','',100000],
+  Age:['年龄','周期',100000],Wildness:['野性','%',100],Fertility:['繁殖度','%',100],
   Happiness:['幸福度','',100],Toxicity:['毒性','%',100],Tameness:['驯化度','%',100]
 }
-const attributes:Record<string,string>={Immunity:'免疫',PowerTinker:'电力调校',FarmTinker:'农业调校',
-  SpaceNavigation:'太空驾驶',Construction:'建造',Digging:'挖掘',Machinery:'机械',Athletics:'运动',
-  Learning:'科学',Cooking:'烹饪',Caring:'医疗',Strength:'力量',Art:'创造力',Botanist:'农业',
-  Ranching:'畜牧',LifeSupport:'生命维持',Toggle:'操作开关'}
+// PowerTinker and FarmTinker have no matching ATTRIBUTES.*.NAME entries in
+// the game locale, so their labels describe the displayed skill IDs.
+export const entityAttributeLabels:Record<string,string>={Immunity:'免疫',PowerTinker:'电力调校',FarmTinker:'农业调校',
+  SpaceNavigation:'驾驶',Construction:'建造',Digging:'挖掘',Machinery:'机械',Athletics:'运动',
+  Learning:'科学',Cooking:'烹饪',Caring:'医疗',Strength:'力量',Art:'创作',Botanist:'农业',
+  Ranching:'畜牧',LifeSupport:'维生',Toggle:'切换'}
 // 物种中文名取自游戏中文语言包 strings_preinstalled_zh_klei.po，即
 // STRINGS.CREATURES.SPECIES.<物种>[.VARIANT_<变种>].NAME / .BABY.NAME（已去掉 <link> 标记）。
 // 键是存档里的 prefab 标识，值是 [成年体, 幼体]；没有幼体的物种沿用成年体名称。
@@ -77,8 +82,8 @@ function statsFor(components:Map<string,Reader>,templates:Templates){
   if(values && templates.get('Klei.AI.AmountInstance')?.[0]?.name==='value' && templates.get('Klei.AI.AmountInstance')?.[0]?.code===10){
     for(let n=values.int();n>0;n--){
       const id=values.string(),block=values.block(values.int())
-      if(!Object.hasOwn(amounts,id)||block.view.byteLength!==4)continue
-      const [label,unit,max]=amounts[id],value=block.float()/(id==='Calories'?1000:1)
+      if(!Object.hasOwn(entityStatDefinitions,id)||block.view.byteLength!==4)continue
+      const [label,unit,max]=entityStatDefinitions[id],value=block.float()/(id==='Calories'?1000:1)
       if(Number.isFinite(value))stats.push({id,label,unit,max,value,level:false,offset:block.view.byteOffset})
     }
   }
@@ -91,7 +96,7 @@ function statsFor(components:Map<string,Reader>,templates:Templates){
         const id=list.string()
         list.float() // experience stays intact
         const offset=list.view.byteOffset+list.pos,value=list.int()
-        if(Object.hasOwn(attributes,id))stats.push({id,label:attributes[id],value,offset,level:true,unit:'级',max:20})
+        if(Object.hasOwn(entityAttributeLabels,id))stats.push({id,label:entityAttributeLabels[id],value,offset,level:true,unit:'级',max:20})
       }
       if(list.pos!==list.view.byteLength)throw Error('属性格式不匹配')
     })

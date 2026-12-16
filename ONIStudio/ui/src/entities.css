@@ -22,11 +22,15 @@
 .entity-body h3 { margin:18px 0 14px; min-height:0; border:0; padding:0; font-size:15px; font-weight:600 }
 .entity-body h3::after { content:''; flex:1; height:1px; background:var(--line) }
 .entity-body input { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:0 10px; height:34px; font:inherit; min-width:0 }
-.entity-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px clamp(20px,4cqw,48px) }
-@container (max-width:700px) { .entity-stats { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-@container (max-width:450px) { .entity-stats { grid-template-columns:1fr } }
-.entity-stats input { height:32px; text-align:right }
-.entity-stats label { display:grid; grid-template-columns:1fr 46%; align-items:center; gap:4px; color:var(--muted) }
+.entity-fields>div>h3 { margin:10px 0 7px; font-size:14px }
+.entity-stats {
+  --field-min:172px; --number-width:88px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--field-min)),1fr));
+  gap:5px 16px;
+}
+.entity-stats[data-level=true] { --field-min:138px; --number-width:60px }
+.entity-stats input { height:27px; padding:0 5px; text-align:right; font-size:13px; border-radius:5px }
+.entity-stats label { display:grid; grid-template-columns:minmax(0,1fr) var(--number-width); align-items:center; gap:3px 5px; color:var(--muted); font-size:13px; overflow-wrap:anywhere }
 .entity-stats small { grid-column:1/-1; text-align:right; color:var(--accent) }
 .entity-fields { flex:1; display:flex; flex-direction:column }
 .entity-fields>div { flex:none }

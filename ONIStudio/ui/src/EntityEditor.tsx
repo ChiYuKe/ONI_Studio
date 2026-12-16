@@ -87,8 +87,8 @@ export function EntityEditor({data:{items,error},changes,update,actions,busy}:Pr
         {[false,true].map(level=>{
           const stats=selected.stats.filter(stat=>stat.level===level)
           if(!stats.length)return null
-          return <div key={String(level)}><h3>{level?'基础属性':'生理状态'}{level&&<small>0 – 20 级</small>}</h3>
-            <div className="entity-stats">{stats.map(stat=>{
+          return <div key={String(level)}><h3>{level?'属性等级':'生理状态'}{level&&<small>0 – 20 级</small>}</h3>
+            <div className="entity-stats" data-level={level}>{stats.map(stat=>{
               const original=String(Number(stat.value.toFixed(3))),text=changes.get(stat.offset)
               const invalid=text!==undefined&&!validStat(stat,text)
               return <label key={stat.offset} data-tip={stat.id}>

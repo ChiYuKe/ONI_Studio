@@ -1,9 +1,23 @@
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import test from 'node:test'
+import {entityAttributeLabels,entityStatDefinitions} from './src/entities.ts'
 import {openSave} from './src/oniSave.ts'
 
 const sample=new URL('../../../仓库-177-水温1C.sav',import.meta.url)
+test('entity labels follow the game Simplified Chinese locale',()=>{
+  assert.deepEqual(Object.fromEntries(Object.entries(entityStatDefinitions).map(([id,[label]])=>[id,label])),{
+    HitPoints:'生命值',Stress:'压力',Stamina:'体力',Breath:'呼吸',Bladder:'膀胱',ImmuneLevel:'免疫',
+    Calories:'卡路里',RadiationBalance:'吸收的辐射剂量',Age:'年龄',Wildness:'野性',Fertility:'繁殖度',
+    Happiness:'幸福度',Toxicity:'毒性',Tameness:'驯化度'
+  })
+  assert.deepEqual(entityAttributeLabels,{
+    Immunity:'免疫',PowerTinker:'电力调校',FarmTinker:'农业调校',SpaceNavigation:'驾驶',
+    Construction:'建造',Digging:'挖掘',Machinery:'机械',Athletics:'运动',Learning:'科学',Cooking:'烹饪',
+    Caring:'医疗',Strength:'力量',Art:'创作',Botanist:'农业',Ranching:'畜牧',LifeSupport:'维生',Toggle:'切换'
+  })
+})
+
 test('entity edits survive compression without changing other instances',{skip:!existsSync(sample)},async()=>{
   const save=await openSave(new Blob([readFileSync(sample)]),[])
   const {items,error}=save.getEntities()
