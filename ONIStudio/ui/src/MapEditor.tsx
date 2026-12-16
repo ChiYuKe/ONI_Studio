@@ -1,6 +1,4 @@
 import {useWorldView,exportTerrain} from './worldView'
-import {House, Bubbles, Zap, Wheat, Droplets, Fan, Factory, HeartPulse, Armchair,
-  Wrench, Thermometer, CircuitBoard, Package, Rocket, Radiation} from 'lucide-react'
 import {Atlas,planetTitle} from './Atlas'
 import {native,Titlebar,windowBridge,type Menus} from './Shell'
 import {ColonySummary} from './ColonySummary'
@@ -949,18 +947,18 @@ function Overview({save,map,commit,cycle,changeCycle,actions,log}:{
 }
 
 const buildCategories = [
-  ['基地',House], ['氧气',Bubbles], ['电力',Zap], ['食物',Wheat], ['管道',Droplets],
-  ['通风',Fan], ['精炼',Factory], ['医疗',HeartPulse], ['家具',Armchair], ['站台',Wrench],
-  ['实用',Thermometer], ['自动化',CircuitBoard], ['运输',Package], ['火箭',Rocket], ['辐射',Radiation],
+  ['基地','base'], ['氧气','oxygen'], ['电力','electrical'], ['食物','food'], ['管道','plumbing'],
+  ['通风','ventilation'], ['精炼','refinery'], ['医疗','medical'], ['家具','furniture'], ['站台','misc'],
+  ['实用','utilities'], ['自动化','automation'], ['运输','shipping'], ['火箭','rocketry'], ['辐射','radiation'],
 ] as const
 
 function BuildCategories() {
   const [selected, select] = useState('')
   return <div className="build-categories" role="group" aria-label="建造分类">
-    {buildCategories.map(([name,Icon]) =>
+    {buildCategories.map(([name,icon]) =>
       <button key={name} aria-pressed={selected===name} data-tip={name}
         onClick={()=>select(selected===name?'':name)}>
-        <Icon aria-hidden="true"/>{name}
+        <img src={`./build-icons/${icon}.png`} alt="" draggable={false}/>{name}
       </button>)}
   </div>
 }
