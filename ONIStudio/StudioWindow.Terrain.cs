@@ -7,6 +7,54 @@ internal sealed partial class StudioWindow
 {
     private Form? terrainWindow;
 
+    private void AttachTerrainAnimations(WebView2 view, string url)
+    {
+        var core = view.CoreWebView2;
+        var lifetime = new CancellationTokenSource();
+        var token = lifetime.Token;
+        view.Disposed += (_, _) => { lifetime.Cancel(); lifetime.Dispose(); };
+        LocalOniCatalog? idleCatalog = local;
+        async Task SendIdle(string tag)
+        {
+            string json;
+            try
+            {
+                if (LocalOniCatalog.TerrainMotion(tag) == null) throw new ArgumentException(nameof(tag));
+                await decodeGate.WaitAsync(token);
+                try
+                {
+                    idleCatalog ??= await Task.Run(() => new LocalOniCatalog(LocalOniCatalog.FindInstall()
+                        ?? throw new DirectoryNotFoundException(), token), token);
+                    json = await Task.Run(() => idleCatalog.ReadTerrainIdle(tag, token), token);
+                }
+                finally { decodeGate.Release(); }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (Exception error)
+            {
+                System.Diagnostics.Debug.WriteLine(error.Message);
+                json = System.Text.Json.JsonSerializer.Serialize(new { terrainIdle = new { tag, error = true } });
+            }
+            try
+            {
+                if (!token.IsCancellationRequested && !view.IsDisposed && core.Source == url) core.PostWebMessageAsJson(json);
+            }
+            catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException)
+            {
+                // The WebView process can exit while a background decode is completing.
+                System.Diagnostics.Debug.WriteLine(error.Message);
+            }
+        }
+        core.WebMessageReceived += (_, e) =>
+        {
+            if (e.Source != url) return;
+            var command = e.WebMessageAsJson;
+            const string prefix = "\"terrain-idle:";
+            if (command.StartsWith(prefix, StringComparison.Ordinal) && command.EndsWith('"'))
+                _ = SendIdle(command[prefix.Length..^1]);
+        };
+    }
+
     private async void OpenTerrainWindow(object? sender, CoreWebView2NewWindowRequestedEventArgs request)
     {
         const string url = "https://studio.example/terrain.html";
@@ -46,41 +94,7 @@ internal sealed partial class StudioWindow
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
             core.Settings.IsNonClientRegionSupportEnabled = true;
-            var lifetime = new CancellationTokenSource();
-            var token = lifetime.Token;
-            child.Disposed += (_, _) => { lifetime.Cancel(); lifetime.Dispose(); };
-            LocalOniCatalog? idleCatalog = local;
-            async Task SendIdle(string tag)
-            {
-                string json;
-                try
-                {
-                    if (LocalOniCatalog.TerrainMotion(tag) == null) throw new ArgumentException(nameof(tag));
-                    await decodeGate.WaitAsync(token);
-                    try
-                    {
-                        idleCatalog ??= await Task.Run(() => new LocalOniCatalog(LocalOniCatalog.FindInstall()
-                            ?? throw new DirectoryNotFoundException(), token), token);
-                        json = await Task.Run(() => idleCatalog.ReadTerrainIdle(tag, token), token);
-                    }
-                    finally { decodeGate.Release(); }
-                }
-                catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-                catch (Exception error)
-                {
-                    System.Diagnostics.Debug.WriteLine(error.Message);
-                    json = System.Text.Json.JsonSerializer.Serialize(new { terrainIdle = new { tag, error = true } });
-                }
-                try
-                {
-                    if (!token.IsCancellationRequested && !view.IsDisposed && core.Source == url) core.PostWebMessageAsJson(json);
-                }
-                catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException)
-                {
-                    // The WebView process can exit while a background decode is completing.
-                    System.Diagnostics.Debug.WriteLine(error.Message);
-                }
-            }
+            AttachTerrainAnimations(view, url);
             void SyncFrame()
             {
                 if (view.IsDisposed || core.Source != url) return;
@@ -95,12 +109,7 @@ internal sealed partial class StudioWindow
             {
                 if (e.Source != url) return;
                 var command = e.WebMessageAsJson;
-                const string prefix = "\"terrain-idle:";
-                if (command.StartsWith(prefix, StringComparison.Ordinal) && command.EndsWith('"'))
-                {
-                    _ = SendIdle(command[prefix.Length..^1]);
-                    return;
-                }
+                if (command.StartsWith("\"terrain-idle:", StringComparison.Ordinal)) return;
                 child.BeginInvoke(() =>
                 {
                     if (child.IsDisposed) return;

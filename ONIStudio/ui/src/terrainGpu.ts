@@ -4,7 +4,7 @@ import {liquidHeight,updateDepth,updateLiquidMask} from './liquidField'
 import {meshDecor} from './meshDecor'
 import {loadIdle,type IdlePose} from './terrainIdle'
 import {plantKey,plantPlacements} from './terrainPlants'
-import {motionKey,motionPlacements} from './terrainMotion'
+import {geyserOffset,isGeyser,motionKey,motionPlacements,overviewGeysers} from './terrainMotion'
 import {foundationCells,tileMain,tiles} from './terrainFoundations'
 import {spriteLayer} from './terrainLayers'
 import {connectionMask} from './terrainNetworks'
@@ -14,11 +14,11 @@ import palette from './oniPalette.json'
 import type {openSave} from './oniSave'
 import type {Terrain} from './terrain'
 
-type Source=Awaited<ReturnType<typeof openSave>>
+export type TerrainSource = Pick<Awaited<ReturnType<typeof openSave>>, 'map' | 'inspect' | 'readWorld' | 'cycleSeconds'>
 // Render-only material: preserve the editor's unknown-element round-trip.
 const waste=palette.length+1
 type Art={material:Record<string,number>,background:number,objects:Record<string,number[]>}
-// Sprites baked for prefabs the legacy atlas never covered: ores, seeds, geysers,
+// Sprites baked for prefabs the legacy atlas never covered: ores, seeds,
 // pipes and the plants whose art only ships as a KAnim.
 type Extra=Record<string,number[]>
 const doorFrames={sealed:0,closed:1,open:2,locked:3}
@@ -57,7 +57,7 @@ async function loadVistas(){
   return {image,offsets,values:new Float32Array(values)}
 }
 let vistas:Promise<Awaited<ReturnType<typeof loadVistas>>|undefined>|undefined
-export async function loadArtwork(source:Source){
+export async function loadArtwork(source:TerrainSource){
   images??=loadAtlas().catch(error=>{images=undefined;throw error})
   const needed=source.readWorld().objects.some(o=>o.tag.endsWith('vista'))
   if(needed) vistas??=loadVistas().catch(error=>{
@@ -84,7 +84,7 @@ function variant(x:number,y:number,perm:number[]){
   return Math.min(255,Math.max(0,Math.floor(128+8960*(corner(u,v,0,0)+mid+corner(u-1+2*g,v-1+2*g,1,1)))))
 }
 
-function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<typeof loadArtwork>>,poses?:Map<string,IdlePose>) {
+function instances(source:TerrainSource,objects:Placement[],assets:Awaited<ReturnType<typeof loadArtwork>>,poses?:Map<string,IdlePose>) {
   const [art,,image,unity,,,,podImage,mesh,,poiDoor,,,,artifactSlots,extraImage,extra,,backdrops]=assets
   const list:number[]=[],width=source.map.width
   const faces:number[]=[],decor:number[]=[]
@@ -111,10 +111,10 @@ function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<t
       if(!pose)continue
       const {left,top,size,first,count,fps}=pose
       const offset=Math.floor(noise(Math.floor(o.x),Math.floor(o.row))*count)
-      list.push(o.x+(o.orientation===5?-left-size:left),o.row+top,size,size,first,count,fps,offset,o.orientation,-pose.grid)
+      list.push(o.x+geyserOffset(o.tag)+(o.orientation===5?-left-size:left),o.row+top,size,size,first,count,fps,offset,o.orientation,-pose.grid)
     }
     // The fallback atlas already contains a complete canopy, once per trunk.
-    if(parts.some(Boolean) || o.tag==='foresttreebranch' || o.tag==='seatreebranch')continue
+    if(isGeyser(o.tag) || parts.some(Boolean) || o.tag==='foresttreebranch' || o.tag==='seatreebranch')continue
     if(o.tag==='headquarters' && o.facade==='permit_hqbase_aquatic' && podImage){
       list.push(o.x-1.75,o.row-4.25,4.5,4.5,0,0,1,1,0,3)
       continue
@@ -186,7 +186,7 @@ function instances(source:Source,objects:Placement[],assets:Awaited<ReturnType<t
   return {objects:new Float32Array(list),foreground:new Float32Array(faces.concat(decor))}
 }
 
-export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:number)=>number[],assets:Awaited<ReturnType<typeof loadArtwork>>,clock:TerrainClock) {
+export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(id:number)=>number[],assets:Awaited<ReturnType<typeof loadArtwork>>,clock:TerrainClock,enableOverview=false) {
   const gl=el.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
   if(!gl) throw Error('WebGL 2 不可用')
   const [art,rocks,objects,unity,masks,steam,liquids,podImage,mesh,stars,poiDoor,shine,facets,artifacts,,entityImage,,oilImage,backdrops]=assets
@@ -326,13 +326,19 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
     }}
   }
   const placements=motionPlacements(plantPlacements(placementsInSave))
+  const vents=enableOverview?overviewGeysers(placements):[]
+  const frontVents=vents.length?batch(new Float32Array()):undefined
+  const restingVents=vents.length?batch(new Float32Array()):undefined
+  const scenery=vents.length?placements.filter(o=>!isGeyser(o.tag)):placements
   const initial=instances(source,placements,assets)
   const props=batch(initial.objects),foreground=batch(initial.foreground)
   // Scene alpha codes open background (0), inspectable sprites (.5), rock (1).
   gl.blendColor(0,0,0,.5)
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.CONSTANT_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
-  cleanup.push(loadIdle(gl,el,placements,poses=>{
-    props.set(instances(source,placements,assets,poses).objects)
+  cleanup.push(loadIdle(gl,el,[...placements,...vents],poses=>{
+    frontVents?.set(instances(source,vents,assets,poses).objects)
+    restingVents?.set(instances(source,placements.filter(o=>isGeyser(o.tag)),assets,poses).objects)
+    props.set(instances(source,scenery,assets,poses).objects)
     el.dispatchEvent(new Event('redraw'))
   }))
   let previous:Terrain|undefined
@@ -387,7 +393,7 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
     previous=map
   }
   function draw(x:number,y:number,w:number,h:number,px:number,grid:boolean,textured=true,fullMap=false,
-    eyeX=x+w/2,eyeY=y+h/2,viewHeight=h,viewWidth=w) {
+    eyeX=x+w/2,eyeY=y+h/2,viewHeight=h,viewWidth=w,overview=false) {
     if(r>=l){
       t=Math.max(0,t-1);b=Math.min(height-1,b+7)
       l=Math.max(0,l-flowRadius);r=Math.min(width-1,r+flowRadius)
@@ -442,6 +448,7 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
         // Wide overview cameras can put the eye hundreds of cells away.
         // Fade to the same centred pose as PNG export before layers leave the mask.
         gl!.uniform3f(pass.vistaView,eyeX,eyeY,fullMap?0:Math.min(1,40/viewHeight)**2)
+        if(!overview)restingVents?.draw()
         props.draw()
         gl!.depthMask(true)
         gl!.disable(gl!.DEPTH_TEST)
@@ -453,6 +460,7 @@ export function createScene(el:HTMLCanvasElement,source:Source,defaults:(id:numb
         gl!.uniform1i(buildings.grid,Number(grid))
         gl!.enable(gl!.BLEND)
         foreground.draw()
+        if(overview)frontVents?.draw()
       }
     }
   }

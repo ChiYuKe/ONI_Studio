@@ -133,6 +133,7 @@ internal sealed partial class StudioWindow : StudioFrame
             };
             mcp.Initialize();
             mcp.Changed += Sync;
+            AttachTerrainAnimations(browser, Home);
             core.WebMessageReceived += Receive;
             Resize += (_, _) => NotifyWindowState();
             core.Navigate(Home);
@@ -156,6 +157,7 @@ internal sealed partial class StudioWindow : StudioFrame
     {
         if (args.Source != Home) return;
         var command = args.WebMessageAsJson;
+        if (command.StartsWith("\"terrain-idle:", StringComparison.Ordinal)) return;
         var dropped = command.StartsWith('{') && args.AdditionalObjects != null
             ? args.AdditionalObjects.OfType<CoreWebView2File>().Select(file => file.Path).ToArray()
             : [];

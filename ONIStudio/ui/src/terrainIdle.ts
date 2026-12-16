@@ -2,7 +2,7 @@ import {bounds,drawFrame,type Bank} from './animation'
 import {windowBridge} from './Shell'
 import {idleLayout} from './terrainPlayback'
 import type {Placement} from './scenery'
-import {motionKey,motionTags} from './terrainMotion'
+import {isGeyser,motionKey,motionTags} from './terrainMotion'
 import {plantFrame,plantKey,plantTags,type PlantBank} from './terrainPlants'
 
 // Critters whose body sheet and idle loop resolve without symbol overrides.
@@ -69,7 +69,8 @@ export function loadIdle(gl:WebGL2RenderingContext,el:HTMLCanvasElement,objects:
   update:(poses:Map<string,IdlePose>)=>void){
   const bridge=windowBridge(el.ownerDocument.defaultView!)
   const tags=new Set(objects.map(o=>o.renderPlant?.tag??o.tag))
-  const pending=[...plantTags,...motionTags,...supported].filter(tag=>tags.has(tag) && (bridge || tag==='gasgrass'))
+  const pending=[...tags].filter(tag=>(bridge || tag==='gasgrass') &&
+    (isGeyser(tag) || plantTags.has(tag) || motionTags.has(tag) || supported.has(tag)))
   const sources:{tag:string,texture:string,clips:ReturnType<typeof clipsFor>}[]=[]
   let disposed=false,atlas:WebGLTexture|null=null,timer:number|undefined
 

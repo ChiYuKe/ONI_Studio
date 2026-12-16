@@ -1,12 +1,15 @@
 import {fields,Reader,type Templates} from './cluster.ts'
 import {plantTags,readPlantComponent,type PlantPart,type PlantState} from './terrainPlants.ts'
-import {motionTags,readMotionComponent,type MotionState} from './terrainMotion.ts'
+import {isGeyser,motionTags,readMotionComponent,type MotionState} from './terrainMotion.ts'
 
 export type Placement={tag:string,x:number,row:number,orientation:number,displayItem?:string,facade?:string,plant?:PlantState,doorPose?:'sealed'|'closed'|'open'|'locked',
   motion?:MotionState,renderPlant?:{tag:string,parts:PlantPart[],order:number},renderMotion?:{tag:string,part:string}}
 const biome=[0,1,2,3,4,5,5,3,6,7,8,9,10,11,12,7,3,13,0,0,0,14,15,16,4,6,18,17]
 // Keep saved Space polygons distinct from unassigned cells between worlds (255).
 const spaceBackground=254
+export function zoneBackground(zone:number) {
+  return zone===7?spaceBackground:biome[zone]??0
+}
 
 // Rasterize the saved Voronoi polygons once at cell resolution. No game simulation required.
 function zonesFromSave(reader:Reader,templates:Templates,width:number,height:number,zones:Uint8Array,types:Uint8Array) {
@@ -32,7 +35,7 @@ function zonesFromSave(reader:Reader,templates:Templates,width:number,height:num
         for(let i=1;i<xs.length;i+=2) {
           const start=Math.max(0,Math.round(xs[i-1])),end=Math.min(width,Math.round(xs[i]))
           if (end>start) {
-            zones.fill(zone===7?spaceBackground:biome[zone]??0,y*width+start,y*width+end)
+            zones.fill(zoneBackground(zone),y*width+start,y*width+end)
             types.fill(zone<biome.length?zone:3,y*width+start,y*width+end)
           }
         }
@@ -55,7 +58,7 @@ export function readScenery(bytes:Uint8Array,templates:Templates,width:number,he
           group.take(33)
           const object:Placement={tag,x,row,orientation:0}
           if(plantTags.has(tag) || tag==='foresttreebranch' || tag==='seatreebranch')object.plant={}
-          if(motionTags.has(tag))object.motion={states:[]}
+          if(motionTags.has(tag) || isGeyser(tag))object.motion={states:[]}
           for(let n=group.int();n>0;n--) {
             const name=group.string(),block=group.block(group.int())
             if(name==='Storage' && (tag==='gravitaspedestal' || tag==='itempedestal') && templates.has(name)){

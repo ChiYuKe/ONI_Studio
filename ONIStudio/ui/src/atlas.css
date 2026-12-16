@@ -109,3 +109,32 @@
   .atlas-list img { width:30px; height:30px }
   .atlas-list button { padding:6px; gap:6px }
 }
+.atlas-details .atlas-edit-rate {
+  display:flex; height:auto; padding:4px 6px; margin:-4px -6px; text-align:left;
+  gap:8px; background:transparent; color:var(--ink); border:0; border-radius:6px;
+}
+.atlas-details .atlas-edit-rate:hover { background:var(--selected) }
+.atlas-edit-rate svg { width:14px; height:14px; color:var(--muted) }
+.atlas-edit-rate[data-edited=true] b,.atlas-edit-rate[data-edited=true] svg { color:var(--accent) }
+.geyser-editor.map-overwrite { width:min(468px,94vw); font-size:13px }
+.geyser-editor p { margin:6px 0 16px; color:var(--muted) }
+.geyser-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.geyser-fields>div { display:grid; gap:5px; min-width:0 }
+.geyser-fields>div:first-child { grid-column:1/-1; grid-template-columns:minmax(0,1fr) 90px; column-gap:8px }
+.geyser-fields label { grid-column:1/-1 }
+.geyser-editor .geyser-fields :is(input,.seed-choice) { min-width:0; width:100%; padding:0 9px; height:32px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:var(--chrome); font:inherit }
+.geyser-fields .seed-choice svg { width:14px; height:14px; color:var(--muted) }
+.geyser-editor .geyser-fields .seed-choice[aria-expanded=true] { border-color:var(--accent); background:var(--selected) }
+.geyser-fields .seed-choice[aria-expanded=true] svg { transform:rotate(180deg); color:var(--accent) }
+.geyser-editor .seed-choice { justify-content:space-between; gap:6px; width:100%; min-width:0; padding:0 10px; text-align:left }
+.geyser-editor .seed-choices { width:max-content; min-width:150px; max-width:min(320px,calc(100vw - 16px)); padding:5px; border-radius:14px; overscroll-behavior:contain }
+.geyser-editor .seed-choices button { display:flex; align-items:center; gap:6px; width:100%; height:30px; padding:0 10px; border-radius:8px; color:var(--ink); font-size:13px; font-weight:500; text-align:left }
+.geyser-editor .seed-choices button:hover { background:color-mix(in srgb,var(--ink) 10%,transparent) }
+.geyser-editor .seed-choices button[aria-checked=true] { color:var(--accent); background:color-mix(in srgb,var(--accent) 13%,transparent) }
+.geyser-editor .seed-choices button svg { width:14px; height:14px; flex:none; margin-left:auto; color:currentColor }
+.geyser-editor .seed-choices button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
+.geyser-editor .seed-choices { width:90px; min-width:0; padding:4px; border-radius:9px }
+.geyser-editor .seed-choices button { height:28px; padding:0 7px; border-radius:5px; justify-content:flex-start }
+.geyser-preview { background:var(--chrome); padding:10px; line-height:1.7; margin:15px 0; border-radius:7px }
+.geyser-preview [role=alert] { color:#e57260 }
+.geyser-editor .map-overwrite-actions button:first-child { margin-right:auto }

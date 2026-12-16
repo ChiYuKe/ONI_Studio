@@ -1,5 +1,6 @@
 import {readScenery} from './scenery.ts'
 import {readCluster,type Templates} from './cluster.ts'
+import {writeGeysers,type GeyserChanges} from './geyserEdit.ts'
 import {readSummary} from './colony.ts'
 import {readEntities,writeEntities,type EntityChanges} from './entities.ts'
 import type {ParametersByCell} from './terrain'
@@ -222,7 +223,7 @@ export async function openSave(file:Blob, ids:number[]) {
   }
   let scenery:ReturnType<typeof sceneryData>|undefined
   const readWorld=()=>scenery??=sceneryData()
-  async function encode(cells:number[], defaults:(index:number)=>number[], parameters?:ParametersByCell, options?:{cycle?:number,entities?:EntityChanges}) {
+  async function encode(cells:number[], defaults:(index:number)=>number[], parameters?:ParametersByCell, options?:{cycle?:number,entities?:EntityChanges,geysers?:GeyserChanges}) {
     if (cells.length!==original.length) throw Error('地图尺寸不匹配')
     const cycle = options?.cycle
     if (cycle!==undefined) {
@@ -235,6 +236,7 @@ export async function openSave(file:Blob, ids:number[]) {
     writeTerrain(new DataView(output.buffer,base,length),cells,defaults,parameters)
     if (cycle!==undefined) target.setInt32(clock!,cycle,true)
     if (options?.entities?.size) writeEntities(target,getEntities().items,options.entities)
+    if (options?.geysers?.size) writeGeysers(target,cluster,options.geysers)
     const payload = new Blob([output])
     const body = compression ? await transform(payload,new CompressionStream('deflate')) : payload
     if (cycle===undefined) return new Blob([prefix,body])

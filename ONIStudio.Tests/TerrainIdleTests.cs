@@ -50,6 +50,20 @@ public sealed class TerrainIdleTests(ITestOutputHelper log)
             return (banks, clip.TryGetProperty("motion", out var flag) && flag.GetBoolean());
         }
 
+        var types = new[] {
+            "steam", "hot_steam", "hot_water", "slush_water", "filthy_water", "slush_salt_water",
+            "salt_water", "small_volcano", "big_volcano", "liquid_co2", "hot_co2", "hot_hydrogen",
+            "hot_po2", "slimy_po2", "chlorine_gas", "chlorine_gas_cool", "methane", "molten_copper",
+            "molten_iron", "molten_gold", "molten_aluminum", "molten_tungsten", "molten_niobium",
+            "molten_cobalt", "oil_drip", "liquid_sulfur", "murky_brine"
+        };
+        foreach (var type in types)
+        {
+            var (banks, animated) = Clip(catalog.ReadTerrainIdle("geysergeneric_" + type, default));
+            Assert.True(animated && banks.ContainsKey("inactive") && banks.ContainsKey("shake")
+                && banks.GetValueOrDefault("erupt") > 1, type);
+        }
+
         var (geyser, geyserMotion) = Clip(catalog.ReadTerrainIdle("smallreefgeyser", default));
         Assert.True(geyserMotion);
         Assert.True(geyser["inhale_loop"] > 1);

@@ -2,7 +2,9 @@ import resources from './skyResources.json'
 import elements from './oniIcons.json'
 import sky from './sky.json'
 import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react'
-import {Orbit, Waves, X} from 'lucide-react'
+import {Orbit, Pencil, Waves, X} from 'lucide-react'
+import {GeyserEditor} from './GeyserEditor'
+import {canEditGeyser,prepareGeyser,type GeyserChanges} from './geyserEdit'
 import palette from './oniPalette.json'
 import type {Cluster,Planet,Location,Geyser} from './cluster'
 import assets from './atlasAssets.json'
@@ -54,7 +56,9 @@ function Traits({label,items}:{label:string,items:string[]}) {
   </div>
 }
 
-function PlanetDetails({p}:{p:Planet}) {
+type Editor={changes:GeyserChanges,busy:boolean,actions:React.ReactNode,update:(changes:GeyserChanges)=>void}
+function PlanetDetails({p,editor}:{p:Planet,editor?:Editor}) {
+  const [editing,edit]=useState<{original:Geyser,title:string}>()
   const [group,setGroup]=useState('')
   const vents=p.vents.filter(v=>!group||kind(v.tag)===group).sort((a,b)=>a.tag.localeCompare(b.tag))
   return <div className="atlas-details">
@@ -64,6 +68,7 @@ function PlanetDetails({p}:{p:Planet}) {
         <span>{names[p.type]||p.type} · {p.visited?'已到访':p.discovered?'已发现':'未发现'}</span>
       </div>
       <small>{p.location?position(p.location):'未记录星图坐标'}</small>
+      {editor?.actions}
     </div>
     <div className="atlas-metrics">
       <div>星球尺寸<b>{p.width} × {p.height}</b></div>
@@ -81,13 +86,21 @@ function PlanetDetails({p}:{p:Planet}) {
     <div className="map-table">
       <table>
         <thead><tr><th>资源点</th><th>产物</th><th>喷发数据</th><th>喷出温度</th><th>星球坐标 X, Y</th><th>全图坐标 X, Y</th></tr></thead>
-        <tbody>{vents.map(({x,y,tag,geyser},i)=>{
+        <tbody>{vents.map(({x,y,tag,geyser:original},i)=>{
           const v=ventTypes[tag]
+          const changed=original&&editor?.changes.get(original)
+          const geyser=original&&changed?prepareGeyser(original,changed).g:original
+          const name=(v?.name||tag)+' · X '+Math.floor(x-p.x)+'　Y '+Math.floor(y-p.y)
+          const value=geyser?<span><b>{speed(geyser.average)}</b>
+            <small>活跃 {cycles(geyser.active)} · 休眠 {cycles(geyser.dormant)} 周期</small></span>:'—'
           return <tr key={i}><td><div className="atlas-vent">{v?.icon?<img src={v.icon} alt=""/>:<Waves/>}{v?.name||tag}</div></td>
             <td>{v?.output??'—'}</td>
             <td className="atlas-eruption" data-tip={eruptionTip(geyser,tag)}>
-              {geyser?<><b>{speed(geyser.average)}</b>
-                <small>活跃 {cycles(geyser.active)} · 休眠 {cycles(geyser.dormant)} 周期</small></>:'—'}
+              {editor&&original&&canEditGeyser(original)?
+                <button className="atlas-edit-rate" disabled={editor.busy} data-edited={!!changed}
+                  aria-label={'编辑喷发数据 · '+name} onClick={()=>edit({original,title:name})}>
+                  {value}<Pencil/>
+                </button>:value}
             </td>
             <td>{v?.celsius!==undefined?v.celsius+' °C':'—'}</td>
             <td>{Math.floor(x-p.x)}, {Math.floor(y-p.y)}</td><td>{Math.floor(x)}, {Math.floor(y)}</td></tr>
@@ -95,11 +108,19 @@ function PlanetDetails({p}:{p:Planet}) {
       </table>
       {!vents.length&&<div className="map-empty">未找到该类资源点</div>}
     </div>
-    <small>坐标从左下角起算 · 产物与喷出温度取自游戏配置 · 喷发数据取自存档</small>
+    <small>{editor&&`点击铅笔编辑喷发数据 · 全部星球已修改 ${editor.changes.size} 处 · `}坐标从左下角起算 · 产物与喷出温度取自游戏配置</small>
+    {editing&&editor&&<GeyserEditor {...editing} current={editor.changes.get(editing.original)}
+      close={()=>edit(undefined)} apply={input=>{
+        const next=new Map(editor.changes)
+        if(input)next.set(editing.original,input)
+        else next.delete(editing.original)
+        editor.update(next)
+        edit(undefined)
+      }}/>}
   </div>
 }
 
-type Props={cluster:Cluster,stars:boolean,preview?:boolean,disabled?:boolean,selected:number,select:(n:number)=>void}
+type Props={cluster:Cluster,stars:boolean,preview?:boolean,disabled?:boolean,selected:number,select:(n:number)=>void,editor?:Editor}
 type StarFocus={kind:'planet'|'point',index:number}
 // Unity AxialUtil.AxialToWorld, with SVG's downward Y axis.
 const project=({r,q}:Location)=>[Math.sqrt(3)*22*(r+q/2),33*q]
@@ -287,7 +308,7 @@ export function Atlas(props:Props) {
         <button key={v.id} aria-pressed={selected===i} onClick={()=>select(i)}>
           <Portrait p={v}/><div>{title(v)}{v.start&&<em>起始星</em>}<small>世界特质 {v.traits.length} · 资源点 {v.vents.length}</small></div>
         </button>)}</div>}
-      {stars?<StarMap {...props}/>:<PlanetDetails key={p.id} p={p}/>}
+      {stars?<StarMap {...props}/>:<PlanetDetails key={p.id} p={p} editor={props.editor}/>}
     </div>}
   </>
 }

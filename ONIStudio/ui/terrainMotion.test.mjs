@@ -1,6 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {motionBank,motionKey,motionPlacements,readMotionComponent} from './src/terrainMotion.ts'
+import {geyserOffset,motionBank,motionKey,motionPlacements,overviewGeysers,readMotionComponent} from './src/terrainMotion.ts'
+
+test('geyser banks follow save states and overview uses a separate eruption pose',()=>{
+  const tag='geysergeneric_steam'
+  assert.equal(motionBank(tag,['root.erupt.erupting']),'erupt')
+  assert.equal(motionBank(tag,['root.erupt.overpressure']),'inactive')
+  for(const state of ['pre_erupt','post_erupt'])assert.equal(motionBank(tag,[state]),'shake')
+  const objects=motionPlacements([{tag},{tag:'smallreefgeyser'},{tag:'underwatervent'},{tag:'tile'}])
+  assert.deepEqual(overviewGeysers(objects).map(o=>o.renderMotion.part),['erupt','exhale_loop','erupting'])
+  assert.equal(objects[0].renderMotion.part,'inactive')
+  assert.equal(geyserOffset(tag),.5)
+  assert.equal(geyserOffset('geysergeneric_slush_water'),.5)
+  assert.equal(geyserOffset('geysergeneric_molten_gold'),0)
+  assert.equal(geyserOffset('geysergeneric_small_volcano'),0)
+})
 import {Reader} from './src/cluster.ts'
 
 const at=(tag,x,row,motion={states:[]})=>({tag,x,row,orientation:0,motion})

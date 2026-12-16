@@ -1,9 +1,12 @@
 import {useWorldView,exportTerrain} from './worldView'
+import {House, Bubbles, Zap, Wheat, Droplets, Fan, Factory, HeartPulse, Armchair,
+  Wrench, Thermometer, CircuitBoard, Package, Rocket, Radiation} from 'lucide-react'
 import {Atlas,planetTitle} from './Atlas'
 import {native,Titlebar,windowBridge,type Menus} from './Shell'
 import {ColonySummary} from './ColonySummary'
 import {EntityEditor} from './EntityEditor'
 import {openSave,writeSaveCopy} from './oniSave'
+import type {GeyserChanges} from './geyserEdit'
 import palette from './oniPalette.json'
 import {ElementIcon} from './ElementIcon'
 import {indexCellObjects} from './terrainInspection'
@@ -252,6 +255,7 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
   }
   const [exporting,setExporting] = useState(false)
   const [entities,setEntities] = useState(new Map<number,string>())
+  const [geysers,setGeysers] = useState<GeyserChanges>(()=>new Map())
   const [cycle,setCycle] = useState<number|undefined>(() => save.info.cycles ?? undefined)
   const currentMap = useRef(map)
   const originalFile = useRef(save.handle)
@@ -457,7 +461,7 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
         const writable = handle as FileSystemFileHandle & {requestPermission?:(opts:object)=>Promise<PermissionState>}
         if (writable.requestPermission && await writable.requestPermission({mode:'readwrite'})!=='granted') throw Error('未获得写入权限')
         report('正在覆盖并校验存档…')
-        await source.overwrite(handle,await source.encode(map.cells,defaults,map.parameters,{cycle,entities}))
+        await source.overwrite(handle,await source.encode(map.cells,defaults,map.parameters,{cycle,entities,geysers}))
         originalFile.current = handle
         report('已覆盖并校验 '+handle.name+(currentMap.current!==map?'（后续修改尚未保存）':''))
         return
@@ -466,7 +470,7 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
       if (!picker) throw Error('当前环境不支持选择保存目录')
       const directory = await picker.call(window,{mode:'readwrite',id:'oni-save'})
       report('正在保存并校验副本…')
-      const blob = await source.encode(map.cells,defaults,map.parameters,{cycle,entities})
+      const blob = await source.encode(map.cells,defaults,map.parameters,{cycle,entities,geysers})
       const name = await writeSaveCopy(directory,source.name,blob)
       report('已校验，请在游戏中加载 '+directory.name+'/'+name+(currentMap.current!==map?'（后续修改尚未保存）':''))
     } catch(error) {
@@ -490,7 +494,11 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
       if (next.size!==entities.size) log(`实体：相对原档修改了 ${next.size} 项`)
     }} actions={saveButtons}/>
     : <>
-    {tab!=='地图数据' ? <Atlas cluster={save.cluster} stars={tab==='星图'} selected={planet} select={choosePlanet}/> : <Overview save={save} map={map} commit={commit}
+    {tab!=='地图数据' ? <Atlas cluster={save.cluster} stars={tab==='星图'} selected={planet} select={choosePlanet}
+      editor={{changes:geysers,busy:exporting,actions:saveButtons,update:next=>{
+        setGeysers(next)
+        log(`喷发数据：相对原档修改了 ${next.size} 处，请保存后在游戏中加载`)
+      }}}/> : <Overview save={save} map={map} commit={commit}
       cycle={cycle} changeCycle={editCycle} log={log} actions={<>
     {maps.length>1 && <>
       <button aria-label="撤销" data-tip="撤销" disabled={!index} onClick={()=>select(index-1)}><Undo2/></button>
@@ -579,6 +587,7 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
       </div>
       <div className="terrain-body">
         <div className="terrain-board">
+        <div className="terrain-stage">
         <div className="terrain-view" ref={viewport}>
           <div className="terrain-world" style={{width:map.width*size,height:map.height*size}}>
           <canvas key={error} ref={canvas} aria-label="地形画布" onContextMenu={e => e.preventDefault()}
@@ -598,6 +607,8 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
                 maxWidth:Math.max(40,planet.width*size-4)+'px'}}>{title}</span>
           })}
           </div>
+        </div>
+        <BuildCategories/>
         </div>
         <div className="terrain-row">
           {map.width} × {map.height}
@@ -934,5 +945,22 @@ function Overview({save,map,commit,cycle,changeCycle,actions,log}:{
         commit(changeParameters(map,current.indices,patch))
       }}/>}
     </div>
+  </div>
+}
+
+const buildCategories = [
+  ['基地',House], ['氧气',Bubbles], ['电力',Zap], ['食物',Wheat], ['管道',Droplets],
+  ['通风',Fan], ['精炼',Factory], ['医疗',HeartPulse], ['家具',Armchair], ['站台',Wrench],
+  ['实用',Thermometer], ['自动化',CircuitBoard], ['运输',Package], ['火箭',Rocket], ['辐射',Radiation],
+] as const
+
+function BuildCategories() {
+  const [selected, select] = useState('')
+  return <div className="build-categories" role="group" aria-label="建造分类">
+    {buildCategories.map(([name,Icon]) =>
+      <button key={name} aria-pressed={selected===name} data-tip={name}
+        onClick={()=>select(selected===name?'':name)}>
+        <Icon aria-hidden="true"/>{name}
+      </button>)}
   </div>
 }

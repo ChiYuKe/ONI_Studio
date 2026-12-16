@@ -124,6 +124,7 @@ test('SIMSAVE preserves border, auxiliary bytes, unknown cells and unrelated sec
 })
 
 import {readCluster} from './src/cluster.ts'
+import {prepareGeyser,writeGeysers,resample,canEditGeyser} from './src/geyserEdit.ts'
 
 test('planet bounds assign vents, preserve traits and interpret axial coordinates',()=>{
   const int=n=>{const b=Buffer.alloc(4);b.writeInt32LE(n);return b}
@@ -162,6 +163,38 @@ test('planet bounds assign vents, preserve traits and interpret axial coordinate
   assert.ok(Math.abs(vent.geyser.active+vent.geyser.dormant-vent.geyser.year)<1e-4)
   assert.equal(cluster.unassigned[0].tag,'OilWell')
   assert.equal(cluster.unassigned[0].geyser,undefined)
+  assert.equal(canEditGeyser(vent.geyser),false)
+
+  // Include both the rolls used at game load and the five cached values.
+  const rolls=['rateRoll','iterationLengthRoll','iterationPercentRoll','yearLengthRoll','yearPercentRoll']
+  const scaled=['scaledRate','scaledIterationLength','scaledIterationPercent','scaledYearLength','scaledYearPercent']
+  const config='GeyserConfigurator+GeyserInstanceConfiguration'
+  const templates=new Map([
+    ['WorldContainer',fields(['id',6],['worldOffset',14],['worldSize',14],['m_worldTraitIds',20])],
+    ['Geyser',[{name:'configuration',code:0,typeName:config}]],
+    [config,[...rolls,...scaled].map(name=>({name,code:10}))]
+  ])
+  const methane=block(...Array(5).fill(float(.5)),float(105),float(600),float(.5),float(75000),float(.6))
+  const raw=new Uint8Array(Buffer.concat([Buffer.alloc(12),int(2),group('Asteroid',0,text('WorldContainer'),world),
+    group('GeyserGeneric_methane',12,text('Geyser'),block(methane))]))
+  const parsed=readCluster(raw,templates)
+  const g=parsed.planets[0].vents[0].geyser
+  assert.equal(prepareGeyser(g,g).writes.size,0)
+  assert.equal(prepareGeyser(g,{...g,average:.1}).writes.size,2)
+  assert.throws(()=>prepareGeyser(g,{...g,average:.5}),/无法准确写回/)
+  assert.throws(()=>prepareGeyser(g,{...g,erupt:0}),/大于零/)
+  const input={average:.1,erupt:100,idle:300,active:42000,dormant:30000}
+  const copy=raw.slice()
+  const view=new DataView(copy.buffer)
+  writeGeysers(view,parsed,new Map([[g,input]]))
+  assert.deepEqual(copy.slice(0,-40),raw.slice(0,-40))
+  const reopened=readCluster(copy,templates).planets[0].vents[0].geyser
+  for(const k of Object.keys(input))assert.ok(Math.abs(reopened[k]/input[k]-1)<1e-5,k)
+  const limits=[[70,140],[60,1140],[.1,.9],[15000,135000],[.4,.8]]
+  limits.forEach(([lo,hi],i)=>{
+    const offset=copy.length-40+4*i
+    assert.equal(resample(view.getFloat32(offset,true),lo,hi),view.getFloat32(offset+20,true))
+  })
 })
 
 test('artifact POIs join the starmap while unrelated POI prefabs stay out',()=>{

@@ -1,3 +1,5 @@
+import {registerGeyser} from './geyserEdit.ts'
+
 export type Templates = Map<string,{name:string,code:number,typeName?:string}[]>
 export type Location = {r:number,q:number}
 // Eruption cycle stored by the geyser itself: iteration length in seconds, active fraction and
@@ -42,13 +44,17 @@ type Fields = Map<string,number|string|boolean|string[]|number[]|Fields>
 // Read only the fields needed by the atlas. All unrelated objects stay in the original byte stream.
 // Nested objects are skipped unless `expand` names them, so world and entity data stay cheap.
 export function fields(reader:Reader,templates:Templates,type:string,expand?:(field:{name:string,code:number,typeName?:string})=>boolean,
-  onList?:(name:string,list:Reader,count:number)=>void) {
+  onList?:(name:string,list:Reader,count:number)=>void, floatOffsets?:Map<string,number>) {
   const result:Fields=new Map()
   for(const field of templates.get(type)??[]){
     const {name,code}=field
     if(code===3) result.set(name,!!reader.view.getUint8(reader.take(1)))
     else if(code===6 || code===13) result.set(name,reader.int())
-    else if(code===10) result.set(name,reader.float())
+    else if(code===10) {
+      if(type==='GeyserConfigurator+GeyserInstanceConfiguration')
+        floatOffsets?.set(name,reader.view.byteOffset+reader.pos)
+      result.set(name,reader.float())
+    }
     else if(code===12) result.set(name,reader.string())
     else if(code===14) result.set(name,[reader.int(),reader.int()])
     else if(code===0){
@@ -58,7 +64,7 @@ export function fields(reader:Reader,templates:Templates,type:string,expand?:(fi
       if(name==='m_location'){
         const axial=fields(nested,templates,'AxialI')
         result.set(name,[Number(axial.get('r')),Number(axial.get('q'))])
-      } else if(field.typeName && expand?.(field)) result.set(name,fields(nested,templates,field.typeName,expand,onList))
+      } else if(field.typeName && expand?.(field)) result.set(name,fields(nested,templates,field.typeName,expand,onList,floatOffsets))
     } else if([17,19,20,21,22].includes(code)){
       const length=reader.int(),count=reader.int()
       if(count<0) continue
@@ -117,8 +123,10 @@ export function readCluster(bytes:Uint8Array,templates:Templates):Cluster {
             entity=fields(component,templates,type)
           if(vent && type==='Geyser'){
             try {
-              const configuration=fields(component,templates,type,field=>field.name==='configuration').get('configuration')
+              const offsets=new Map<string,number>()
+              const configuration=fields(component,templates,type,field=>field.name==='configuration',undefined,offsets).get('configuration')
               if(configuration instanceof Map)geyser=eruption(configuration)
+              if(geyser)registerGeyser(geyser,tag,offsets)
             } catch {}
           }
         }
