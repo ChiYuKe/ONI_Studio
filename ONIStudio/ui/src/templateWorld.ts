@@ -58,11 +58,12 @@ export function buildTemplateWorld(template:Template,palette:PaletteRow[]):Templ
   const types = new Uint8Array(total)
   const walls = new Uint8Array(total)
   // Save sprites pivot on the bottom-centre of their footprint; templates store
-  // the cell itself, so the anchor moves half a cell right and one row down.
+  // the cell itself. Keep the pivot just inside the bottom edge so floor(row)
+  // selects the occupied cell for foundation masks and tile connections.
   const objects:Placement[] = [...template.buildings,...template.entities].map(item=>({
     tag:item.id.toLowerCase(),
     x:item.x-originX+.5,
-    row:height-(item.y-originY),
+    row:height-(item.y-originY)-1e-6,
     orientation:0
   }))
   const world = {zones,types,walls,objects}

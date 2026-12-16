@@ -4,6 +4,7 @@ import test from 'node:test'
 import {parseYaml} from './src/yaml.ts'
 import {buildTemplate,simHash} from './src/template.ts'
 import {buildTemplateWorld,templateColors} from './src/templateWorld.ts'
+import {foundationCells} from './src/terrainFoundations.ts'
 
 // The checked-in palette is the same table the map editor renders with.
 const palette = JSON.parse(readFileSync(new URL('./src/oniPalette.json',import.meta.url),'utf8'))
@@ -166,5 +167,14 @@ test('world adapter keeps objects in renderer rows',()=>{
   const placed = world.source.readWorld().objects
   // The MetalTile sits at (0,0); min is (-1,-1) and the grid is two rows high.
   // Sprites pivot on the bottom-centre of the footprint, not the cell corner.
-  assert.deepEqual(placed.map(item=>[item.tag,item.x,item.row]),[['metaltile',1.5,1],['propfacilityhanginglight',2.5,1],['unobtanium',0.5,1]])
+  assert.deepEqual(placed.map(item=>[item.tag,item.x,Math.floor(item.row)]),[['metaltile',1.5,0],['propfacilityhanginglight',2.5,0],['unobtanium',0.5,0]])
+  assert.ok(placed.every(item=>Math.abs(item.row-1)<.001))
+})
+
+test('POI tiles mask rock in their own row including the bottom edge',()=>{
+  const template = buildTemplate(sample,palette)
+  template.buildings.push({id:'TilePOI',x:-1,y:-1})
+  const world = buildTemplateWorld(template,palette)
+  assert.deepEqual([...foundationCells(world.source.readWorld().objects,3,2)],[0,1,0,1,0,0])
+  assert.equal(world.source.inspect(3).id,493438017)
 })
