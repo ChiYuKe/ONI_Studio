@@ -37,14 +37,20 @@ internal sealed partial class StudioWindow
     {
         // Only reveal the output associated with the current native status.
         if (string.IsNullOrEmpty(target) || target != statusTarget) return;
-        var file = File.Exists(target);
-        var directory = Directory.Exists(target) ? target : Path.GetDirectoryName(target);
+        RevealFileLocation(target);
+    }
+
+    private static void RevealFileLocation(string target)
+    {
+        var path = Path.GetFullPath(target);
+        var file = File.Exists(path);
+        var directory = Directory.Exists(path) ? path : Path.GetDirectoryName(path);
         if (!Directory.Exists(directory)) throw new DirectoryNotFoundException("输出目录已移动或删除。");
         var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
         using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(explorer)
         {
             UseShellExecute = false,
-            Arguments = file ? $"/select,\"{target}\"" : $"\"{directory}\""
+            Arguments = file ? $"/select,\"{path}\"" : $"\"{directory}\""
         });
     }
 

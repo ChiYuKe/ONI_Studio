@@ -67,6 +67,7 @@ internal sealed partial class StudioWindow
             var ready = false;
             EditorScml.WorkspaceFile? workspaceFile = null;
             EditorScml.WorkspaceFile? pendingFile = null;
+            string? lastSavedPath = null;
             LiveAnimation.Listener? live = null;
             TaskCompletionSource<LiveReply>? response = null;
             string? requestId = null;
@@ -244,6 +245,15 @@ internal sealed partial class StudioWindow
                             }
                             return;
                         }
+                        if (action == "revealSavedPath")
+                        {
+                            if (!string.IsNullOrEmpty(lastSavedPath))
+                            {
+                                try { RevealFileLocation(lastSavedPath); }
+                                catch (Exception error) { Notify("无法打开文件位置：" + error.Message); }
+                            }
+                            return;
+                        }
                         if (action == "renameSprite")
                         {
                             try
@@ -268,7 +278,11 @@ internal sealed partial class StudioWindow
                                 var draft = JsonSerializer.Deserialize<EditorScml.Draft>(json) ?? throw new InvalidDataException("缺少工程数据。");
                                 var current = workspaceFile ?? throw new IOException("未关联工程文件，未写入文件。请重新打开工程。");
                                 var savedPath = await Task.Run(() => current.Update(storage, draft));
-                                if (!view.IsDisposed) core.PostWebMessageAsJson(JsonSerializer.Serialize(new { scmlSaved = true, liveRename = true, workspaceId = current.Id, message = "已保存到 " + savedPath }));
+                                lastSavedPath = savedPath;
+                                if (!view.IsDisposed) core.PostWebMessageAsJson(JsonSerializer.Serialize(new {
+                                    scmlSaved = true, liveRename = true, workspaceId = current.Id,
+                                    message = "已保存到 " + savedPath, savedPath
+                                }));
                             }
                             catch (Exception error)
                             {
@@ -319,9 +333,9 @@ internal sealed partial class StudioWindow
                     });
                 }
             };
-            void Notify(string message, bool saved = false)
+            void Notify(string message, bool saved = false, string? savedPath = null)
             {
-                if (!view.IsDisposed) core.PostWebMessageAsJson(JsonSerializer.Serialize(new { message, saved }));
+                if (!view.IsDisposed) core.PostWebMessageAsJson(JsonSerializer.Serialize(new { message, saved, savedPath }));
             }
             async Task SendTemplateCatalog()
             {
@@ -345,8 +359,16 @@ internal sealed partial class StudioWindow
                     item.StateChanged += (_, _) =>
                     {
                         if (item.State == CoreWebView2DownloadState.Completed)
-                            Notify("已保存到 " + item.ResultFilePath, item.ResultFilePath.EndsWith(".json", StringComparison.OrdinalIgnoreCase));
-                        else if (item.State == CoreWebView2DownloadState.Interrupted) Notify("保存中断，请重试。");
+                        {
+                            lastSavedPath = item.ResultFilePath;
+                            Notify("已保存到 " + item.ResultFilePath,
+                                item.ResultFilePath.EndsWith(".json", StringComparison.OrdinalIgnoreCase), lastSavedPath);
+                        }
+                        else if (item.State == CoreWebView2DownloadState.Interrupted)
+                        {
+                            lastSavedPath = null;
+                            Notify("保存中断，请重试。");
+                        }
                     };
                 }
                 catch (Exception error) { e.Cancel = true; Notify(error.Message); }

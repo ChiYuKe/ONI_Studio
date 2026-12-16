@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ChevronDown, ChevronRight, Diamond, Download, Eye, EyeOff, Film, FolderOpen, Layers, Minus, PencilRuler, Plus, RotateCcw, Save, Scan, SlidersHorizontal, Trash2, Undo2, Redo2 } from 'lucide-react'
 import { FilePlus2, ImagePlus, Images, TriangleAlert, X } from 'lucide-react'
@@ -141,7 +141,12 @@ export function AnimationEditor() {
     ({scheme:'dark',palette:preset('dark')}))
   const [doc,setDoc] = useState<DocumentData>()
   const [revision,reload] = useState(0)
-  const [message,report] = useState('')
+  const [message,setMessage] = useState('')
+  const [savedPath,setSavedPath] = useState<string>()
+  const report = useCallback((next: string) => {
+    setMessage(next)
+    setSavedPath(undefined)
+  }, [])
   const [dirty,mark] = useState(false)
   const dirtyRef = useRef(false)
   useLayoutEffect(()=>{ dirtyRef.current = dirty },[dirty])
@@ -268,7 +273,10 @@ export function AnimationEditor() {
     function receive(e:Event) {
       const data = (e as MessageEvent).data
       if (data === 'confirmClose' || data === 'confirmExit') setPending(data)
-      if (data.message) report(data.message)
+      if (data.message) {
+        setMessage(data.message)
+        setSavedPath(typeof data.savedPath === 'string' ? data.savedPath : undefined)
+      }
       if (typeof data.maximized === 'boolean') setMaximized(data.maximized)
       if (typeof data.pinned === 'boolean') setPinned(data.pinned)
       if (data.Action === 'appearance') setAppearance({scheme:data.scheme, palette:data.palette})
@@ -420,7 +428,12 @@ export function AnimationEditor() {
         ['删除选中的动画、图层或关键帧','Delete'],['添加关键帧','K'],['播放 / 暂停','空格']
       ].map(([label,keys])=><div key={label}><dt>{label}</dt><dd>{keys}</dd></div>)}</dl>
     </dialog>
-    <div className="editor-status" role="status" data-tip={message}>{savingScml ? '正在保存 SCML…' : adding ? '正在添加图层…' : opening ? '正在打开…' : message || (dirty ? '有未保存的修改' : '就绪')}</div>
+    <button type="button" className="editor-status" disabled={!savedPath || savingScml || adding || opening} aria-live="polite"
+      aria-label={savedPath ? '在资源管理器中显示已保存文件' : undefined}
+      data-tip={savedPath ? '点击在资源管理器中显示已保存文件' : message}
+      onClick={() => native?.postMessage({Action:'revealSavedPath'})}>
+      {savingScml ? '正在保存 SCML…' : adding ? '正在添加图层…' : opening ? '正在打开…' : message || (dirty ? '有未保存的修改' : '就绪')}
+    </button>
     {naming && <dialog className={'discard-dialog project-name'+(template?' template-project':'')} aria-labelledby="project-title"
       ref={el=>{if(el && !el.open){el.showModal();el.querySelector('input')?.select()}}}
       onCancel={()=>setNaming(false)}>
