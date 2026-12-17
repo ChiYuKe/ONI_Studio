@@ -1,3 +1,4 @@
+import {addBuildings} from './buildingSave.ts'
 import {readScenery} from './scenery.ts'
 import {readCluster,type Templates} from './cluster.ts'
 import {writeGeysers,type GeyserChanges} from './geyserEdit.ts'
@@ -223,7 +224,7 @@ export async function openSave(file:Blob, ids:number[]) {
   }
   let scenery:ReturnType<typeof sceneryData>|undefined
   const readWorld=()=>scenery??=sceneryData()
-  async function encode(cells:number[], defaults:(index:number)=>number[], parameters?:ParametersByCell, options?:{cycle?:number,entities?:EntityChanges,geysers?:GeyserChanges}) {
+  async function encode(cells:number[], defaults:(index:number)=>number[], parameters?:ParametersByCell, options?:{cycle?:number,entities?:EntityChanges,geysers?:GeyserChanges,buildings?:{tag:string,i:number,element?:number,orientation?:number}[]}) {
     if (cells.length!==original.length) throw Error('地图尺寸不匹配')
     const cycle = options?.cycle
     if (cycle!==undefined) {
@@ -237,7 +238,7 @@ export async function openSave(file:Blob, ids:number[]) {
     if (cycle!==undefined) target.setInt32(clock!,cycle,true)
     if (options?.entities?.size) writeEntities(target,getEntities().items,options.entities)
     if (options?.geysers?.size) writeGeysers(target,cluster,options.geysers)
-    const payload = new Blob([output])
+    const payload = new Blob([options?.buildings?.length ? addBuildings(output,base,base+length,templates,width,height,options.buildings) : output])
     const body = compression ? await transform(payload,new CompressionStream('deflate')) : payload
     if (cycle===undefined) return new Blob([prefix,body])
     // The summary header is plain JSON ahead of the template directory, so it can be rebuilt.
@@ -256,6 +257,7 @@ export async function openSave(file:Blob, ids:number[]) {
   const getSummary=()=>summary??=readSummary(data.subarray(base+length),templates)
   let baseline = new Blob([prefix,body])
   async function overwrite(handle:FileSystemFileHandle,blob:Blob) {
+    if (!await matches(handle,baseline)) throw Error('文件已变更，已停止覆盖。请保存副本或重新打开存档')
     await writeVerified(handle,blob,baseline)
     baseline = blob
   }

@@ -1,20 +1,25 @@
-import {useWorldView,exportTerrain} from './worldView'
-import {Atlas,planetTitle} from './Atlas'
-import {native,Titlebar,windowBridge,type Menus} from './Shell'
-import {ColonySummary} from './ColonySummary'
-import {EntityEditor} from './EntityEditor'
-import {openSave,writeSaveCopy} from './oniSave'
-import type {GeyserChanges} from './geyserEdit'
-import palette from './oniPalette.json'
-import {ElementIcon} from './ElementIcon'
-import {indexCellObjects} from './terrainInspection'
-import {TemplateBoard} from './TemplateBoard'
-import {buildTemplate,type Template} from './template'
+import rotations from './buildingRotations.json'
+import { useWorldView, exportTerrain } from './worldView'
+import { Atlas, planetTitle } from './Atlas'
+import { native, Titlebar, windowBridge, type Menus } from './Shell'
+import { ColonySummary } from './ColonySummary'
+import { EntityEditor } from './EntityEditor'
+import { openSave } from './oniSave'
+import { useMapEdits } from './useMapEdits'
+import { useMapSave, type SaveSource } from './useMapSave'
+import { ElementIcon } from './ElementIcon'
+import { indexCellObjects } from './terrainInspection'
+import { TemplateBoard } from './TemplateBoard'
+import { buildTemplate, type Template } from './template'
 import { useMemo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Pencil, Eraser, PaintBucket, Pipette, Undo2, Redo2, Grid2x2, Minus, Plus, FolderOpen, Save, ImageDown, ChevronDown, Check, TriangleAlert, Play, Pause } from 'lucide-react'
-import { changeParameters, resetPainted, fill, stroke, type Terrain } from './terrain'
-import { usePopup } from './usePopup'
+import { Pencil, Eraser, PaintBucket, Pipette, Undo2, Redo2, Grid2x2, Minus, Plus, FolderOpen, Save, ImageDown, ChevronDown, Play, Pause, X, Search } from 'lucide-react'
+import { fill, stroke, buildPath, type Terrain } from './terrain'
+import { defaults,ids,paletteRows,saveMaterials,phases,fmt,values } from './mapMaterials'
+import { Overview } from './MapOverview'
+import { type Construction,footprint,spec,materialsFor,Blueprint,BuildCategories } from './MapConstruction'
+import { SaveActions } from './MapSaveActions'
+import palette from './oniPalette.json'
 import './mapEditor.css'
 
 const tools = {画笔:Pencil, 橡皮:Eraser, 填充:PaintBucket, 取样:Pipette}
@@ -30,28 +35,14 @@ function download(blob:Blob, extension:string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
 
-// Generated from ONI Save Lab's element and substance tables.
-const ids = palette.map(row=>Number(row[2]))
-const paletteRows = palette.map(([name,color,id,phase])=>({name:String(name),color:String(color),id:Number(id),phase:String(phase)}))
-const saveMaterials = [...palette.map(row=>[String(row[0]),String(row[1])]),['未知元素','#745778']]
-type Save = Awaited<ReturnType<typeof openSave>> & {name:string, generation:number,handle?:FileSystemFileHandle}
+type MapState = 'mapClean' | 'mapDirty' | 'mapWriting'
+type Save = SaveSource & {generation:number}
 const openPicker = (window as Window & {showOpenFilePicker?:(opts:object)=>Promise<FileSystemFileHandle[]>}).showOpenFilePicker
-async function pickSave() {
-  if (!openPicker) throw Error('当前环境不支持覆盖，请保存副本')
-  const [handle] = await openPicker.call(window,{types:[{description:'缺氧存档',accept:{'application/octet-stream':['.sav']}}]})
-  return handle
-}
 async function pickFile() {
   if (!openPicker) return undefined
   const [handle] = await openPicker.call(window,{types:[{description:'缺氧存档或模板',accept:{'application/octet-stream':['.sav','.yaml','.yml']}}]})
   return handle
 }
-function defaults(i:number) {
-  if (!i) return [0,0]
-  const k = ids[i]===-1075911705 ? 1973.15 : saveMaterials[i][0].includes('冰') ? 253.15 : 293.15
-  return [k,palette[i][3]==='gas'?1:1000]
-}
-
 const mapTabs = ['概要','地图数据','实体','星球','星图'] as const
 type MapTab = typeof mapTabs[number]
 
@@ -61,6 +52,19 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
 }) {
   const [tab,show] = useState<MapTab>('地图数据')
   const [save,load] = useState<Save>()
+  const [state,setState] = useState<MapState>('mapClean')
+  const current = useRef<MapState>('mapClean')
+  useLayoutEffect(()=>{
+    current.current = state
+    native?.postMessage(state)
+  },[state])
+  function mayReplace() {
+    if (current.current==='mapWriting') {
+      report('存档正在写入，请稍后再试')
+      return false
+    }
+    return current.current!=='mapDirty' || confirm('当前存档有未保存的修改，继续将丢失这些修改。继续吗？')
+  }
   const [template,setTemplate] = useState<{data:Template,name:string,size:number}>()
   const [busy,wait] = useState(false)
   const [dragging,drag] = useState(false)
@@ -81,14 +85,15 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
     const isSave = /\.sav$/i.test(file.name)
     const isTemplate = /\.ya?ml$/i.test(file.name)
     if (!isSave && !isTemplate) return report('请选择 .sav 存档或 .yaml 模板文件')
-    if (isSave && save && !confirm('打开其他存档会关闭当前存档，未导出的修改将丢失。继续吗？')) return
-    if (isTemplate && save && !confirm('打开模板会关闭当前存档，未导出的修改将丢失。继续吗？')) return
+    if (current.current==='mapWriting') return report('存档正在写入，请稍后再试')
     wait(true)
     try {
       if (isTemplate) {
         report('正在解析模板 '+file.name+'…')
         if (file.size>32*1024*1024) throw Error('模板文件超过 32 MB')
         const data = buildTemplate(await file.text(),paletteRows)
+        if (!mayReplace()) return report('已取消打开模板')
+        setState('mapClean')
         load(undefined)
         setTemplate({data,name:file.name,size:file.size})
         report('已打开模板 '+file.name+' · '+data.width+' × '+data.height+' · '+data.materials.reduce((total,row)=>total+row.count,0)+' 格')
@@ -96,6 +101,7 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
       }
       report('正在解析存档…')
       const parsed = await openSave(file,ids)
+      if (!mayReplace()) return report('已取消打开存档')
       show('地图数据')
       setTemplate(undefined)
       load({...parsed,name:file.name,handle,generation:(save?.generation??0)+1})
@@ -106,7 +112,8 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
   // 重置只关闭当前存档，回到「地图编辑」起始页；窗口与菜单保持打开。
   function reset() {
     if ((!save && !template) || busy) return
-    if (save && !confirm('重置会关闭当前存档，未导出的修改将丢失。继续吗？')) return
+    if (!mayReplace()) return
+    setState('mapClean')
     drag(false)
     load(undefined)
     setTemplate(undefined)
@@ -151,7 +158,7 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
     }}>
     {dragging && <div className="terrain-drop"><FolderOpen/>松开以打开 .sav 存档或 .yaml 模板</div>}
     <div className="terrain-row">
-      <h1>{template ? '模板预览' : save ? '存档地图' : '地图编辑'}</h1>
+      <h1>{template ? '模板预览' : save ? '存档地图' : '地图编辑'}{state==='mapDirty' && ' *'}</h1>
       {save && <>
         <div className="atlas-tabs" role="group" aria-label="存档地图视图">
           {mapTabs.map(label=><button key={label} aria-pressed={tab===label} onClick={()=>show(label)}>{label}</button>)}
@@ -167,13 +174,13 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
       {(!save || tab!=='地图数据' || template) && openButton}
       {!save && !template && !busy && <span>或将 .sav 存档 / .yaml 模板拖到此处</span>}
     </div>
-    {save && <Board key={save.generation} save={save} tab={tab} openButton={openButton} log={report}/>}
+    {save && <Board key={save.generation} save={save} tab={tab} visible={active} notify={setState} openButton={openButton} log={report}/>}
     {template && <TemplateBoard key={template.name+'|'+template.size} template={template.data} palette={paletteRows} visible={active && !busy}
       file={{name:template.name,size:template.size}} report={report}/>}
   </div>
 }
 
-function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.ReactNode,log:(message:string)=>void}) {
+function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,visible:boolean,notify:(state:MapState)=>void,openButton:React.ReactNode,log:(message:string)=>void}) {
   const popup = useRef<Window|null>(null)
   const [target,setTarget] = useState<HTMLElement|null>(null)
   function openTerrain() {
@@ -233,11 +240,58 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
   const [planet,choosePlanet] = useState(0)
   const materials = saveMaterials
   const [filter,search] = useState('')
-  const [maps,setMaps] = useState<Terrain[]>(() => [save.map])
-  const [index,select] = useState(0)
-  const map = maps[index]
+  const [paletteOpen,showPalette]=useState(false)
+  const materialDock=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    const dock=materialDock.current
+    if(!paletteOpen || !dock)return
+    const doc=dock.ownerDocument
+    function outside(e:Event){
+      if(!e.composedPath().includes(dock!))showPalette(false)
+    }
+    function dismiss(e:KeyboardEvent){
+      if(e.key!=='Escape')return
+      e.preventDefault()
+      showPalette(false)
+      dock?.querySelector('button')?.focus()
+    }
+    doc.addEventListener('pointerdown',outside,true)
+    doc.addEventListener('keydown',dismiss,true)
+    return ()=>{
+      doc.removeEventListener('pointerdown',outside,true)
+      doc.removeEventListener('keydown',dismiss,true)
+    }
+  },[paletteOpen,target])
+  const {snapshot,commit,undo,redo,editCycle,setEntities,setGeysers} = useMapEdits(save.map,save.info.cycles)
+  const {map,entities,geysers,cycle} = snapshot
   const [material,choose] = useState(ids.indexOf(493438017))
-  const [tool,setTool] = useState<Tool>('画笔')
+  const [tool,chooseTool] = useState<Tool|null>(null)
+  const [category,setCategory]=useState('')
+  const [building,build]=useState('')
+  const [orientation,rotate]=useState(0)
+  const rotation=Object.entries(rotations).find(([,tags])=>tags.includes(building))?.[0]
+  const [menuOpen,openMenu]=useState(false)
+  const [element,setElement]=useState(493438017)
+  const trail=useRef<number[]>([])
+  const [straight,setStraight]=useState(false)
+  function setTool(next:Tool|null){build('');setCategory('');openMenu(false);chooseTool(next)}
+  function cancelTool(){setTool(null);trail.current=[];showPalette(false)}
+  function chooseCategory(name:string){
+    if(!name){build('');setCategory('');openMenu(false);return}
+    if(name!==category){build('');setCategory(name);openMenu(true);return}
+    if(!menuOpen){openMenu(true);return}
+    openMenu(false)
+    if(!building)setCategory('')
+  }
+  function placeBuilding(tag:string){
+    if(!tag){build('');return}
+    chooseTool(null)
+    rotate(0)
+    build(tag)
+    setElement(materialsFor(tag)[0])
+    setTerrainStatus('')
+    openMenu(false)
+  }
   const [grid,toggle] = useState(false)
   const [zoom,scale] = useState(1)
   const [fit,setFit] = useState(1)
@@ -246,26 +300,62 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
   const cellObjects=useMemo(()=>target
     ? indexCellObjects(save.readWorld().objects,save.map.width,save.map.height,save.getEntities().items)
     : null,[save,target])
+  const occupied=useMemo(()=>{
+    const cells=new Set<number>()
+    for(const item of map.buildings??[]) footprint(item,map.width).cells.forEach(i=>cells.add(i))
+    return cells
+  },[map.buildings,map.width])
+  function allowed(item:Construction,checkNew=true){
+    const {left,top,w,cells}=footprint(item,map.width)
+    return left>=0 && left+w<=map.width && top>=0 && cells.every(i=>
+      i<map.cells.length && (!checkNew || !occupied.has(i)) && ['gas','vacuum','liquid'].includes(String(palette[map.cells[i]]?.[3])) &&
+      !cellObjects?.get(i)?.some(o=>!['物品','动物','复制人'].includes(o.layer)))
+  }
+  function plan(end:number,locked=straight){
+    if(!building)return []
+    const {w,h}=footprint({tag:building,i:end,orientation},map.width)
+    return buildPath(map.width,trail.current,end,w,h,locked).map(i=>({tag:building,element,i,orientation}))
+  }
+  const previews=plan(hover)
+  const blockedPreviews=new Set(previews.filter(item=>!allowed(item)))
   const [status,setTerrainStatus] = useState('')
   function report(message:string) {
     setTerrainStatus(message)
     log(message)
   }
-  const [exporting,setExporting] = useState(false)
-  const [entities,setEntities] = useState(new Map<number,string>())
-  const [geysers,setGeysers] = useState<GeyserChanges>(()=>new Map())
-  const [cycle,setCycle] = useState<number|undefined>(() => save.info.cycles ?? undefined)
-  const currentMap = useRef(map)
-  const originalFile = useRef(save.handle)
+  const saveActions = useMapSave({
+    source:save,snapshot,defaults,report,
+    validate() {
+      const blocked = map.buildings?.find(item=>!allowed(item,false))
+      if (blocked) return spec(blocked.tag).name+' 的位置已被占用，请先清空地形'
+    }
+  })
+  const {exporting,dirty} = saveActions
+  useLayoutEffect(()=>notify(exporting?'mapWriting':dirty?'mapDirty':'mapClean'),[exporting,dirty,notify])
+  useEffect(()=>{
+    if (!visible) return
+    function shortcut(event:KeyboardEvent) {
+      if (!event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.defaultPrevented) return
+      if ((event.target as Element)?.closest?.('input,textarea,select,[contenteditable],dialog')) return
+      const key = event.key.toLowerCase()
+      const action = key==='z' ? (event.shiftKey ? redo : undo) : key==='y' ? redo : undefined
+      if (action) { event.preventDefault(); action() }
+    }
+    window.addEventListener('keydown',shortcut)
+    return ()=>window.removeEventListener('keydown',shortcut)
+  },[visible,undo,redo])
   const drag = useRef<{map:Terrain,last:number,id:number,value:number}|null>(null)
   const size = Math.max(1,Math.min(48,Math.round(fit*zoom)))
 
   const {canvas,viewport,active,textures,setTextures,loading,message,scene,error,playing,setPlaying,speed,setSpeed} =
     useWorldView(target,save,map,defaults,materials,size,grid)
+  useLayoutEffect(()=>{
+    if(active)active.preview(previews)
+  },[active,building,orientation,straight,hover,map.width,element])
   const previousSize = useRef(size)
   const focused = useRef<HTMLElement|null>(null)
   const anchor = useRef<{x:number,y:number,left:number,top:number}|null>(null)
-  const pan = useRef<{id:number,x:number,y:number}|null>(null)
+  const pan = useRef<{id:number,x:number,y:number,left:number,top:number,right:boolean,moved:boolean}|null>(null)
   function focusPod() {
     const box=viewport.current, pod=active?.pod
     if (!box || !pod) return
@@ -323,22 +413,8 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
   },[target,map.width,map.height])
 
   useEffect(() => {
-    currentMap.current = map
     setTerrainStatus('')
   },[map])
-
-  function commit(next:Terrain) {
-    const previous = maps.slice(0,index+1).slice(-20)
-    setMaps([...previous,resetPainted(map,next)])
-    select(previous.length)
-  }
-
-  // Empty input means "leave the header alone"; the save writer validates the range again.
-  function editCycle(value:string) {
-    const parsed = Number(value)
-    setCycle(value.trim()==='' || !Number.isFinite(parsed) ? undefined :
-      Math.max(0,Math.min(0x7fffffff,Math.trunc(parsed))))
-  }
 
   function position(e:{clientX:number,clientY:number}) {
     const rect = canvas.current?.parentElement?.getBoundingClientRect()
@@ -371,25 +447,37 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
 
   function start(e:PointerEvent<HTMLCanvasElement>) {
     if (loading) return
-    if (e.button===1) {
+    if (pan.current || drag.current || trail.current.length) return
+    if (e.button===1 || e.button===2) {
+      const box=viewport.current
+      if(!box)return
       clearHover()
       e.preventDefault()
       e.currentTarget.setPointerCapture(e.pointerId)
-      pan.current={id:e.pointerId,x:e.clientX,y:e.clientY}
+      pan.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop,right:e.button===2,moved:false}
       return
     }
     const i = position(e)
-    if (i<0 || drag.current || ![0,2].includes(e.button)) return
+    if (i<0 || e.button!==0 || (!building && !tool)) return
+    if(building){
+      trail.current=[i]
+      setStraight(e.shiftKey)
+      point(i)
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+    setCategory('')
+    openMenu(false)
     if (map.cells[i]===ids.length) return
-    if (tool==='取样' && !e.button) {
+    if (tool==='取样') {
       search('')
       choose(map.cells[i])
       setTool('画笔')
       return
     }
-    const value = e.button || tool==='橡皮' ? 0 : material
+    const value = tool==='橡皮' ? 0 : material
     const next = {...map,cells:map.cells.slice()}
-    if (tool==='填充' && !e.button) {
+    if (tool==='填充') {
       if (next.cells[i]===value) return
       fill(next,i,value)
       commit(next)
@@ -403,12 +491,17 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
   function move(e:PointerEvent<HTMLCanvasElement>) {
     const origin=pan.current
     if (origin?.id===e.pointerId) {
-      viewport.current?.scrollBy(origin.x-e.clientX,origin.y-e.clientY)
-      origin.x=e.clientX
-      origin.y=e.clientY
+      const dx=e.clientX-origin.x, dy=e.clientY-origin.y
+      if(!origin.moved && Math.hypot(dx,dy)<4)return
+      origin.moved=true
+      viewport.current?.scrollTo(origin.left-dx,origin.top-dy)
       return
     }
     const i = position(e)
+    if(trail.current.length && i>=0){
+      if(trail.current.at(-1)!==i)trail.current.push(i)
+      setStraight(e.shiftKey)
+    }
     const pen = drag.current
     if(pen)clearHover()
     else {
@@ -433,6 +526,7 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
   }
 
   function finish(e:PointerEvent<HTMLCanvasElement>) {
+    trail.current=[]
     if (pan.current?.id===e.pointerId) pan.current=null
     if(cursor.current)point(position(cursor.current))
     const pen = drag.current
@@ -449,35 +543,13 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
     output.toBlob(blob => blob ? download(blob,'png') : report('图片导出失败'))
   }
 
-  async function exportSave(source:Save,overwrite=false) {
-    if (exporting) return
-    setExporting(true)
-    try {
-      if (overwrite) {
-        const handle = originalFile.current ?? await pickSave()
-        if (handle.name!==source.name) throw Error('请选择打开时的原文件 '+source.name)
-        const writable = handle as FileSystemFileHandle & {requestPermission?:(opts:object)=>Promise<PermissionState>}
-        if (writable.requestPermission && await writable.requestPermission({mode:'readwrite'})!=='granted') throw Error('未获得写入权限')
-        report('正在覆盖并校验存档…')
-        await source.overwrite(handle,await source.encode(map.cells,defaults,map.parameters,{cycle,entities,geysers}))
-        originalFile.current = handle
-        report('已覆盖并校验 '+handle.name+(currentMap.current!==map?'（后续修改尚未保存）':''))
-        return
-      }
-      const picker = (window as Window & {showDirectoryPicker?:(opts:object)=>Promise<FileSystemDirectoryHandle>}).showDirectoryPicker
-      if (!picker) throw Error('当前环境不支持选择保存目录')
-      const directory = await picker.call(window,{mode:'readwrite',id:'oni-save'})
-      report('正在保存并校验副本…')
-      const blob = await source.encode(map.cells,defaults,map.parameters,{cycle,entities,geysers})
-      const name = await writeSaveCopy(directory,source.name,blob)
-      report('已校验，请在游戏中加载 '+directory.name+'/'+name+(currentMap.current!==map?'（后续修改尚未保存）':''))
-    } catch(error) {
-      report((error as Error).name==='AbortError'?'保存已取消，未确认写入':'导出失败 · '+(error as Error).message)
-    } finally { setExporting(false) }
-  }
-
-  const saveActions = {exporting,name:save.name,needsFile:!originalFile.current,write:(overwrite:boolean)=>void exportSave(save,overwrite)}
-  const saveButtons = <SaveActions {...saveActions}/>
+  const saveButtons = <>
+    {(undo || redo) && <>
+      <button aria-label="撤销" data-tip="撤销 (Ctrl+Z)" disabled={!undo} onClick={undo}><Undo2/></button>
+      <button aria-label="重做" data-tip="重做 (Ctrl+Y)" disabled={!redo} onClick={redo}><Redo2/></button>
+    </>}
+    <SaveActions {...saveActions}/>
+  </>
 
   function details(source:Save,i:number) {
     const current = source.inspect(i)
@@ -498,10 +570,6 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
         log(`喷发数据：相对原档修改了 ${next.size} 处，请保存后在游戏中加载`)
       }}}/> : <Overview save={save} map={map} commit={commit}
       cycle={cycle} changeCycle={editCycle} log={log} actions={<>
-    {maps.length>1 && <>
-      <button aria-label="撤销" data-tip="撤销" disabled={!index} onClick={()=>select(index-1)}><Undo2/></button>
-      <button aria-label="重做" data-tip="重做" disabled={index===maps.length-1} onClick={()=>select(index+1)}><Redo2/></button>
-    </>}
     {openButton}
     <button onClick={openTerrain}><Pencil/>编辑地形</button>
     {saveButtons}
@@ -510,10 +578,21 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
 
   const host = target?.ownerDocument.defaultView
   useEffect(()=>{
-    if(!host || !active)return
+    if(!host)return
+    function shift(e:KeyboardEvent){
+      if(e.key==='Shift' && trail.current.length)setStraight(e.shiftKey)
+    }
     function shortcut(e:KeyboardEvent){
       if(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.isComposing || e.defaultPrevented)return
       if((e.target as Element)?.closest?.('input,textarea,select,[contenteditable],dialog,header,.map-choices'))return
+      if(e.code==='KeyO' && rotation){
+        e.preventDefault()
+        if(!e.repeat)rotate(current=>rotation==='R360'?(current+1)%4:
+          current?0:rotation==='FlipH'?5:rotation==='FlipV'?6:1)
+        return
+      }
+      if(e.key==='Escape'){cancelTool();return}
+      if(!active)return
       if(e.code==='Space'){
         if((e.target as Element)?.closest?.('button:not(.terrain-playback button)'))return
         e.preventDefault()
@@ -523,8 +602,14 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
       }
     }
     host.addEventListener('keydown',shortcut)
-    return ()=>host.removeEventListener('keydown',shortcut)
-  },[host,active])
+    host.addEventListener('keydown',shift)
+    host.addEventListener('keyup',shift)
+    return ()=>{
+      host.removeEventListener('keydown',shortcut)
+      host.removeEventListener('keydown',shift)
+      host.removeEventListener('keyup',shift)
+    }
+  },[host,active,rotation])
   const help = useRef<HTMLDialogElement>(null)
   const [frame,setFrame] = useState({maximized:false,pinned:false})
   useEffect(()=>{
@@ -547,8 +632,8 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
       {text:'关闭窗口',action:()=>host?.close()}
     ],
     编辑:[
-      {text:'撤销',shortcut:'Ctrl+Z',action:index?()=>select(index-1):undefined},
-      {text:'重做',shortcut:'Ctrl+Y',action:index<maps.length-1?()=>select(index+1):undefined}
+      {text:'撤销',shortcut:'Ctrl+Z',action:undo},
+      {text:'重做',shortcut:'Ctrl+Y',action:redo}
     ],
     视图:[
       {text:'定位打印舱',action:active?.pod?focusPod:undefined},
@@ -567,10 +652,10 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
       <div className="terrain-row terrain-tools">
           {(Object.keys(tools) as Tool[]).map(name => {
             const Icon = tools[name]
-            return <button key={name} aria-pressed={tool===name} onClick={() => setTool(name)}><Icon/>{name}</button>
+            return <button key={name} aria-pressed={!building && tool===name} onClick={() => setTool(name)}><Icon/>{name}</button>
           })}
-          <button aria-label="撤销" disabled={!index} onClick={() => select(index-1)}><Undo2/></button>
-          <button aria-label="重做" disabled={index===maps.length-1} onClick={() => select(index+1)}><Redo2/></button>
+          <button aria-label="撤销" disabled={!undo} onClick={undo}><Undo2/></button>
+          <button aria-label="重做" disabled={!redo} onClick={redo}><Redo2/></button>
           <span/>
           <div className="terrain-playback" role="group" aria-label="动效预览" data-tip={active?'空格播放或暂停 · 1 / 2 / 3 切换速度':'纹理视图加载后可播放动效'}>
             <button disabled={!active} aria-label={active && playing?'暂停动效':'播放动效'} onClick={()=>setPlaying(!playing)}>
@@ -579,20 +664,46 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
             {[1,2,3].map(rate=><button key={rate} disabled={!active} aria-pressed={speed===rate && !!active}
               onClick={()=>{setSpeed(rate);setPlaying(true)}}>{rate}×</button>)}
           </div>
+          <div className="terrain-view-controls" role="group" aria-label="画布视图">
+            <button disabled={!!error} aria-pressed={textures && !error} onClick={()=>setTextures(!textures)}>纹理</button>
+            <button aria-label="显示网格" aria-pressed={grid} onClick={() => toggle(!grid)}><Grid2x2/></button>
+            <button aria-label="缩小" disabled={size<=1} onClick={() => scale((size-1)/fit)}><Minus/></button>
+            <button onClick={() => scale(1)}>适应窗口</button>
+            <button aria-label="放大" disabled={size>=48} onClick={() => scale((size+1)/fit)}><Plus/></button>
+          </div>
           <span/>
           <button disabled={loading} onClick={exportImage}><ImageDown/>导出 PNG</button>
           <SaveActions {...saveActions} separate/>
       </div>
-      <div className="terrain-body">
+      <div className="terrain-body canvas-wide">
         <div className="terrain-board">
         <div className="terrain-stage">
         <div className="terrain-view" ref={viewport}>
           <div className="terrain-world" style={{width:map.width*size,height:map.height*size}}>
           <canvas key={error} ref={canvas} aria-label="地形画布" onContextMenu={e => e.preventDefault()}
             onPointerDown={start} onPointerMove={move} onPointerLeave={clearHover}
-            onPointerUp={e=>{if(e.currentTarget.matches(':hover'))cursor.current={clientX:e.clientX,clientY:e.clientY}}}
+            onPointerUp={e=>{
+              const origin=pan.current
+              if(origin?.id===e.pointerId && origin.right && !origin.moved && e.button===2 &&
+                 Math.hypot(e.clientX-origin.x,e.clientY-origin.y)<4)cancelTool()
+              if(building && trail.current.length && e.button===0){
+                const batch=plan(position(e),e.shiftKey)
+                trail.current=[]
+                if(!batch.length)return
+                const placeable=batch.filter(item=>allowed(item))
+                if(!placeable.length){setTerrainStatus('无法建造，需在空闲区域内放置');return}
+                commit({...map,buildings:[...map.buildings??[],...placeable]})
+              }
+              if(e.currentTarget.matches(':hover'))cursor.current={clientX:e.clientX,clientY:e.clientY}}}
             onLostPointerCapture={finish}/>
-          {!loading && cellObjects && hover>=0 && hover<map.cells.length &&
+          {map.buildings?.map(item=>!active?.hasArtwork(item.tag) && <Blueprint key={item.i} item={item} size={size} width={map.width}/>)}
+          {building && size>=5 && <div className="plan-grid" style={{backgroundSize:size+'px '+size+'px'}}/>}
+          {tool==='填充' && !building && !loading && hover>=0 && hover<map.cells.length &&
+            map.cells[hover]!==ids.length && map.cells[hover]!==material &&
+            <FillPreview map={map} start={hover} value={material}/>}
+          {previews.map(item=><Blueprint key={'ghost'+item.i} item={item} size={size} width={map.width}
+            rendered={active?.hasArtwork(item.tag)} preview={blockedPreviews.has(item)?'invalid':'valid'}/>)}
+          {!building && !loading && cellObjects && hover>=0 && hover<map.cells.length &&
             <CellInspector save={save} map={map} i={hover} size={size} objects={cellObjects}/>}
           {save.cluster.planets.map((planet,index)=>{
             if (!planet.width || !planet.height) return null
@@ -606,29 +717,46 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
           })}
           </div>
         </div>
-        <BuildCategories/>
+        <BuildCategories selected={category} open={menuOpen} select={chooseCategory}
+          building={building} element={element} change={id=>{setElement(id);openMenu(false)}}
+          place={placeBuilding}/>
+        {building && hover>=0 && cursor.current && <div className="plan-tip" style={{
+          left:Math.max(4,Math.min(cursor.current.clientX-(viewport.current?.getBoundingClientRect().left??0)+16,(viewport.current?.clientWidth??0)-190)),
+          top:Math.max(4,Math.min(cursor.current.clientY-(viewport.current?.getBoundingClientRect().top??0)+18,(viewport.current?.clientHeight??0)-(rotation?115:96)))}}>
+          <b>建造{spec(building).name} × {previews.length-blockedPreviews.size}</b>
+          {rotation && <div>O {rotation==='FlipH'?'水平翻转':rotation==='FlipV'?'垂直翻转':'旋转'}　{['默认','90°','180°','270°','','已翻转','已翻转'][orientation]}</div>}
+          <div>拖动建造　Shift 锁直线</div>
+          {blockedPreviews.size>0 && <div style={{color:'#ff918a'}}>将跳过 {blockedPreviews.size} 个红色位置</div>}
+          <div style={{color:'#efca73'}}>材料 · {saveMaterials[ids.indexOf(element)][0]}</div>
+        </div>}
+        <div className="material-dock" ref={materialDock}>
+          <button className="material-trigger" aria-expanded={paletteOpen} aria-label="地形材料"
+            onClick={()=>{search('');showPalette(!paletteOpen)}}>
+            <ElementIcon id={ids[material]} color={materials[material][1]}/>
+            <span>地形材料<small>{materials[material][0]}</small></span><ChevronDown size={15}/>
+          </button>
+          {paletteOpen && <div className="material-popup">
+            <div className="plan-heading">地形材料<button aria-label="关闭地形材料" onClick={()=>showPalette(false)}><X size={15}/></button></div>
+            <div className="plan-find"><Search size={15}/><input autoFocus type="search" placeholder="搜索材料" aria-label="搜索地形材料"
+              value={filter} onChange={e=>search(e.target.value)}/></div>
+            <div className="terrain-palette" key={filter}>
+              {materials.map(([name,color],i) => i<ids.length && name.includes(filter.trim()) && <button key={i} data-tip={name} aria-pressed={material===i}
+                onClick={()=>{choose(i);setTool(tool==='填充'?'填充':'画笔');showPalette(false)}}>
+                <ElementIcon id={ids[i]} color={color}/><span>{name}</span>
+              </button>)}
+            </div>
+          </div>}
         </div>
-        <div className="terrain-row">
-          {map.width} × {map.height}
-          <span>{hover>=0 && hover<map.cells.length && `X ${hover%map.width}  Y ${map.height-1-Math.floor(hover/map.width)} · ${materials[map.cells[hover]][0]}${details(save,hover)}`}</span>
-          <button disabled={!!error} aria-pressed={textures && !error} onClick={()=>setTextures(!textures)}>纹理</button>
-          <button aria-label="显示网格" aria-pressed={grid} onClick={() => toggle(!grid)}><Grid2x2/></button>
-          <button aria-label="缩小" disabled={size<=1} onClick={() => scale((size-1)/fit)}><Minus/></button>
-          <button onClick={() => scale(1)}>适应窗口</button>
-          <button aria-label="放大" disabled={size>=48} onClick={() => scale((size+1)/fit)}><Plus/></button>
         </div>
-      </div>
-      <div className="terrain-palette">
-        <strong>地形材料</strong>
-        <input placeholder="搜索材料" value={filter} onChange={e=>search(e.target.value)}/>
-        {materials.map(([name,color],i) => (i<ids.length && name.includes(filter.trim())) && <button key={i} data-tip={name} aria-pressed={material===i}
-          onClick={() => {choose(i); if(tool!=='填充') setTool('画笔')}}>
-          <ElementIcon id={ids[i]} color={color}/><span>{name}</span>
-        </button>)}
       </div>
     </div>
     </div>
-      <div className="terrain-row statusbar"><span role="status">{message || status}</span>滚轮缩放 · 中键平移 · 左键绘制 · 右键擦除</div>
+      <div className="terrain-row statusbar">
+        <span className="terrain-cell-readout">{map.width} × {map.height}{hover>=0 && hover<map.cells.length &&
+          ` · X ${hover%map.width}  Y ${map.height-1-Math.floor(hover/map.width)} · ${materials[map.cells[hover]][0]}${details(save,hover)}`}</span>
+        <span className="terrain-status-message" role="status">{message || status}</span>
+        <span className="terrain-help">{building?'左键建造 · Shift 锁直线 · 右拖平移 · 右击取消':'滚轮缩放 · 右键或中键拖动 · 右击取消'}</span>
+      </div>
     <dialog className="map-overwrite" ref={help} aria-label="地形编辑说明">
       <h2>地形编辑说明</h2>
       <p>在右侧选择材料，按住左键绘制，按住右键擦除。填充会替换相连的同种材料，取样可吸取画布上的材料。</p>
@@ -642,6 +770,50 @@ function Board({save,tab,openButton,log}:{save:Save,tab:MapTab,openButton:React.
 
 
 const biomes='冰原 水晶洞穴 泥沼 砂岩 腐蚀丛林 岩浆核心 原油区 太空 海洋 铁锈 森林 放射区 沼泽 荒地 火箭内部 金属区 荒芜区 哞星 冰洞 胡萝卜矿区 糖木林 史前花园 猛禽区 史前湿地 海带林 珊瑚礁 深渊 海滩'.split(' ')
+
+function FillPreview({map,start,value}:{map:Terrain,start:number,value:number}){
+  const layer=useRef<HTMLCanvasElement>(null)
+  const outline=useRef<SVGPathElement>(null)
+  const cache=useRef<{source:number[],width:number,result:number[]}|null>(null)
+  useLayoutEffect(()=>{
+    const {cells,width,height}=map
+    const previous=cache.current
+    // Hovering another cell in the same connected region needs no repaint.
+    if(previous?.source===cells && previous.width===width && previous.result[start]!==cells[start])return
+    const ctx=layer.current?.getContext('2d')
+    if(!ctx)return
+    const result=cells.slice()
+    fill({...map,cells:result},start,value)
+    const mask=ctx.createImageData(width,height)
+    const edges:string[]=[]
+    const outside=(i:number)=>result[i]===cells[i]
+    for(let i=0;i<cells.length;i++){
+      if(result[i]===cells[i])continue
+      const x=i%width, y=Math.floor(i/width)
+      if(y===0 || outside(i-width))edges.push(`M${x} ${y}h1`)
+      if(y===height-1 || outside(i+width))edges.push(`M${x} ${y+1}h1`)
+      if(x===0 || outside(i-1))edges.push(`M${x} ${y}v1`)
+      if(x===width-1 || outside(i+1))edges.push(`M${x+1} ${y}v1`)
+      const offset=i*4
+      mask.data[offset]=40
+      mask.data[offset+1]=215
+      mask.data[offset+2]=255
+      mask.data[offset+3]=115
+    }
+    ctx.putImageData(mask,0,0)
+    outline.current?.setAttribute('d',edges.join(''))
+    cache.current={source:cells,width,result}
+  },[map,start,value])
+  return <>
+    <canvas aria-hidden="true" ref={layer} width={map.width} height={map.height}
+      style={{inset:0,width:'100%',height:'100%',pointerEvents:'none',imageRendering:'pixelated'}}/>
+    <svg aria-hidden="true" viewBox={`0 0 ${map.width} ${map.height}`} preserveAspectRatio="none"
+      style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>
+      <path ref={outline} fill="none" stroke="#79efff" strokeWidth={2} strokeLinecap="square"
+        vectorEffect="non-scaling-stroke"/>
+    </svg>
+  </>
+}
 
 function CellInspector({save,map,i,size,objects}:{save:Save,map:Terrain,i:number,size:number,objects:ReturnType<typeof indexCellObjects>}){
   const frame=useRef<HTMLDivElement>(null)
@@ -700,265 +872,4 @@ function CellInspector({save,map,i,size,objects}:{save:Save,map:Terrain,i:number
       </div>
     </div>
   </>
-}
-
-const phases:Record<string,string> = {solid:'固体',liquid:'液体',gas:'气体',vacuum:'真空',unknown:'未识别'}
-const colors:Record<string,string> = {solid:'#b79877',liquid:'#50b5ec',gas:'#77c7a0',vacuum:'#80899d',unknown:'#bb8acf'}
-const bands = ['< −50','−50 ~ 0','0 ~ 25','25 ~ 50','50 ~ 100','100 ~ 500','≥ 500']
-const heat = ['#7798eb','#53bcec','#54c8b1','#95c975','#e4bb53','#ef904d','#ee6e67']
-const number = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2})
-const fmt = (n:number)=>Number.isFinite(n)?number.format(n):'—'
-const pct = (n:number)=>n>0 && n<0.0001?'<0.01%':fmt(n*100)+'%'
-
-function values(save:Save,map:Terrain,i:number,cell:ReturnType<Save['inspect']>) {
-  const [t,m] = map.cells[i]===save.map.cells[i] ? [cell.temperature,cell.mass] : defaults(map.cells[i])
-  const temp = map.parameters?.temperature?.[i] ?? NaN
-  const mass = map.parameters?.mass?.[i] ?? NaN
-  return [Number.isNaN(temp)?t:temp,Number.isNaN(mass)?m:mass]
-}
-
-function summarize(save:Save,map:Terrain) {
-  const groups = new Map<number,{id:number,name:string,color:string,phase:string,indices:number[],mass:number,
-    sum:number,samples:number,low:number,high:number,minMass:number,maxMass:number,bins:number[]}>()
-  const bins = bands.map(()=>0)
-  let changed = 0
-  map.cells.forEach((index,i)=>{
-    const cell = save.inspect(i)
-    const id = ids[index] ?? cell.id
-    let row = groups.get(id)
-    if (!row) {
-      const [name,color] = saveMaterials[index]
-      row = {id,name:palette[index]?name:name+' '+id,color,phase:String(palette[index]?.[3]??'unknown'),
-        indices:[],mass:0,sum:0,samples:0,low:Infinity,high:-Infinity,minMass:Infinity,maxMass:-Infinity,bins:bands.map(()=>0)}
-      groups.set(id,row)
-    }
-    const [k,kg] = values(save,map,i,cell)
-    if (index!==save.map.cells[i] || !Object.is(k,cell.temperature) || !Object.is(kg,cell.mass)) changed++
-    row.indices.push(i)
-    if (Number.isFinite(kg)) {
-      row.mass+=kg
-      row.minMass=Math.min(row.minMass,kg)
-      row.maxMass=Math.max(row.maxMass,kg)
-    }
-    if (kg>0 && Number.isFinite(k)) {
-      const c = k-273.15
-      row.sum+=c
-      row.samples++
-      row.low=Math.min(row.low,c)
-      row.high=Math.max(row.high,c)
-      const bin = c< -50?0:c<0?1:c<25?2:c<50?3:c<100?4:c<500?5:6
-      bins[bin]++
-      row.bins[bin]++
-    }
-  })
-  const rows = Array.from(groups.values(),row=>({...row,count:row.indices.length,average:row.samples?row.sum/row.samples:-Infinity}))
-  return {rows,bins,changed}
-}
-type Resource = ReturnType<typeof summarize>['rows'][number]
-
-// Native <select> popups follow the OS theme in WebView2, so the page uses the app's own menu.
-function Choice<T extends string>({label,value,options,change}:{
-  label:string; value:T; options:{value:T,label:string}[]; change:(value:T)=>void
-}) {
-  const {panel,show,trigger,popup,dismiss,navigate} = usePopup()
-  const current = options.find(item=>item.value===value)?.label ?? ''
-  return <>
-    <button ref={trigger} className="map-choice" aria-label={label+'：'+current} aria-haspopup="menu" aria-expanded={!!panel}
-      onClick={()=>show(panel?null:'list')}
-      onKeyDown={event=>{
-        if(event.key==='ArrowDown'||event.key==='ArrowUp'){
-          event.preventDefault()
-          show('list')
-        }
-      }}>
-      <span>{current}</span><ChevronDown/>
-    </button>
-    {panel && createPortal(<div ref={popup} className="color-popover color-list map-choices" role="menu"
-      aria-label={label} onKeyDown={navigate}>
-      {options.map(option=><button key={option.value} role="menuitemradio" aria-checked={option.value===value}
-        onClick={()=>{change(option.value);dismiss()}}>
-        {option.label}{option.value===value&&<Check/>}
-      </button>)}
-    </div>,document.body)}
-  </>
-}
-
-
-function Parameters({row,apply}:{row:Resource,apply:(patch:{mass?:number,temperature?:number})=>void}) {
-  const [mass,setMass] = useState('')
-  const [temp,setTemp] = useState('')
-  const valid = (mass!=='' || temp!=='') && (mass==='' || Math.fround(+mass)>0 && Number.isFinite(Math.fround(+mass))) &&
-    (temp==='' || Number(temp)>=-273.15 && Number.isFinite(Math.fround(+temp+273.15)))
-  return <form className="resource-detail" onSubmit={e=>{
-    e.preventDefault()
-    if (!valid) return
-    apply({mass:mass===''?undefined:+mass,temperature:temp===''?undefined:+temp+273.15})
-    setMass('')
-    setTemp('')
-  }}>
-    <h2><ElementIcon id={row.id} color={row.color}/>{row.name}<small>{phases[row.phase]}</small></h2>
-    <div>每格平均质量<b>{fmt(row.mass/row.count)} kg</b></div>
-    <div>质量范围<b>{fmt(row.minMass)} ~ {fmt(row.maxMass)} kg</b></div>
-    <div>温度范围<b>{row.samples?fmt(row.low)+' ~ '+fmt(row.high)+' °C':'—'}</b></div>
-    {row.phase==='vacuum'||row.phase==='unknown' ? <p>此元素仅供查看</p> : <>
-      <h3>全图批量设置 · {fmt(row.count)} 格</h3>
-      <label>每格质量 (kg)<input type="number" step="any" min="0" placeholder="保持原值" value={mass} onChange={e=>setMass(e.target.value)}/></label>
-      <label>温度 (°C)<input type="number" step="any" min="-273.15" placeholder="保持原值" value={temp} onChange={e=>setTemp(e.target.value)}/></label>
-      <p>{mass && valid?'修改后总质量 '+fmt(+mass*row.count)+' kg':'留空保留原值，质量必须大于 0。'}</p>
-      <button className="accent" disabled={!valid}>应用到 {fmt(row.count)} 格</button>
-    </>}
-  </form>
-}
-
-function SaveActions({exporting,name,needsFile,write,separate=false}:{
-  exporting:boolean,name:string,needsFile:boolean,write:(overwrite:boolean)=>void,separate?:boolean
-}) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const {panel,show,trigger,popup,dismiss,navigate} = usePopup()
-  return <>
-    {separate ? <>
-      <button disabled={exporting} onClick={()=>write(false)}><Save/>保存副本</button>
-      <button className="accent" disabled={exporting} onClick={()=>dialog.current?.showModal()}><Save/>覆盖保存</button>
-    </> : <>
-      <button ref={trigger} className="accent" disabled={exporting} aria-haspopup="menu" aria-expanded={!!panel}
-        onClick={()=>show(panel?null:'list')}><Save/>保存<ChevronDown/></button>
-      {panel && createPortal(<div ref={popup} className="color-popover color-list map-choices" role="menu" aria-label="保存存档" onKeyDown={navigate}>
-        <button role="menuitem" onClick={()=>{dismiss();write(false)}}>保存副本</button>
-        <button role="menuitem" onClick={()=>{dismiss();dialog.current?.showModal()}}>覆盖保存</button>
-      </div>,document.body)}
-    </>}
-    <dialog ref={dialog} className="map-overwrite" aria-labelledby="overwrite-title" aria-describedby="overwrite-detail" onKeyDown={e=>e.stopPropagation()}>
-      <h2 id="overwrite-title"><TriangleAlert aria-hidden="true"/>确认覆盖存档？</h2>
-      <div id="overwrite-detail">
-        <strong>{name}</strong>
-        原文件将被替换，系统不会自动备份。{needsFile && '请在下一步选择原文件。'}
-      </div>
-      <div className="map-overwrite-actions">
-        <button onClick={()=>dialog.current?.close()}>取消</button>
-        <button className="accent" disabled={exporting} onClick={()=>{dialog.current?.close();write(true)}}>确认覆盖</button>
-      </div>
-    </dialog>
-  </>
-}
-
-function Overview({save,map,commit,cycle,changeCycle,actions,log}:{
-  save:Save,map:Terrain,commit:(map:Terrain)=>void,cycle?:number,changeCycle:(value:string)=>void,
-  actions:React.ReactNode,log:(message:string)=>void}) {
-  const [query,search] = useState('')
-  const [phase,filter] = useState('')
-  const [selected,pick] = useState<number>()
-  const [bin,focusBand] = useState<number>()
-  const [sort,order] = useState<'mass'|'count'|'average'>('mass')
-  const {info} = save
-  const {rows,bins,changed} = useMemo(()=>summarize(save,map),[map,save])
-  const previousMap = useRef(map)
-  const initialCycle = useRef(cycle)
-  useEffect(()=>{
-    if (previousMap.current===map) return
-    previousMap.current = map
-    log(changed ? '与打开时相比已修改 '+fmt(changed)+' 格' : '地图已恢复到打开时的状态')
-  },[map,changed,log])
-  const visible = rows.filter(r=>(!phase || phase===r.phase) && r.name.toLowerCase().includes(query.trim().toLowerCase()) &&
-    (bin===undefined || r.bins[bin]>0)).sort((a,b)=>b[sort]-a[sort] || b.count-a.count)
-  const current = visible.find(r=>r.id===selected) ?? visible[0]
-  let end = 0
-  const shares = Object.keys(phases).map(key=>{
-    const count = rows.reduce((n,r)=>r.phase===key?n+r.count:n,0)
-    const start = end
-    end+=count/map.cells.length*100
-    return {key,count,stop:colors[key]+' '+start+'% '+end+'%'}
-  }).filter(s=>s.count)
-  return <div className="map-data">
-    <div className="terrain-row">
-      <h2>{info.name || save.name}</h2>
-      <span data-tip={info.cluster}>{save.name} · {info.cluster || '未知星群'}</span>
-      {actions}
-    </div>
-    <dl>
-      <div><dt>周期</dt><dd>
-        <input className="cycle" type="number" inputMode="numeric" min="0" step="1" aria-label="周期"
-          data-tip="另存或覆盖时写入存档摘要和游戏时钟" placeholder="—"
-          value={cycle ?? ''} onChange={e=>changeCycle(e.target.value)}
-          onFocus={()=>{initialCycle.current=cycle}}
-          onBlur={()=>{
-            if (cycle!==initialCycle.current) log(cycle===undefined ? '保留原存档周期' : `周期 ${(initialCycle.current ?? info.cycles) ?? '—'} → ${cycle}`)
-          }}/>
-      </dd></div>
-      {Object.entries({'复制人':info.duplicants??'—','地图尺寸':map.width+' × '+map.height,
-        '总格数':fmt(map.cells.length),'元素种类':rows.length}).map(([label,value])=>
-          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl>
-    <div className="resource-charts">
-      <section>
-        <h2>全图构成 <small>按格数</small></h2>
-        <div className="phase-chart">
-          <div className="phase-ring">
-            <span className="phase-fill" aria-hidden="true"
-              style={{background:'conic-gradient('+shares.map(s=>s.stop).join(',')+')'}}/>
-            <span className="phase-cover" aria-hidden="true"/>
-            <b>{rows.length} 种</b>
-          </div>
-          <div>{shares.map(({key,count},index)=><button key={key} aria-pressed={phase===key}
-            style={{animationDelay:140+index*60+'ms'}} onClick={()=>filter(phase===key?'':key)}>
-            <i style={{background:colors[key]}}/>{phases[key]}<span>{fmt(count)}</span><b>{pct(count/map.cells.length)}</b>
-          </button>)}</div>
-        </div>
-      </section>
-      <section>
-        <h2>温度分布 <small>有质量的格子 · °C</small>
-          {bin!==undefined && <button onClick={()=>focusBand(undefined)}>清除筛选</button>}
-        </h2>
-        <div className="heat-chart">{bins.map((n,i)=><button key={i} disabled={!n} aria-pressed={bin===i}
-          data-tip={bands[i]+' °C · '+fmt(n)+' 格，筛选包含该温区的元素'} onClick={()=>focusBand(bin===i?undefined:i)}>
-          <span>{fmt(n)}</span><i style={{background:heat[i],height:n?Math.max(3,n/Math.max(...bins)*75):0,
-            animationDelay:i*45+'ms'}}/>{bands[i]}
-        </button>)}</div>
-      </section>
-    </div>
-    <div className="terrain-row">
-      <h2>地图数据</h2>
-      <span>{visible.length} 种 · {bin===undefined?'全图统计':'含 '+bands[bin]+' °C 的元素 · 全图统计'}</span>
-      <input type="search" aria-label="搜索元素" placeholder="搜索元素" value={query} onChange={e=>search(e.target.value)}/>
-      <Choice label="筛选类型" value={phase} change={filter}
-        options={[{value:'',label:'全部类型'},...Object.entries(phases).map(([value,label])=>({value,label}))]}/>
-      <Choice label="排序" value={sort} change={order}
-        options={[{value:'mass',label:'质量从高到低'},{value:'count',label:'格数从多到少'},{value:'average',label:'温度从高到低'}]}/>
-    </div>
-    <div className="resource-work">
-      <div className="map-table">
-        <table>
-          <thead><tr><th>元素</th><th>类型</th><th>格数</th><th>全图占比</th><th>总质量 (kg)</th><th>均温 (°C)</th></tr></thead>
-          <tbody>{visible.map(row=><tr key={row.id} aria-selected={row===current} onClick={()=>pick(row.id)}>
-            <td><button onClick={()=>pick(row.id)}><ElementIcon id={row.id} color={row.color}/>{row.name}</button></td>
-            <td>{phases[row.phase]}</td><td>{fmt(row.count)}</td>
-            <td>{pct(row.count/map.cells.length)}</td>
-            <td>{fmt(row.mass)}</td><td>{row.samples?row.average.toFixed(1):'—'}</td>
-          </tr>)}</tbody>
-        </table>
-        {!visible.length && <div className="map-empty">没有匹配的元素</div>}
-      </div>
-      {current && <Parameters key={current.id} row={current} apply={patch=>{
-        pick(current.id)
-        focusBand(undefined)
-        commit(changeParameters(map,current.indices,patch))
-      }}/>}
-    </div>
-  </div>
-}
-
-const buildCategories = [
-  ['基地','base'], ['氧气','oxygen'], ['电力','electrical'], ['食物','food'], ['管道','plumbing'],
-  ['通风','ventilation'], ['精炼','refinery'], ['医疗','medical'], ['家具','furniture'], ['站台','misc'],
-  ['实用','utilities'], ['自动化','automation'], ['运输','shipping'], ['火箭','rocketry'], ['辐射','radiation'],
-] as const
-
-function BuildCategories() {
-  const [selected, select] = useState('')
-  return <div className="build-categories" role="group" aria-label="建造分类">
-    {buildCategories.map(([name,icon]) =>
-      <button key={name} aria-pressed={selected===name} data-tip={name}
-        onClick={()=>select(selected===name?'':name)}>
-        <img src={`./build-icons/${icon}.png`} alt="" draggable={false}/>{name}
-      </button>)}
-  </div>
 }

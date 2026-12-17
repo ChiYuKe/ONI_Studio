@@ -10,6 +10,25 @@ internal sealed partial class StudioWindow : StudioFrame
     private const string TextureUrl = ScmlPreview.Prefix + "selected-texture.png";
     private readonly WebView2 browser = new() { Dock = DockStyle.Fill };
     private bool opening;
+    private bool mapDirty;
+    private bool mapWriting;
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (e.Cancel) return;
+        if (mapWriting)
+        {
+            e.Cancel = true;
+            MessageBox.Show(this, "存档正在写入，请在保存结束后退出。", "ONI Studio", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        else if (mapDirty)
+        {
+            e.Cancel = MessageBox.Show(this, "地图编辑有未保存的修改，确定放弃并退出？", "ONI Studio",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+        }
+    }
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -157,6 +176,12 @@ internal sealed partial class StudioWindow : StudioFrame
     {
         if (args.Source != Home) return;
         var command = args.WebMessageAsJson;
+        if (command is "\"mapClean\"" or "\"mapDirty\"" or "\"mapWriting\"")
+        {
+            mapDirty = command == "\"mapDirty\"";
+            mapWriting = command == "\"mapWriting\"";
+            return;
+        }
         if (command.StartsWith("\"terrain-idle:", StringComparison.Ordinal)) return;
         var dropped = command.StartsWith('{') && args.AdditionalObjects != null
             ? args.AdditionalObjects.OfType<CoreWebView2File>().Select(file => file.Path).ToArray()
