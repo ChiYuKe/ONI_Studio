@@ -24,11 +24,9 @@ jobs:
       - name: Install Studio frontend dependencies
         working-directory: ONIStudio/ui
         run: npm ci
-      - name: Build Studio frontend
-        working-directory: ONIStudio/ui
-        run: npm run build
-      - name: Test Studio
-        run: dotnet test ONIStudio.Tests/ONIStudio.Tests.csproj -c Release
+      - name: Verify Studio and run browser regressions
+        shell: pwsh
+        run: ./scripts/verify.ps1
       - name: Publish Studio win-x64
         run: dotnet publish ONIStudio/ONIStudio.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o artifacts/ONIStudio-win-x64
       - name: Check desktop and frontend outputs

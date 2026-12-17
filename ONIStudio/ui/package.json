@@ -4,6 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "lint": "eslint src browser *.mjs --max-warnings 0",
+    "test": "node runTests.mjs",
+    "test:browser": "node live-mcp.test.mjs && node --experimental-strip-types browser/mapSave.test.mjs",
     "build": "tsc && node build.mjs"
   },
   "dependencies": {
@@ -16,6 +19,9 @@
   "devDependencies": {
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "@typescript-eslint/parser": "8.76.0",
+    "eslint": "10.17.0",
+    "playwright-core": "1.66.0",
     "typescript": "5.9.3",
     "vite": "8.4.1"
   }
