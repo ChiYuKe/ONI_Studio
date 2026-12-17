@@ -11,8 +11,12 @@ const backwalls=new Set([
 const backwallWindows=new Set(['facilitybackwallwindow','propgravitaslabwindow','propgravitaslabwindowhorizontal'])
 // Utility networks sit above the backwall but behind buildings, matching
 // Grid.SceneLayer.GasConduits(3) .. LogicWires(13) versus Building(19).
-const networks=new Set(['wire','wirerefined','logicwire','logicribbon','logicwirebridge','logicgateand','logicgatenot',
-  'gasconduit','gasconduitradiant','insulatedgasconduit','liquidconduit','insulatedliquidconduit','solidconduit','solidconduitinbox'])
+const networks=new Set(['wire','wirerefined','highwattagewire','wirerefinedhighwattage','wirerubber',
+  'logicwire','logicribbon','logicwirebridge','logicribbonbridge','logicgateand','logicgatenot',
+  'gasconduit','gasconduitradiant','insulatedgasconduit',
+  'liquidconduit','liquidconduitradiant','insulatedliquidconduit','solidconduit','solidconduitinbox',
+  'wirebridge','wirebridgehighwattage','wirerefinedbridge','wirerefinedbridgehighwattage','wirerubberbridge',
+  'gasconduitbridge','liquidconduitbridge','solidconduitbridge'])
 // Loose ore and debris are drawn above buildings (Grid.SceneLayer.Ore = 23).
 const debris=new Set(['toxicsand','nori','solidcarbondioxide','woodlog','sand','dirt','toxicmud','regolith','katairite','ice',
   'lime','slimemold','solidchlorine','solidnuclearwaste','phosphorite','zincore','polypropylene','igneousrock','uraniumore',
@@ -38,6 +42,8 @@ export function spriteLayer({tag,renderPlant}:Placement){
   if(tag==='glasstile')return 5
   if(tiles[tag])return 1
   if(tag.includes('ladder'))return 2
+  // Travel tubes sit on BuildingFront, above ordinary machines.
+  if(tag==='traveltube'||tag==='traveltubewallbridge')return 3.2
   if(renderPlant)return 2.1+renderPlant.order*.05
   if(staticPlants.has(tag))return 2.1
   if(backBuildings.has(tag))return 2.5

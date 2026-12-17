@@ -64,7 +64,7 @@ export function buildTemplateWorld(template:Template,palette:PaletteRow[]):Templ
     tag:item.id.toLowerCase(),
     x:item.x-originX+.5,
     row:height-(item.y-originY)-1e-6,
-    orientation:0
+    orientation:0,connections:item.connections
   }))
   const world = {zones,types,walls,objects}
   const source = {

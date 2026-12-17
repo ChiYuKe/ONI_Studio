@@ -1,6 +1,7 @@
+import {makeClockSave} from './saveFixture.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { changeParameters, resetPainted, fill, stroke } from './src/terrain.ts'
+import { changeParameters, resetPainted, fill, stroke, buildPath } from './src/terrain.ts'
 import {readScenery} from './src/scenery.ts'
 
 test('scene reads fractional anchors, orientation and biome polygons in top-down coordinates',()=>{
@@ -24,6 +25,24 @@ test('scene reads fractional anchors, orientation and biome polygons in top-down
   assert.deepEqual(scene.pod,{tag:'headquarters',x:2.5,row:.5,orientation:5})
   // Only explicit Space cells get stars, not the unmapped gap to the right.
   assert.deepEqual([...scene.zones],[254,254,255,255,254,254,255,255,17,17,255,255])
+})
+
+test('scenery keeps the utility connection mask saved by KAnimGraphTileVisualizer',()=>{
+  const join=(...parts)=>Buffer.concat(parts)
+  const int=n=>{const b=Buffer.alloc(4); b.writeInt32LE(n); return b}
+  const float=n=>{const b=Buffer.alloc(4); b.writeFloatLE(n); return b}
+  const block=(...parts)=>{const b=join(...parts);return join(int(b.length),b)}
+  const text=s=>block(Buffer.from(s))
+  const list=(count,...parts)=>join(int(join(...parts).length),int(count),...parts)
+  const object=block(float(1.5),float(1),Buffer.alloc(33),int(1),text('KAnimGraphTileVisualizer'),block(int(5)))
+  const data=join(Buffer.alloc(12),int(1),text('Wire'),int(1),object,text('Game'),block(list(0)))
+  const scene=readScenery(data,new Map([
+    ['KAnimGraphTileVisualizer',[{name:'_connections',code:6}]],
+    ['Game',[{name:'worldDetail',code:17}]]
+  ]),4,3)
+  assert.equal(scene.objects.length,1)
+  assert.equal(scene.objects[0].tag,'wire')
+  assert.equal(scene.objects[0].connections,5)
 })
 
 test('fill stops at walls and does not wrap rows', () => {
@@ -110,7 +129,7 @@ test('SIMSAVE preserves border, auxiliary bytes, unknown cells and unrelated sec
   disk = result
   await assert.rejects(source.overwrite(handle,updated),/文件已变更/)
   assert.equal(disk,result)
-  assert.equal(staged,null)
+  assert.equal(staged,updated)
   assert.throws(()=>changeParameters(both,[0],{mass:-1}))
   assert.throws(()=>changeParameters(both,[0],{temperature:Infinity}))
   const painted = resetPainted(both,{...both,cells:[1,2]})
@@ -225,23 +244,7 @@ test('artifact POIs join the starmap while unrelated POI prefabs stay out',()=>{
 })
 
 test('cycle edits reach the summary header and GameClock',async()=>{
-  const int=n=>{const b=Buffer.alloc(4);b.writeInt32LE(n);return b}
-  const text=s=>Buffer.concat([int(Buffer.byteLength(s)),Buffer.from(s)])
-  const block=(...parts)=>{const b=Buffer.concat(parts);return Buffer.concat([int(b.length),b])}
-  const header=Buffer.from(JSON.stringify({numberOfCycles:42,numberOfDuplicants:3,baseName:'Test'}))
-  // One GameClock template, so the field offsets can be derived from the save directory.
-  const names=['frame','time','timeSinceStartOfCycle','cycle','timePlayed']
-  const codes=[6,10,10,6,10]
-  const template=Buffer.concat([text('GameClock'),int(names.length),int(0),
-    ...names.map((name,i)=>Buffer.concat([text(name),Buffer.from([codes[i]])]))])
-  const clock=Buffer.concat([int(7),Buffer.alloc(4),Buffer.alloc(4),int(42),Buffer.alloc(4)])
-  clock.writeFloatLE(262.5,8)
-  const group=Buffer.concat([Buffer.alloc(12),int(1),text('SaveGame'),int(1),
-    block(Buffer.alloc(41),int(1),text('GameClock'),block(clock))])
-  const simLength=29+4*3*36
-  const sim=Buffer.concat([int(5),Buffer.from('world'),Buffer.alloc(7),int(simLength),
-    Buffer.from('SIMSAVE\0'),int(15),int(4),int(3),Buffer.alloc(simLength-20)])
-  const file=Buffer.concat([int(0),int(header.length),int(0),int(0),header,int(1),template,sim,group])
+  const file=makeClockSave()
   const source=await openSave(new Blob([file]),[])
   assert.equal(source.info.cycles,42)
   assert.equal(source.cycleSeconds,262.5)
@@ -270,4 +273,12 @@ test('pedestals read nested artifacts, including unanalysed poses, without consu
   const {objects}=readScenery(data,new Map([['Storage',[{name:'shouldSaveItems',code:3}]],
     ['SpaceArtifact',[{name:'loadCharmed',code:3}]]]),4,4)
   assert.deepEqual(objects.map(o=>o.displayItem),['artifact_okayxray_entombed',undefined,undefined,'artifact_vhs'])
+})
+
+test('building drags follow turns, interpolate gaps and avoid overlapping footprints',()=>{
+  assert.deepEqual(buildPath(10,[21,24,44],24,1,1,false),[21,22,23,24,34,44])
+  assert.deepEqual(buildPath(10,[21],54,1,1,false),[21,32,43,54])
+  assert.deepEqual(buildPath(10,[21,25],45,2,2,false),[21,23,25,45])
+  assert.deepEqual(buildPath(10,[21,24],44,1,1,true),[21,22,23,24])
+  assert.deepEqual(buildPath(10,[21,24],63,1,2,true),[21,41,61])
 })

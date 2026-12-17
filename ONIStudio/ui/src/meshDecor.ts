@@ -28,13 +28,14 @@ function stableNoise(x:number,y:number){
 }
 
 // Input mask: L,R,U,D,UL,UR,DL,DR. Placements use a centre-bottom anchor.
-export function meshDecor(x:number,row:number,mask:number,noise=stableNoise,height=0):number[][] {
+export function meshDecor(x:number,row:number,mask:number,noise=stableNoise,height=0,includeBase=true,baseMask=mask):number[][] {
   const l=mask&1,r=(mask>>1)&1,t=(mask>>2)&1,b=(mask>>3)&1
+  const bl=baseMask&1,br=(baseMask>>1)&1,bt=(baseMask>>2)&1,bb=(baseMask>>3)&1
   const bits=l*16+r*8+t*64+b*2+(mask&16)*8+(mask&32)+((mask&64)>>4)+(mask>>7)
   // Body has 128 px/cell, a 1/4 cell apron, and an 8px gutter on all sides.
-  const u=8+208*(b+2*r)+32*l,v=8+208*(l+2*t)+32*t
-  const w=192-32*(l+r),h=192-32*(t+b)
-  const result=[[u,v,w,h,-.75+.25*l,-1.25+.25*t,w/128,h/128]]
+  const u=8+208*(bb+2*br)+32*bl,v=8+208*(bl+2*bt)+32*bt
+  const w=192-32*(bl+br),h=192-32*(bt+bb)
+  const result=includeBase?[[u,v,w,h,-.75+.25*bl,-1.25+.25*bt,w/128,h/128]]:[]
   for(let i=0;i<rules.length;i++){
     const [required,forbidden,cutoff,...variants]=rules[i]
     if((bits&required)!==required || (bits&forbidden)!==0)continue

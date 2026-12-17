@@ -566,6 +566,7 @@ void main(){
 }`
 
 export const sprite=common+`
+uniform bool planTint;
 uniform sampler2D objectsAtlas;
 uniform sampler2D entityAtlas;
 uniform sampler2D vistaAtlas;
@@ -607,6 +608,10 @@ uniform sampler2D meshAtlas;
 uniform sampler2D podAtlas;
 uniform sampler2D poiDoorAtlas;
 uniform sampler2D artifactAtlas;
+uniform sampler2D metalSpec;
+uniform sampler2D metalNormal;
+uniform vec4 metalRect;
+uniform vec4 camera;
 in vec2 tex;
 flat in float kind;
 void main(){
@@ -621,10 +626,6 @@ void main(){
   else if(kind>=4.)c=texture(meshAtlas,tex);
   else c=texture(objectsAtlas,tex);
   if(kind!=3. && c.a<.015)discard;
-  if(kind==1.){
-    c.rgb=mix(c.rgb,vec3(dot(c.rgb,vec3(.3,.6,.1)))*vec3(1.15,.99,.90),.68);
-    c.rgb*=1.+.40*(1.-smoothstep(.01,.24,fract(pos.y)));
-  }
   if(kind==4. || kind==5.){
     // Mesh and rivets sit in the foreground, with liquid visible through the cutouts.
     c.rgb*=kind==4.?vec3(.68,.56,.50):vec3(.99,.89,.83);
@@ -643,6 +644,26 @@ void main(){
     float alpha=c.a+(1.-c.a)*max(plasma,min(.68,.6*bloom));
     vec3 inner=mix(vec3(.32,.94,1.),vec3(1.),plasma);
     c=vec4(mix(inner,shell,c.a/max(alpha,.001)),alpha);
+  }
+  if(kind==1.){
+    // Klei/TiledBlock's ENABLE_SHINE layer: a world-space normal map sliding
+    // with the camera, camera-rotated screen waves, and the metal specular mask.
+    // Keep a small base term so the punched-plate glints stay readable at rest.
+    vec2 local=(tex-metalRect.xy)/metalRect.zw;
+    float mask=texture(metalSpec,local).a;
+    vec2 world=vec2(pos.x,-pos.y);
+    vec2 eye=vec2(camera.x+camera.z*.5,-(camera.y+camera.w*.5));
+    vec2 n=texture(metalNormal,world*.5*.15384616+(eye+vec2(camera.w*.5*.1))*.05).xy*2.-1.;
+    float angle=(eye.x*2.+eye.y)*.1;
+    vec2 screen=vec2((pos.x-camera.x)/camera.z,(camera.y+camera.w-pos.y)/camera.w);
+    vec2 wave=sin(screen)*2.-1.;
+    vec2 q=vec2(dot(vec2(cos(angle),sin(angle)),wave),dot(vec2(-sin(angle),cos(angle)),wave));
+    c.rgb+=mask*(.25+.75*clamp(dot(q,n),0.,1.));
+  }
+  if(planTint){
+    float hatch=step(.65,fract((gl_FragCoord.x+gl_FragCoord.y)/6.));
+    c.rgb=mix(c.rgb,vec3(.82,.94,1.),.32+.35*hatch);
+    c.a*=.82;
   }
   result=vec4(lines(c.rgb),c.a);
 }`

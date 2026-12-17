@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import test from 'node:test'
-import {foundationCells,tiles} from './src/terrainFoundations.ts'
+import {foundationCells,meshDecorationTiles,tiles} from './src/terrainFoundations.ts'
+import {meshDecor} from './src/meshDecor.ts'
 import {readScenery} from './src/scenery.ts'
 
 const at=(tag,x,y,orientation=0)=>({tag,x:x+.5,row:y+.99,orientation})
@@ -11,6 +13,29 @@ test('POI door and glass tiles exclude only their own cells from natural rock',(
     at('tilepoi',1,5),at('exteriorwall',2,4),at('clam',2,3)),[22,25,30,33,41])
   assert.equal(tiles.insulationtile,'insulated')
   assert.equal(tiles.mouldingtile,'moulding')
+})
+
+test('every mapped tile prefab has its connected atlas and the remaining game tile prefabs are aliased',()=>{
+  const art=JSON.parse(readFileSync(new URL('./public/terrain/index.json',import.meta.url),'utf8'))
+  for(const prefab of ['tile','tilepoi','meshtile','glasstile','carpettile','metaltile','bunkertile','insulationtile',
+    'insulatedtile','mouldingtile','plastictile','woodtile','rubbertile','snowtile','gaspermeablemembrane','rocketwalltile','rocketenvelopewindowtile'])
+    assert.ok(tiles[prefab],`${prefab} has no tile atlas mapping`)
+  assert.equal(tiles.gaspermeablemembrane,'gasmembrane')
+  assert.equal(tiles.rocketenvelopewindowtile,'glass')
+  assert.equal(tiles.rocketwalltile,'rocket_wall_int')
+  for(const name of new Set(Object.values(tiles)))assert.ok(art.objects['tiles_'+name],`tiles_${name} atlas is missing`)
+})
+
+test('gas-permeable membranes connect to mesh tiles for their shared decoration',()=>{
+  assert.ok(meshDecorationTiles.has('meshtile'))
+  assert.ok(meshDecorationTiles.has('gaspermeablemembrane'))
+  const withBase=meshDecor(0,1,0,()=>.9,2,true,0),joinedBase=meshDecor(0,1,0,()=>.9,2,true,1)
+  assert.notDeepEqual(withBase[0],joinedBase[0])
+  assert.deepEqual(withBase.slice(1),joinedBase.slice(1))
+})
+
+test('all block-tile prefabs mask their own cells from the natural rock layer',()=>{
+  assert.deepEqual(covered(at('gaspermeablemembrane',2,3),at('rocketwalltile',4,3),at('rocketenvelopewindowtile',6,3)),[26,28,30])
 })
 
 test('the Gravitas manipulator only masks its four central solid cells',()=>{

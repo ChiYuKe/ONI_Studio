@@ -55,7 +55,11 @@ test('every baked entity has an atlas rect that fits the sheet and a sane anchor
   assert.ok(tags.length > 200, `expected the full sheet, got ${tags.length}`)
   for (const tag of ['toxicsand', 'sand', 'nori', 'coldwheatseed', 'moleegg', 'geysergeneric_hot_po2',
     'geysergeneric_murky_brine', 'wormplant', 'saptree', 'dewpalm', 'crittertrapplant', 'urchin', 'battery',
-    'rotpile', 'propgravitasfirstaidkit', 'fossilrock', 'crownmoulding', 'wire#0', 'wire#15', 'liquidconduit#3']) {
+    'rotpile', 'propgravitasfirstaidkit', 'fossilrock', 'crownmoulding', 'wire#0', 'wire#15', 'liquidconduit#3',
+    'ladder#0', 'ladder#4', 'ladder#8', 'ladder#12', 'ladderfast#15', 'propladder#2', 'firepole#0', 'firepole#12',
+    'highwattagewire#0', 'wirerefinedhighwattage#15', 'wirerubber#7', 'liquidconduitradiant#12', 'traveltube#3',
+    'wirebridge', 'wirebridgehighwattage', 'wirerefinedbridge', 'wirerefinedbridgehighwattage', 'wirerubberbridge',
+    'gasconduitbridge', 'liquidconduitbridge', 'solidconduitbridge']) {
     assert.ok(Array.isArray(art[tag]), `missing ${tag}`)
   }
   for (const tag of tags) {
@@ -76,7 +80,9 @@ test('every baked entity has an atlas rect that fits the sheet and a sane anchor
 
 test('utility networks draw behind machines while ore, debris and eggs stay in front', () => {
   const rank = tag => spriteLayer({tag})
-  for (const tag of ['wire', 'wirerefined', 'logicwire', 'logicribbon', 'gasconduit', 'insulatedliquidconduit', 'solidconduit']) {
+  for (const tag of ['wire', 'wirerefined', 'highwattagewire', 'wirerefinedhighwattage', 'wirerubber',
+    'logicwire', 'logicribbon', 'gasconduit', 'liquidconduitradiant', 'insulatedliquidconduit', 'solidconduit',
+    'wirebridge', 'gasconduitbridge', 'liquidconduitbridge', 'solidconduitbridge']) {
     assert.ok(rank(tag) < rank('generator'), `${tag} must draw under a machine`)
     assert.ok(rank(tag) > rank('propgravitaswall'), `${tag} must draw above a backwall`)
   }

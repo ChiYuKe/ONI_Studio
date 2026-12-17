@@ -11,7 +11,7 @@ export type TemplateMaterial = {
 }
 export type TemplateEntity = {
   id:string; x:number; y:number; group:'建筑'|'实体'|'物品'|'矿物'
-  element?:string; temperature?:number; units?:number; type?:string
+  element?:string; temperature?:number; units?:number; type?:string; connections?:number
 }
 export type Template = {
   name:string
@@ -122,7 +122,8 @@ function readItems(value:YamlValue|undefined, group:TemplateEntity['group']):Tem
     const id = text(data?.id)
     if (!data || !id) continue
     items.push({id,x:number(data.location_x) ?? 0,y:number(data.location_y) ?? 0,group,
-      element:text(data.element),temperature:number(data.temperature),units:number(data.units),type:text(data.type)})
+      element:text(data.element),temperature:number(data.temperature),units:number(data.units),type:text(data.type),
+      connections:number(data.connections)})
   }
   return items
 }

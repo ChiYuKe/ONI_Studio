@@ -94,6 +94,16 @@ PLACED = {
     'logicgateand': ('logic_and', 'off', {'dx': 0.5}),
     'logicgatenot': ('logic_not', 'off', {'dx': 0.5}),
     'logicwirebridge': ('logic_bridge', 'off', {}),
+    # Wire and conduit bridges are ordinary animated buildings with their own
+    # connection ports; the network cells pick their mask from the save.
+    'wirebridge': ('utilityelectricbridge', 'off', {}),
+    'wirebridgehighwattage': ('heavywatttile', 'off', {}),
+    'wirerefinedbridge': ('utilityelectricbridgeconductive', 'off', {}),
+    'wirerefinedbridgehighwattage': ('heavywatttile_conductive', 'off', {}),
+    'wirerubberbridge': ('utilityelectricbridgerubber', 'off', {}),
+    'gasconduitbridge': ('utilitygasbridge', 'off', {}),
+    'liquidconduitbridge': ('utilityliquidbridge', 'off', {}),
+    'solidconduitbridge': ('utilities_conveyorbridge', 'off', {}),
     'solidconduitinbox': ('conveyorin', 'off', {}),
     # The basic battery is the small 1x2 sheet, not the medium one.
     'battery': ('batterysm', 'off', {}),
@@ -104,17 +114,25 @@ PLACED = {
 NETWORKS = {
     'wire': 'utilities_electric',
     'wirerefined': 'utilities_electric_conduct',
+    'highwattagewire': 'utilities_electric_insulated',
+    'wirerefinedhighwattage': 'utilities_electric_conduct_hiwatt',
+    'wirerubber': 'utilities_electric_rubber',
     'logicwire': 'logic_wires',
     'logicribbon': 'logic_ribbon',
     'gasconduit': 'utilities_gas',
     'gasconduitradiant': 'utilities_gas_radiant',
     'insulatedgasconduit': 'utilities_gas_insulated',
     'liquidconduit': 'utilities_liquid',
+    'liquidconduitradiant': 'utilities_liquid_radiant',
     'insulatedliquidconduit': 'utilities_liquid_insulated',
     'solidconduit': 'utilities_conveyor',
+    'traveltube': 'travel_tube',
 }
 MASK_NAMES = [''.join(name for bit, name in ((1, 'L'), (2, 'R'), (4, 'U'), (8, 'D')) if mask & bit) or 'None'
               for mask in range(16)]
+# KAnimHashedString("outline"): the selection-highlight layer inside the refined
+# wire animations. Wire.OnSpawn and LogicWire.OnSpawn hide it, so bake without it.
+OUTLINE = -1694273502
 
 # tag: (kanim, pose, extras)
 #   pose   animation bank to bake
@@ -128,7 +146,23 @@ ENTRIES.update(PLACED)
 # Utility cells are written as "<tag>#<mask>".
 for tag, kanim in NETWORKS.items():
     for mask, pose in enumerate(MASK_NAMES):
-        ENTRIES[f'{tag}#{mask}'] = (kanim, pose, {})
+        ENTRIES[f'{tag}#{mask}'] = (kanim, pose, {'hide': (OUTLINE,)})
+
+# Ladders and fire poles draw a body plus separate cap_top/cap_bottom symbols.
+# AnimTileable hides a cap when the neighbouring cell has the same prefab, so
+# bake all four-neighbour variants and let the renderer select one by its mask.
+CAP_TOP = 1852456520
+CAP_BOTTOM = -1575385480
+END_CAP_BUILDINGS = {
+    'ladder': 'ladder',
+    'ladderfast': 'ladder_plastic',
+    'propladder': 'ladder_poi',
+    'firepole': 'firepole',
+}
+for tag, kanim in END_CAP_BUILDINGS.items():
+    for mask in range(16):
+        hide = tuple(symbol for bit, symbol in ((4, CAP_TOP), (8, CAP_BOTTOM)) if mask & bit)
+        ENTRIES[f'{tag}#{mask}'] = (kanim, 'off', {'hide': hide})
 
 # Existing atlas rows used to verify the placement convention. These are not baked.
 CHECK = {
@@ -205,7 +239,7 @@ def read_pose(stream, pose, frame=0):
     raise ValueError(f'Missing {pose} pose')
 
 
-def render(root, kanim, pose, frame):
+def render(root, kanim, pose, frame, hide=()):
     """Return the cropped artwork and its top-left offset in cells from the anim origin."""
     with (root / f'TextAsset/{kanim}_anim.bytes').open('rb') as f:
         elements = read_pose(f, pose, frame)
@@ -218,7 +252,7 @@ def render(root, kanim, pose, frame):
     drawn = 0
     for symbol, index, _, _, alpha, _, _, _, a, b, c, d, tx, ty, _ in reversed(elements):
         det = a * d - b * c
-        if alpha <= 0 or abs(det) < 1e-8 or (symbol, index) not in lookup:
+        if symbol in hide or alpha <= 0 or abs(det) < 1e-8 or (symbol, index) not in lookup:
             continue
         px, py, w, h, u, v, s, t = lookup[symbol, index]
         part = atlas.crop((int(u * atlas.width), int(v * atlas.height), int(s * atlas.width), int(t * atlas.height)))
@@ -252,7 +286,7 @@ def tinted(image, colour):
 
 def bake(root, spec):
     kanim, pose, extra = spec
-    image, x, y = render(root, kanim, pose, extra.get('frame', 0))
+    image, x, y = render(root, kanim, pose, extra.get('frame', 0), extra.get('hide', ()))
     image = tinted(image, extra.get('tint'))
     return image, [x + extra.get('dx', 0), y, image.width / PIXELS, image.height / PIXELS]
 

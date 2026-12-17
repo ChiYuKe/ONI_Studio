@@ -171,6 +171,19 @@ test('world adapter keeps objects in renderer rows',()=>{
   assert.ok(placed.every(item=>Math.abs(item.row-1)<.001))
 })
 
+test('templates carry utility connection masks into the renderer',()=>{
+  const template=buildTemplate(`cells: []
+buildings:
+- id: Wire
+  location_x: 0
+  location_y: 0
+  connections: 9
+`,palette)
+  assert.equal(template.buildings[0].connections,9)
+  const world=buildTemplateWorld(template,palette)
+  assert.equal(world.source.readWorld().objects[0].connections,9)
+})
+
 test('POI tiles mask rock in their own row including the bottom edge',()=>{
   const template = buildTemplate(sample,palette)
   template.buildings.push({id:'TilePOI',x:-1,y:-1})
