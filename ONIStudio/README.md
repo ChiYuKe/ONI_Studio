@@ -13,13 +13,28 @@ dotnet test ONIStudio.Tests/ONIStudio.Tests.csproj -c Release
 
 构建完成后启动 `ONIStudio/bin/Release/net8.0-windows/ONIStudio.exe`。首次安装或依赖变化时运行 `ci`；修改界面后依次重新构建前端和桌面端。仅调试界面可运行 `npm.cmd --prefix ONIStudio/ui run dev`，本地文件选择和游戏连接需要桌面宿主。
 
+## 地图保存与动画草稿
+
+SCML 动画和 PNG/JSON 工程有未保存的修改时，编辑器每 4 秒检查一次内容变化，并将最新版本写入当前 WebView2 用户配置下的 IndexedDB。每类保留最近 10 个草稿。写入需要时间，异常退出可能丢失最后一次成功写入之后的操作。自动草稿不会覆盖原文件，也不会保存撤销记录。
+
+- 高级模式空白页有记录时显示「恢复动画草稿」。恢复的 SCML 第一次保存会新建工程。PNG/JSON 草稿包含贴图。
+- 地形、建筑、周期、实体和喷泉共用最近 20 步撤销记录。可使用按钮或 Ctrl+Z / Ctrl+Y。在文本编辑框内优先使用输入框的撤销功能。
+- 地图仅在手动保存时写入文件。覆盖保存会检查原件是否发生变化，并在写入后回读校验。不会自动备份，如需保留原件，请选择「保存副本」。
+- 删除或替换 WebView2 用户配置会使动画草稿不可用。重要工程请另行保留副本。
+
+## 一键验证
+
+首次安装或依赖变化后运行 `npm.cmd --prefix ONIStudio/ui ci`。安装 Chrome 后，在仓库根目录运行 `.\scripts\verify.ps1`。脚本执行 ESLint、前端构建、桌面端与解决方案 Release 构建、单元测试、无头浏览器测试、部署文件 SHA-256 比对。默认输出为 `artifacts/verification/tests.trx` 和 `artifacts/verification/verification.json`，可用 `-ReportDirectory` 更改目录。
+
 ## 地形渲染
 
 Studio 直接读取存档中的模拟网格、生态区多边形和建筑位置，用 WebGL 2 绘制地形及合批精灵。前端构建只需要仓库内的 `ui/public/terrain`，不依赖其他项目。显卡不支持 WebGL 2 时，窗口会提示并切换至元素色块视图。
 
 `rock.webp` 收录本地 ONI 素材中的 256 像素方形纹理，`objects.webp` 收录建筑、生物及 StorageNetwork 模组的静态帧。`index.json` 以 SimHash 索引材质，以小写预制体名索引精灵。每个精灵前四项是图集左上角和宽高（像素），后四项是相对存档坐标的偏移和宽高（格）。坐标向下为正。复制人使用通用静态外观，光照和流体为近似显示。
 
-`entities.webp` 与 `entities.json` 补上 `objects.webp` 从未收录的预制体，两者字段格式与 `index.json` 相同，另带 `__size` 记录图集尺寸。内容包括散落的矿石与碎片（按 SubstanceHookup 的元素动画取帧，`idle1`）、种子（`object`）、蛋（`idle`）、食物残渣、化石与装饰线脚、电池、两种喷泉，以及虫果植物、露棕榈、凝胶树和捕虫草。电线、导线、逻辑线、带状线、气体/液体/固体管道的每个格子按四邻掩码取 16 个整格动画之一（左 1、右 2、上 4、下 8，名字按 L、R、U、D 顺序拼接），与游戏 `KAnimGraphTileVisualizer` 一致；未连通的格子用 `None`。图集由 `ui/extractEntities.py` 从导出的游戏工程重新生成：
+砖块连接图集按渲染器的 4×4 状态序存储：列 = 下 + 2×右，行 = 左 + 2×上。木砖、雪砖、橡胶砖、透气膜和火箭墙的图集由 `py -X utf8 ONIStudio/ui/extractTileAtlases.py "<ExportedProject>"` 重排到该顺序。该脚本同时生成金属砖的反光遮罩 `metalSpec.webp` 与法线 `metalNormal.webp`，渲染器按游戏的 `TiledBlock` 反光层叠加高光。
+
+`entities.webp` 与 `entities.json` 补上 `objects.webp` 从未收录的预制体，两者字段格式与 `index.json` 相同，另带 `__size` 记录图集尺寸。内容包括散落的矿石与碎片（按 SubstanceHookup 的元素动画取帧，`idle1`）、种子（`object`）、蛋（`idle`）、食物残渣、化石与装饰线脚、电池、两种喷泉，以及虫果植物、露棕榈、凝胶树和捕虫草。电线（含高压、橡胶）、导线、逻辑线、带状线、气体/液体管道（含辐射、隔热）、固态运输管道和旅行管的每个格子按四邻掩码取 16 个整格动画之一（左 1、右 2、上 4、下 8，名字按 L、R、U、D 顺序拼接），与游戏 `KAnimGraphTileVisualizer` 一致；精炼电线动画里的 `outline` 是选中高亮层，按游戏 `Wire.OnSpawn` 的做法在烘焙时隐藏。存档的 `_connections` 字段决定掩码，缺少该字段时才按同类型邻格推断；未连通的格子用 `None`。电线桥、管道桥、固态运输桥和高瓦桥也属于实体图集。梯子、塑料梯子、POI 梯子和消防滑杆同样按四邻掩码烘焙，连通一侧会隐藏 `AnimTileable` 的 `cap_top`/`cap_bottom` 端盖。图集由 `ui/extractEntities.py` 从导出的游戏工程重新生成：
 
 ```powershell
 py -X utf8 ONIStudio/ui/extractEntities.py E:\Unity\NOI1018\ExportedProject
