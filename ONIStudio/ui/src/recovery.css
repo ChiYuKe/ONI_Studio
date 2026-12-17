@@ -1,0 +1,23 @@
+.recovery-picker {
+  background:var(--panel);
+  color:inherit;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:20px;
+  width:min(540px,90vw);
+  max-height:75vh;
+  overflow:auto;
+}
+.recovery-picker::backdrop { background:#0007 }
+.recovery-picker h2 { margin:0; font-size:16px }
+.recovery-picker p { font-size:13px; margin:12px 0 }
+.recovery-picker button:not(:last-child) {
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:6px;
+}
+.recovery-picker span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.recovery-picker time { flex:none; font-size:12px }
+.recovery-picker button:last-child { margin:14px 0 0 auto; display:block }

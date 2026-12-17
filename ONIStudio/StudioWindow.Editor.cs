@@ -235,6 +235,13 @@ internal sealed partial class StudioWindow
                             if (!view.IsDisposed) core.PostWebMessageAsJson(result);
                             return;
                         }
+                        if (action == "prepareRecovery")
+                        {
+                            // Recovered drafts must never inherit a previous project's write target.
+                            pendingFile = EditorScml.WorkspaceFile.ForImport();
+                            core.PostWebMessageAsJson(JsonSerializer.Serialize(new { recoveryWorkspace = pendingFile.Id }));
+                            return;
+                        }
                         if (action == "scmlReady")
                         {
                             // Keep the prior document bound until its replacement decodes successfully.

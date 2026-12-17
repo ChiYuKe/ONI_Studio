@@ -1,20 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { ChevronDown, ChevronRight, Diamond, Download, Eye, EyeOff, Film, FolderOpen, Layers, Minus, PencilRuler, Plus, RotateCcw, Save, Scan, SlidersHorizontal, Trash2, Undo2, Redo2 } from 'lucide-react'
-import { FilePlus2, ImagePlus, Images, TriangleAlert, X } from 'lucide-react'
+import { Diamond, Download, Eye, EyeOff, FolderOpen, Layers, Minus, PencilRuler, Plus, RotateCcw, Save, Scan, SlidersHorizontal, Trash2, Undo2, Redo2, FilePlus2, ImagePlus, TriangleAlert, X } from 'lucide-react'
 import { addPng, openDraft, scmlDraft, type Atlas, type ScmlDraft } from './NewScml'
+import { RecoveryPicker } from './RecoveryPicker'
+import { useRecoveryDraft } from './useRecoveryDraft'
 import { MotionPreview } from './MotionPreview'
 import { ActorControls, AnchorDialog } from './ActorControls'
 import { Titlebar, native, type Menus } from './Shell'
 import { Canvas, origin, pickLayer, Thumbnail, zoomAt } from './PreviewCanvas'
 import { Timeline } from './Timeline'
-import { originalTiming, type Timing } from './TimingDialog'
+import { originalTiming } from './TimingDialog'
+import { changed, matchesClips, useAnimationHistory, type ClipSnapshot, type Session } from './useAnimationHistory'
 import { preset, useWindowPalette, type Scheme, type Palette } from './appearance'
 import { useTooltips } from './useTooltips'
 import { save, usePreviewExport } from './usePreviewExport'
-import { withPivots, type Pivots, animate, editKey, fromAsset, neutral, readProject, sample, spriteId, writeProject, type Clip, type Pose, type Project } from './keyframes'
-import { SearchField } from './SearchField'
-import { allLayers, dragAxes, moveLayer } from './keyframes'
+import { withPivots, type Pivots, animate, editKey, fromAsset, neutral, readProject, sample, spriteId, writeProject, type Clip, type Pose, type Project, allLayers, dragAxes, moveLayer } from './keyframes'
+import { AnimationList, PivotDialog, SpriteList, type PivotItem } from './AnimationPanels'
 import './editor.css'
 
 type DocumentData = {fromMcp?:boolean; liveRename?:boolean; workspaceId?:string; project:Project; texture:HTMLImageElement; frame:number; selectedLayer?:string; atlas?:Atlas; fresh?:boolean}
@@ -148,6 +149,7 @@ export function AnimationEditor() {
     setSavedPath(undefined)
   }, [])
   const [dirty,mark] = useState(false)
+  const recovery = useRef<ScmlDraft>(undefined)
   const dirtyRef = useRef(false)
   useLayoutEffect(()=>{ dirtyRef.current = dirty },[dirty])
   const [pending,setPending] = useState<DiscardRequest>()
@@ -290,6 +292,11 @@ export function AnimationEditor() {
         if (dirtyRef.current) setPending(data.newDraft)
         else create(data.newDraft)
       }
+      if (data.recoveryWorkspace && recovery.current) {
+        const draft = {...recovery.current,workspaceId:data.recoveryWorkspace,liveRename:false}
+        recovery.current = undefined
+        void show(openDraft(draft,true),'无法读取恢复草稿','已恢复动画草稿，保存时将创建新工程。')
+      }
       if (data.scmlError) {
         setOpening(false)
         report('无法打开 SCML。' + data.scmlError)
@@ -411,6 +418,23 @@ export function AnimationEditor() {
           <p>{native ? '将 .scml 文件拖到这里即可打开工程。' : '打开 PNG 图片或 JSON 工程。'}</p>
           <div className="editor-start-actions">
             {newButton}
+            <RecoveryPicker report={report} restore={async row=>{
+              setOpening(true)
+              try {
+                const text = await row.data.text()
+                if (row.kind==='project') {
+                  await show(decode(readProject(text)).then(doc=>({...doc,fresh:true})),
+                    '无法读取恢复草稿','已恢复动画草稿，请另行保存。')
+                } else {
+                  if (!native) throw Error('请使用桌面版恢复 SCML')
+                  recovery.current = JSON.parse(text)
+                  native.postMessage({Action:'prepareRecovery'})
+                }
+              } catch (error) {
+                setOpening(false)
+                throw error
+              }
+            }}/>
             <button data-tip="打开图片或工程" data-shortcut="Ctrl+O" onClick={open}><FolderOpen/>打开图片或工程</button>
             {native && <button onClick={allowLive}>{attached?'断开 MCP 实时编辑':'允许 MCP 实时编辑'}</button>}
           </div>
@@ -495,325 +519,6 @@ const fields = [
   ['angle','旋转','°',-36000,36000],['scale','缩放','%',1,2000],['opacity','不透明度','%',0,100]
 ] as const
 
-type ClipSnapshot = {current:Clip; timing:Timing}
-type Session = ClipSnapshot & {undo:Clip[]; redo:Clip[]}
-
-function changed(session:Session, current:Clip):Session {
-  return {...session, current, undo:[...session.undo.slice(-79),session.current], redo:[]}
-}
-
-function useRowMenu(menu:{x:number;y:number}|undefined, show:(value:undefined)=>void, popup:React.RefObject<HTMLDivElement|null>) {
-  useLayoutEffect(()=>{
-    if (!menu || !popup.current) return
-    const panel = popup.current
-    panel.style.left = Math.max(4,Math.min(menu.x,innerWidth-panel.offsetWidth-6))+'px'
-    panel.style.top = Math.max(4,Math.min(menu.y,innerHeight-panel.offsetHeight-6))+'px'
-    panel.querySelector('button')?.focus({preventScroll:true})
-    const events = new AbortController()
-    const close = ()=>show(undefined)
-    const outside = (e:Event)=>{if(!panel.contains(e.target as Node)) close()}
-    for (const type of ['pointerdown','focusin','scroll']) document.addEventListener(type,outside,{capture:true,signal:events.signal})
-    for (const type of ['resize','blur']) window.addEventListener(type,close,{signal:events.signal})
-    return ()=>events.abort()
-  },[menu,show,popup])
-}
-
-function AnimationList({name,sessions,saved,active,switchClip,add,rename,paste,removeAnimation,report}:{
-  removeAnimation:(index:number)=>void
-  name:string; sessions:Session[]; saved:Clip[]; active:number; switchClip:(index:number)=>void; add?:()=>void
-  rename:(index:number,value:string)=>boolean; paste:(clips:ClipSnapshot[])=>void; report:(text:string)=>void
-}) {
-  const [expanded,expand] = useState(true)
-  const [editing,edit] = useState<number>()
-  const [menu,show] = useState<{x:number;y:number;index:number}>()
-  const [clipboard,copy] = useState<ClipSnapshot[]>([])
-  const list = useRef<HTMLDivElement>(null)
-  const popup = useRef<HTMLDivElement>(null)
-  const selected = useRef<HTMLButtonElement>(null)
-  const projectRow = -1
-  useLayoutEffect(() => { selected.current?.scrollIntoView({block:'nearest'}) }, [active,expanded,editing])
-  useRowMenu(menu,show,popup)
-  function focusRow(index:number) {
-    list.current?.querySelector<HTMLButtonElement>('[data-row="'+index+'"]')?.focus({preventScroll:true})
-  }
-  function action(command:string,index:number) {
-    show(undefined)
-    if (command==='delete') {
-      if (index===projectRow) return
-      removeAnimation(index)
-      requestAnimationFrame(()=>focusRow(Math.max(0,Math.min(index,sessions.length-2))))
-      return
-    }
-    if (command==='rename') { edit(index); return }
-    if (command==='copy') {
-      copy((index===projectRow ? sessions : [sessions[index]]).map(({current,timing})=>({current,timing})))
-      report(index===projectRow ? '已复制全部动画' : '已复制动画 '+sessions[index].current.bank.name)
-    }
-    if (command==='paste' && clipboard.length) {
-      expand(true)
-      paste(clipboard)
-      requestAnimationFrame(()=>focusRow(sessions.length))
-      return
-    }
-    if (command==='new' && add) {
-      expand(true)
-      add()
-      requestAnimationFrame(()=>focusRow(sessions.length))
-      return
-    }
-    focusRow(index)
-  }
-  function input(index:number,value:string) {
-    return <input className="animation-rename" aria-label={index===projectRow?'工程名称':'动画名称'}
-      maxLength={80} defaultValue={value} ref={el=>{if(el && document.activeElement!==el){el.focus();el.select()}}}
-      onBlur={e=>{
-        if (!e.currentTarget.dataset.done) rename(index,e.currentTarget.value)
-        edit(undefined)
-      }}
-      onKeyDown={e=>{
-        e.stopPropagation()
-        if (e.nativeEvent.isComposing || !['Enter','Escape'].includes(e.key)) return
-        e.preventDefault()
-        if (e.key==='Enter' && !rename(index,e.currentTarget.value)) return e.currentTarget.select()
-        e.currentTarget.dataset.done='true'
-        edit(undefined)
-        requestAnimationFrame(()=>focusRow(index))
-      }}/>
-  }
-  return <div className="editor-animations" ref={list}
-    onContextMenu={e=>{
-      if ((e.target as Element).closest('input')) return
-      e.preventDefault()
-      const row = (e.target as Element).closest<HTMLElement>('[data-row]')
-      const index = Number(row?.dataset.row ?? projectRow)
-      if (index!==projectRow) switchClip(index)
-      show({x:e.clientX,y:e.clientY,index})
-    }}
-    onKeyDown={e=>{
-      if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.shiftKey || e.metaKey) return
-      const row = (e.target as Element).closest<HTMLElement>('[data-row]')
-      const index = menu?.index ?? Number(row?.dataset.row ?? active)
-      if (e.key==='Delete' && !e.ctrlKey) {
-        e.preventDefault()
-        if (!e.repeat && (row || menu)) action('delete',index)
-        return
-      }
-      if (menu && (e.key==='ArrowUp' || e.key==='ArrowDown')) {
-        e.preventDefault()
-        const buttons = Array.from(popup.current!.querySelectorAll<HTMLButtonElement>('button:enabled'))
-        buttons[(buttons.indexOf(document.activeElement as HTMLButtonElement)+(e.key==='ArrowUp'?-1:1)+buttons.length)%buttons.length].focus()
-        return
-      }
-      const command = e.ctrlKey ? ({c:'copy',v:'paste'} as Record<string,string>)[e.key.toLowerCase()]
-        : e.key==='F2' ? 'rename' : menu && e.key==='Escape' ? 'cancel' : undefined
-      if (!command) return
-      e.preventDefault()
-      if (!e.repeat) action(command,index)
-    }}>
-    <h3><Film/>动画列表<small>{sessions.length}</small>
-      {add && <button aria-label="新建动画" onClick={()=>action('new',projectRow)}><Plus/></button>}</h3>
-    <div className="entity-row">
-      <button aria-label={expanded?'折叠工程':'展开工程'} aria-expanded={expanded} onClick={()=>expand(!expanded)}>
-        {expanded ? <ChevronDown/> : <ChevronRight/>}
-      </button>
-      {editing===projectRow ? input(projectRow,name) :
-        <button className="editor-entity" data-row={projectRow} onDoubleClick={()=>action('rename',projectRow)}>
-          <FolderOpen/><strong data-tip={name}>{name}</strong>
-        </button>}
-    </div>
-    {expanded && <section className="stagger" aria-label="动画列表">{sessions.map(({current},index) => editing===index
-      ? <div key={index}>{input(index,current.bank.name)}</div>
-      : <button key={index} ref={index === active ? selected : null} aria-current={index === active}
-        data-row={index} onClick={()=>switchClip(index)} onDoubleClick={()=>action('rename',index)}>
-        <span data-tip={current.bank.name}>{current.bank.name}</span>
-        {!saved.includes(current) && <i aria-label="未保存"/>}
-        <small>{current.bank.frames.length} 帧</small>
-      </button>
-    )}</section>}
-    {menu && <div role="menu" className="popup animation-menu" ref={popup}>
-      <button role="menuitem" onClick={()=>action('rename',menu.index)}>重命名<kbd>F2</kbd></button>
-      <button role="menuitem" onClick={()=>action('copy',menu.index)}>{menu.index===projectRow?'复制全部动画':'复制动画'}<kbd>Ctrl+C</kbd></button>
-      <button role="menuitem" disabled={!clipboard.length} onClick={()=>action('paste',menu.index)}>粘贴动画<kbd>Ctrl+V</kbd></button>
-      {menu.index!==projectRow && <button role="menuitem" disabled={sessions.length===1}
-        onClick={()=>action('delete',menu.index)}>删除动画<kbd>Delete</kbd></button>}
-      {add && <><hr/><button role="menuitem" onClick={()=>action('new',menu.index)}>新建动画</button></>}
-    </div>}
-  </div>
-}
-
-type PivotItem = {id:string; layer:string; label:string; source:number[]}
-
-function PivotDialog({item,texture,initial,apply,cancel}:{
-  item:PivotItem; texture:HTMLImageElement; initial:[number,number]
-  apply:(point:[number,number])=>void; cancel:()=>void
-}) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const [sx,sy,w,h] = item.source
-  const startX = (initial[0]/w+.5).toFixed(6)
-  const startY = (initial[1]/h+.5).toFixed(6)
-  const [x,setX] = useState(startX)
-  const [y,setY] = useState(startY)
-  function select(px:number,py:number) {
-    setX(px.toFixed(6))
-    setY(py.toFixed(6))
-  }
-  useLayoutEffect(()=>{
-    const el = dialog.current!
-    el.showModal()
-    canvas.current!.getContext('2d')!.drawImage(texture,sx,sy,w,h,0,0,w,h)
-    return ()=>el.close()
-  },[texture,sx,sy,w,h])
-  function place(e:React.PointerEvent<HTMLDivElement>) {
-    const box = canvas.current!.getBoundingClientRect()
-    const clamp = (n:number)=>Math.min(1,Math.max(0,n))
-    select(clamp((e.clientX-box.left)/box.width),clamp((e.clientY-box.top)/box.height))
-  }
-  return <dialog ref={dialog} className="discard-dialog pivot-dialog" aria-label="设置锚点" onCancel={cancel}>
-    <form onSubmit={e=>{
-      e.preventDefault()
-      // Preserve the original pixel precision on untouched axes.
-      apply([x===startX ? initial[0] : Number(x)*w-w/2,y===startY ? initial[1] : Number(y)*h-h/2])
-    }}>
-      <div className="discard-heading"><h2>设置锚点</h2><span>{item.label}</span>
-        <button type="button" aria-label="关闭" onClick={cancel}><X size={16}/></button>
-      </div>
-      <div className="pivot-controls">
-        <div className="pivot-fields">
-          <label>Pivot X<input required type="number" step="0.000001" value={x} onChange={e=>setX(e.target.value)}/></label>
-          <label>Pivot Y<input required type="number" step="0.000001" value={y} onChange={e=>setY(e.target.value)}/></label>
-        </div>
-        <div className="pivot-presets" role="group" aria-label="锚点预设">
-          {['左上','上中','右上','左中','居中','右中','左下','下中','右下'].map((name,index)=>{
-            const px = index%3/2, py = Math.floor(index/3)/2
-            return <button key={name} type="button" aria-label={name} data-tip={name}
-              aria-pressed={x!=='' && y!=='' && Number(x)===px && Number(y)===py}
-              onClick={()=>select(px,py)}>
-              <span><i style={{left:px*100+'%',top:py*100+'%'}}/></span>
-            </button>
-          })}
-        </div>
-      </div>
-      <div className="discard-actions">
-        <button type="button" onClick={cancel}>取消</button>
-        <button className="accent" data-tip="应用到所有引用此素材的动画">应用</button>
-      </div>
-      <div className="pivot-preview" onPointerDown={e=>{
-        if (e.button!==0) return
-        e.currentTarget.setPointerCapture(e.pointerId)
-        place(e)
-      }} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)) place(e)}}>
-        <div style={{width:100*w/Math.max(w,h)+'%'}}>
-          <canvas ref={canvas} width={w} height={h}/>
-          <i style={{left:100*Number(x)+'%',top:100*Number(y)+'%'}}/>
-        </div>
-      </div>
-    </form>
-  </dialog>
-}
-
-function collectSprites(clips:Clip[],names:Record<string,string>) {
-  const sprites = new Map<string, {id:string; layer:string; source:number[]}>()
-  for (const {bank} of clips) for (const parts of bank.frames) {
-    for (const {layer:instance,asset,source} of parts) {
-      const layer = asset ?? instance
-      const id = spriteId(layer,source)
-      if (!sprites.has(id)) sprites.set(id,{id,layer,source})
-    }
-  }
-  const counts = new Map<string,number>()
-  for (const {layer} of sprites.values()) counts.set(layer,(counts.get(layer) ?? 0)+1)
-  const variants = new Map<string,number>()
-  return [...sprites.values()].map(sprite => {
-    const {layer} = sprite
-    const number = (variants.get(layer) ?? 0)+1
-    variants.set(layer,number)
-    const original = counts.get(layer) === 1 ? layer : layer+' · '+number
-    return {...sprite,original,label:names[sprite.id] ?? original}
-  }).sort((a,b) => a.label.localeCompare(b.label, 'zh', {numeric:true}))
-}
-
-function SpriteList({project,texture,canDrag,names,onRename,report,onPivot}:{
-  onPivot:(item:PivotItem)=>void
-  names:Record<string,string>; onRename:(id:string,name:string,names:Record<string,string>)=>void; report:(message:string)=>void
-  project:Project; texture:HTMLImageElement; canDrag:boolean
-}) {
-  const [selected,setSelected] = useState('')
-  const [query,search] = useState('')
-  const sprites = useMemo(() => collectSprites(project.clips,names),[project.clips,names])
-  const [editing,edit] = useState('')
-  const [menu,show] = useState<{x:number;y:number}>()
-  const popup = useRef<HTMLDivElement>(null)
-  const row = useRef<HTMLButtonElement>(null)
-  useRowMenu(menu,show,popup)
-  function start(id:string) {
-    show(undefined)
-    setSelected(id)
-    edit(id)
-  }
-  function finish(input:HTMLInputElement, cancel=false) {
-    if (input.dataset.done) return
-    const sprite = sprites.find(s=>s.id===editing)!
-    const name = input.value.trim()
-    if (!cancel && name!==sprite.label) {
-      const error = !name || name.length>100 || /[\\/:*?"<>|\x00-\x1f]|\.$/.test(name) ||
-        /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(name)
-        ? '请输入有效的素材文件名，最多 100 个字符。'
-        : sprites.some(s=>s.id!==editing && s.label.toLowerCase()===name.toLowerCase()) ? '素材名称已存在。' : ''
-      if (error) {
-        report(error)
-        if (document.activeElement===input) return input.select()
-      } else {
-        const next = {...names}
-        if (name===sprite.original) delete next[editing]
-        else next[editing] = name
-        onRename(editing,name,next)
-      }
-    } else report('')
-    input.dataset.done = 'true'
-    edit('')
-  }
-  const filter = query.trim().toLowerCase()
-  const results = sprites.filter(sprite => sprite.label.toLowerCase().includes(filter))
-  return <div className="editor-sprites">
-    <h3><Images/>工程素材<small>{filter ? results.length+' / ' : ''}{sprites.length}</small></h3>
-    <SearchField placeholder="搜索素材" value={query} onChange={search}/>
-    <section aria-label="工程素材">
-      {results.map(({id,layer,label,source}) => {
-        if (editing===id) return <input key={id} className="animation-rename" aria-label="素材名称"
-          defaultValue={label} autoFocus onFocus={e=>e.currentTarget.select()}
-          onBlur={e=>finish(e.currentTarget)} onKeyDown={e=>{
-            if (e.nativeEvent.isComposing || !['Enter','Escape'].includes(e.key)) return
-            e.preventDefault()
-            finish(e.currentTarget,e.key==='Escape')
-            if (e.currentTarget.dataset.done) requestAnimationFrame(()=>row.current?.focus())
-          }}/>
-        return <button key={id} aria-pressed={selected===id} ref={selected===id ? row : null}
-          onDoubleClick={e=>e.target instanceof HTMLCanvasElement ? onPivot({id,label,source,layer}) : start(id)}
-          onKeyDown={e=>{if(e.key==='F2'){e.preventDefault();start(id)}}}
-          onContextMenu={e=>{
-            e.preventDefault()
-            setSelected(id)
-            show({x:e.clientX,y:e.clientY})
-          }}
-          draggable={canDrag} onDragStart={e=>e.dataTransfer.setData('application/x-studio-sprite',layer)}
-          data-tip={label+' · 双击缩略图设置锚点，双击名称重命名'+(canDrag ? ' · 拖入画布从当前帧添加图层' : '')}
-          onClick={()=>setSelected(id)}>
-          <Thumbnail {...{texture,source}}/><span>{label}</span>
-          <small>{source[2]} × {source[3]}</small>
-        </button>
-      })}
-      {!results.length && <p>{filter ? '未找到匹配的素材' : '暂无素材'}</p>}
-    </section>
-    {menu && <div role="menu" className="popup animation-menu" ref={popup} onKeyDown={e=>{
-      if (e.key==='Escape') { show(undefined); row.current?.focus() }
-      if (e.key==='F2') start(selected)
-    }}>
-      <button role="menuitem" onClick={()=>start(selected)}>重命名<kbd>F2</kbd></button>
-    </div>}
-  </div>
-}
-
 function Workbench({initial, open, mark, report, newButton, addFiles, setAdding, setSavingScml, titlebar, busy, live}:{
   live:React.RefObject<LiveDocument | null>
   titlebar:(commands:EditorCommands)=>React.ReactNode; busy:boolean
@@ -862,7 +567,7 @@ function Workbench({initial, open, mark, report, newButton, addFiles, setAdding,
     current, undo:[], redo:[], timing:originalTiming(current.bank.fps)
   })))
   const session = sessions[active]
-  const {current,undo,redo,timing} = session
+  const {current,timing} = session
   const {bank,tracks} = current
   // Frame the initial rig, not a pile of images at the origin. Keep the camera fixed during edits.
   const actorView = useMemo(()=>sessions.some(s=>s.current.actors?.length) ? {
@@ -877,8 +582,17 @@ function Workbench({initial, open, mark, report, newButton, addFiles, setAdding,
     : sessions.map(s=>s.current)}), [project,atlas,bank,sessions])
   const [saved,setSaved] = useState(initial.fresh ? [] : project.clips)
   const saving = useRef<{name:string;clips:Clip[];count:number;pivots:Pivots;spriteNames:Record<string,string>} | undefined>(undefined)
-  const dirty = pivots!==savedPivots || spriteNames!==savedSprites || projectName!==savedName || sessions.length!==saved.length || sessions.some((s,i) => s.current !== saved[i])
+  const dirty = pivots!==savedPivots || spriteNames!==savedSprites || projectName!==savedName || !matchesClips(sessions,saved)
   useLayoutEffect(() => mark(dirty), [dirty,mark])
+  const revision = useMemo(()=>({project,atlas,sessions,active,spriteNames,pivots}),
+    [project,atlas,sessions,active,spriteNames,pivots])
+  useRecoveryDraft(dirty ? revision : null,async()=>{
+    const clips = sessions.map(s=>s.current)
+    const text = atlas
+      ? JSON.stringify(scmlDraft(projectName,atlas,clips,spriteNames,pivots))
+      : writeProject({...project,clips,active,spriteNames,pivots})
+    return {name:projectName,kind:atlas?'scml':'project',data:new Blob([text],{type:'application/json'})}
+  },report)
   const [frame,seek] = useState(initial.frame)
   const [playRequested,setPlayRequested] = useState(false)
   const loop = current.looping ?? true
@@ -1076,30 +790,6 @@ function Workbench({initial, open, mark, report, newButton, addFiles, setAdding,
     }
     return () => { addFiles.current = null }
   }, [atlas,session,spriteNames,frame])
-  // A deletion spans clips. Restore it only at the matching edit boundary,
-  // so undoing a later layer edit never discards work in another animation.
-  type Removal = {index:number; removed:Session; remaining:Clip[]}
-  const [removed,setRemoved] = useState<Removal[]>([])
-  const [restored,setRestored] = useState<Removal[]>([])
-  const lastRemoval = removed.at(-1)
-  const lastRestore = restored.at(-1)
-  function matches(clips:Clip[]) {
-    return sessions.length===clips.length && sessions.every((s,i)=>s.current===clips[i])
-  }
-  const canRestore = lastRemoval && matches(lastRemoval.remaining)
-  const canRemoveAgain = lastRestore && matches([
-    ...lastRestore.remaining.slice(0,lastRestore.index),lastRestore.removed.current,...lastRestore.remaining.slice(lastRestore.index)
-  ])
-  function removeAnimation(index:number,redoing=false) {
-    if (sessions.length===1) return report('工程至少需要保留一个动画。')
-    const next = sessions.filter((_,i)=>i!==index)
-    const entry = {index,removed:sessions[index],remaining:next.map(s=>s.current)}
-    setRemoved([...removed.slice(-79),entry])
-    setRestored(redoing ? restored.slice(0,-1) : [])
-    setSessions(next)
-    switchClip(Math.min(index,next.length-1),next)
-    report('已删除动画「'+entry.removed.current.bank.name+'」，Ctrl+Z 可撤销。')
-  }
   function deleteLayer(e:React.KeyboardEvent,name:string) {
     if (e.key!=='Delete' || e.defaultPrevented || e.nativeEvent.isComposing ||
         e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
@@ -1121,42 +811,6 @@ function Workbench({initial, open, mark, report, newButton, addFiles, setAdding,
     select('')
     report('已从当前动画删除图层「'+layerLabel(name)+'」，Ctrl+Z 可撤销。')
   }
-  function history(back:boolean) {
-    if (back && canUndoLive && lastLive) {
-      setLiveUndo(liveUndo.slice(0,-1))
-      setLiveRedo([...liveRedo,lastLive])
-      restoreLive(lastLive.before)
-      return
-    }
-    if (!back && canRedoLive && lastUndone) {
-      setLiveRedo(liveRedo.slice(0,-1))
-      setLiveUndo([...liveUndo,lastUndone])
-      restoreLive(lastUndone.after)
-      return
-    }
-    if (back && canRestore) {
-      const {index,removed:session} = lastRemoval
-      const next = [...sessions.slice(0,index),session,...sessions.slice(index)]
-      setRemoved(removed.slice(0,-1))
-      setRestored([...restored,lastRemoval])
-      setSessions(next)
-      switchClip(index,next)
-      report('已恢复动画「'+session.current.bank.name+'」。')
-      return
-    }
-    if (!back && canRemoveAgain) return removeAnimation(lastRestore.index,true)
-    const next = (back ? undo : redo).at(-1)
-    if (!next) return
-    if (next.bank.name!==bank.name && sessions.some((s,i)=>i!==active && s.current.bank.name===next.bank.name))
-      return report('动画名称已被占用，请先重命名同名动画。')
-    seek(Math.min(frame,next.bank.frames.length-1))
-    const nextParts = next.bank.frames[Math.min(frame,next.bank.frames.length-1)]
-    if (atlas && !nextParts.some(sprite=>sprite.layer === layer)) select(nextParts[0]?.layer ?? '')
-    stop()
-    apply({current:next, undo:back ? undo.slice(0,-1) : [...undo,current],
-      redo:back ? [...redo,current] : redo.slice(0,-1),
-      timing:next.bank.fps === bank.fps ? timing : originalTiming(next.bank.fps)})
-  }
   function put(value?:ReturnType<typeof sample>) {
     stop()
     commit({...current,tracks:editKey(tracks,layer,frame,value)})
@@ -1165,58 +819,54 @@ function Workbench({initial, open, mark, report, newButton, addFiles, setAdding,
     x:number; y:number; moved:boolean; pointer:number
   } & ({view:typeof origin; clear:boolean} | {layer:string; pose:Pose; axes:ReturnType<typeof dragAxes>; before:Clip; handle?:HandleDrag})) | null>(null)
   const space = useRef(false)
-  // MCP can change several clips and the texture atlas together. Retain both
-  // sides of a transaction, and only cross it at the matching edit boundary.
-  const documentState = {sessions,atlas,projectName,spriteNames,pivots,active,removed,restored}
-  type State = typeof documentState
-  type Edit = {before:State; after:State}
-  const [liveUndo,setLiveUndo] = useState<Edit[]>([])
-  const [liveRedo,setLiveRedo] = useState<Edit[]>([])
-  const lastLive = liveUndo.at(-1), lastUndone = liveRedo.at(-1)
-  function sameDocument(state?:State) {
-    return state && state.pivots===pivots && state.projectName===projectName && state.atlas===atlas && state.spriteNames===spriteNames &&
-      matches(state.sessions.map(s=>s.current))
-  }
-  const canUndoLive = sameDocument(lastLive?.after)
-  const canRedoLive = sameDocument(lastUndone?.before)
-  const firstLive = useRef(initial.fromMcp ? documentState : undefined)
-  function restoreLive(state:State) {
-    if (state.projectName===projectName && state.atlas===atlas && state.spriteNames===spriteNames && matches(state.sessions.map(s=>s.current))) {
-      setPivots(state.pivots)
-      stop()
-      return
-    }
-    setSessions(state.sessions)
-    setAtlas(state.atlas)
-    setProjectName(state.projectName)
-    setPivots(state.pivots)
-    setSpriteNames(state.spriteNames)
-    setRemoved(state.removed)
-    setRestored(state.restored)
-    persistedCount.current = 0 // Repacked images must be saved before disk renames.
-    switchClip(state.active,state.sessions)
-    report('已更新动画工程。')
-  }
+  const {undo,redo,removeAnimation,replaceDocument,recordPivots,atLiveBoundary} = useAnimationHistory(
+    {sessions,atlas,projectName,spriteNames,pivots,active}, !!initial.fromMcp, {
+      report,
+      restoreDocument(state) {
+        setSessions(state.sessions)
+        setAtlas(state.atlas)
+        setProjectName(state.projectName)
+        setPivots(state.pivots)
+        setSpriteNames(state.spriteNames)
+        persistedCount.current = 0 // Repacked images must be saved before disk renames.
+        switchClip(state.active,state.sessions)
+        report('已更新动画工程。')
+      },
+      restorePivots(next) {
+        setPivots(next)
+        stop()
+      },
+      restoreList(next,index) {
+        setSessions(next)
+        switchClip(index,next)
+      },
+      restoreClip(next) {
+        const frames = next.current.bank.frames
+        const position = Math.min(frame,frames.length-1)
+        const parts = frames[position]
+        seek(position)
+        if (atlas && !parts.some(sprite=>sprite.layer===layer)) select(parts[0]?.layer ?? '')
+        stop()
+        apply(next)
+      }
+    })
   useLayoutEffect(()=>{
     if (!atlas || !initial.workspaceId) return
     live.current = {
       blocked:()=>!!(drag.current || renaming.current || saving.current || progress!==null ||
-        (dirty && !canUndoLive && !sameDocument(firstLive.current))),
+        (dirty && !atLiveBoundary)),
       snapshot:()=>({...scmlDraft(projectName,atlas,sessions.map(s=>s.current),spriteNames,pivots),workspaceId:initial.workspaceId}),
       apply:next=>{
         const clips = next.project.clips
-        const after:State = {
+        replaceDocument({
           sessions:clips.map(current=>({current,undo:[],redo:[],timing:originalTiming(current.bank.fps)})),
-          atlas:next.atlas,projectName:next.project.name,spriteNames:{},pivots:next.project.pivots ?? {},removed:[],restored:[],
+          atlas:next.atlas,projectName:next.project.name,spriteNames:{},pivots:next.project.pivots ?? {},
           active:Math.max(0,clips.findIndex(c=>c.bank.name===bank.name))
-        }
-        setLiveUndo([...liveUndo.slice(-4),{before:documentState,after}])
-        setLiveRedo([])
-        restoreLive(after)
+        })
       }
     }
     return ()=>{live.current=null}
-  },[live,atlas,sessions,projectName,spriteNames,pivots,active,dirty,progress,liveUndo,liveRedo,removed,restored])
+  },[live,atlas,sessions,projectName,spriteNames,pivots,active,dirty,progress,atLiveBoundary])
   useEffect(() => {
     function blockDuringDrag(event:KeyboardEvent) {
       if (event.code==='Space' && stage.current?.matches(':hover') &&
@@ -1246,8 +896,7 @@ function Workbench({initial, open, mark, report, newButton, addFiles, setAdding,
     setPivotItem(undefined)
     if (initialPivot(item).every((n,i)=>n===point[i])) return
     const next = {...pivots,[item.id]:point}
-    setLiveUndo([...liveUndo.slice(-19),{before:documentState,after:{...documentState,pivots:next}}])
-    setLiveRedo([])
+    recordPivots(next)
     setPivots(next)
     report('已更新「'+item.label+'」的锚点。')
   }
@@ -1272,8 +921,7 @@ function Workbench({initial, open, mark, report, newButton, addFiles, setAdding,
     {titlebar({
       save:saveProject,addPng:atlas ? ()=>pngInput.current?.click() : undefined,
       exportGif:enabled || progress!==null ? exportGif : undefined,exporting:progress!==null,
-      undo:undo.length || canRestore || canUndoLive ? ()=>history(true) : undefined,
-      redo:redo.length || canRemoveAgain || canRedoLive ? ()=>history(false) : undefined,
+      undo,redo,
       zoom,reset:()=>setView(origin),addAnimation:atlas ? ()=>document.querySelector<HTMLButtonElement>('.editor-animations h3 button')?.click() : undefined,
       keyed,keyframe:layer && (visible || keyed) ? toggleKey : undefined,play:bank.frames.length>1
     })}
@@ -1298,8 +946,8 @@ function Workbench({initial, open, mark, report, newButton, addFiles, setAdding,
         <button onClick={()=>pngInput.current?.click()}><ImagePlus/>添加 PNG</button>
       </>}
       <button data-tip="打开图片或工程" data-shortcut="Ctrl+O" onClick={open}><FolderOpen/>打开</button>
-      <button disabled={!undo.length && !canRestore && !canUndoLive} aria-label="撤销" data-shortcut="Ctrl+Z" onClick={() => history(true)}><Undo2/></button>
-      <button disabled={!redo.length && !canRemoveAgain && !canRedoLive} aria-label="重做" data-tip="重做（Ctrl+Shift+Z）" data-shortcut="Ctrl+Y" onClick={() => history(false)}><Redo2/></button>
+      <button disabled={!undo} aria-label="撤销" data-shortcut="Ctrl+Z" onClick={undo}><Undo2/></button>
+      <button disabled={!redo} aria-label="重做" data-tip="重做（Ctrl+Shift+Z）" data-shortcut="Ctrl+Y" onClick={redo}><Redo2/></button>
       <button data-tip={atlas ? '保存 SCML 工程及 PNG 素材' : '保存工程'} data-shortcut="Ctrl+S" onClick={saveProject}><Save/>{atlas ? '保存 SCML' : '保存工程'}</button>
       <button className="accent" disabled={!enabled} onClick={exportGif}><Download/>{progress === null ? '导出 GIF' : '取消 '+progress+'%'}</button>
     </nav>

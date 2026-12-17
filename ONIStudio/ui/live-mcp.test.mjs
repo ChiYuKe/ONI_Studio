@@ -1,20 +1,8 @@
 // Headless WebView adapter test. Run after npm run build; pass playwright-core's module path if not installed locally.
-import {createRequire} from 'node:module'
-import {fileURLToPath} from 'node:url'
-import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
-const require = createRequire(import.meta.url)
-const {chromium} = require(process.argv[2] ? resolve(process.argv[2]) : 'playwright-core')
-const browser = await chromium.launch({channel:'chrome',headless:true})
-try {
-  const page = await browser.newPage()
-  page.setDefaultTimeout(5000)
-  page.on('pageerror',console.error)
-  await page.route('**/*', route => {
-    const url = new URL(route.request().url())
-    if (url.origin !== 'https://studio.test') return route.abort()
-    return route.fulfill({path:fileURLToPath(new URL('./dist'+url.pathname,import.meta.url))})
-  })
+import {waitForDraft,withStudioPage} from './browser/studio.mjs'
+
+await withStudioPage(async page=>{
   await page.addInitScript(()=>{
     const bridge = new EventTarget()
     window.chrome.webview = bridge
@@ -22,6 +10,11 @@ try {
     bridge.postMessage = message => {
       if (message.Action === 'liveReply') replies.push(JSON.parse(JSON.stringify(message)))
       if (message.Action === 'liveAttach') send({liveAttached:true})
+      if (message.Action === 'prepareRecovery') queueMicrotask(()=>send({recoveryWorkspace:'new-copy'}))
+      if (message.Action === 'saveScml') {
+        window.savedWorkspace = message.workspaceId
+        queueMicrotask(()=>send({scmlSaved:true}))
+      }
     }
     window.send = data => bridge.dispatchEvent(new MessageEvent('message',{data}))
   })
@@ -58,4 +51,72 @@ try {
   await page.keyboard.press('Control+y')
   await checkPreview()
   console.log('Live editor creation, import, layer, keyframe, preview and undo/redo OK')
-} finally { await browser.close() }
+
+  // Cross the MCP transaction in both directions after undoing local edits.
+  const pair = {...draft,additional:[{...draft,animation:'wave',frames:12}]}
+  for (const next of [null,pair]) {
+    await page.evaluate(m=>send(m),{liveRequest:'pair',next})
+    await page.waitForFunction(()=>replies.length)
+    assert.equal((await page.evaluate(()=>replies.shift())).error,undefined)
+  }
+  const rows = page.locator('.editor-animations section button')
+  const frame = page.getByLabel('跳转到帧')
+  async function checkHistory(names,active,dirty,position=1) {
+    assert.deepEqual(await rows.locator('span').allTextContents(),names)
+    assert.equal(await page.locator('.editor-animations [aria-current=true] span').textContent(),active)
+    assert.equal(await frame.inputValue(),String(position))
+    assert.equal((await page.locator('.editor-caption').textContent()).includes('*'),dirty)
+  }
+  await page.keyboard.press('Control+s')
+  await page.locator('.editor-caption:not(:has-text("*"))').waitFor()
+  await checkHistory(['idle','wave'],'idle',false)
+  await rows.first().press('Delete')
+  await checkHistory(['wave'],'wave',true)
+  await frame.fill('6')
+  await frame.press('Enter')
+  await rows.first().press('F2')
+  const name = page.getByLabel('动画名称',{exact:true})
+  await name.fill('jump')
+  await name.press('Enter')
+  await checkHistory(['jump'],'jump',true,6)
+  await page.keyboard.press('Control+z')
+  await checkHistory(['wave'],'wave',true,6)
+  await page.keyboard.press('Control+z')
+  await checkHistory(['idle','wave'],'idle',false)
+  await page.keyboard.press('Control+z')
+  await checkHistory(['idle'],'idle',true)
+  await page.keyboard.press('Control+y')
+  await checkHistory(['idle','wave'],'idle',false)
+  await page.keyboard.press('Control+y')
+  await checkHistory(['wave'],'wave',true)
+  await page.keyboard.press('Control+Shift+z')
+  await checkHistory(['jump'],'jump',true)
+  console.log('Mixed MCP, deletion and clip history OK')
+  await waitForDraft(page,'scml')
+  await page.reload()
+  await page.getByRole('button',{name:/恢复动画草稿/}).click()
+  await page.getByRole('button',{name:/自动草稿 · demo/}).click()
+  await rows.first().waitFor()
+  await checkHistory(['jump'],'jump',true)
+  await checkPreview()
+  await page.keyboard.press('Control+s')
+  await page.waitForFunction(()=>window.savedWorkspace==='new-copy')
+  await checkHistory(['jump'],'jump',false)
+  console.log('Animation draft restored into an independent project OK')
+
+  await page.reload()
+  await page.locator('input[accept*=".json"]').setInputFiles({
+    name:'sample.png',mimeType:'image/png',buffer:Buffer.from(png.split(',')[1],'base64')
+  })
+  await rows.first().press('F2')
+  await name.fill('restored')
+  await name.press('Enter')
+  await waitForDraft(page,'project')
+  await page.reload()
+  await page.getByRole('button',{name:/恢复动画草稿/}).click()
+  await page.getByRole('button',{name:/自动草稿 · sample/}).click()
+  await rows.first().waitFor()
+  await checkHistory(['restored'],'restored',true)
+  await checkPreview()
+  console.log('PNG project recovery with embedded texture OK')
+})
