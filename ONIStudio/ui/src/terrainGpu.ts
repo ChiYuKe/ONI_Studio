@@ -2,21 +2,22 @@ import {flowRadius,pressureByte,updateGasField} from './gasField'
 import {vertex,terrain,sprite,liquid} from './terrainShaders'
 import {liquidHeight,updateDepth,updateLiquidMask} from './liquidField'
 import {meshDecor} from './meshDecor'
-import {loadIdle,type IdlePose} from './terrainIdle'
+import {loopKey,loopOffset} from './terrainLoops'
+import {loadIdle,type IdleSet} from './terrainIdle'
 import {plantKey,plantPlacements} from './terrainPlants'
 import {geyserOffset,isGeyser,motionKey,motionPlacements,overviewGeysers} from './terrainMotion'
-import {orientedRect,foundationCells,meshDecorationTiles,tileMain,tiles} from './terrainFoundations'
-import {spriteLayer} from './terrainLayers'
+import {orientedRect,foundationCells,meshDecorationTiles,plannedPlacements,tiles} from './terrainFoundations'
+import {aboveLiquid,isLooseItem,spriteLayer} from './terrainLayers'
+import {objectOverlay,overlays,type Overlay} from './terrainOverlay'
 import {connectionMask} from './terrainNetworks'
 import type {Placement} from './scenery'
-import {hasWaterCaustics,liquidHeat,scrollSpeeds,skyDaylight,type TerrainClock} from './terrainPlayback'
+import {idleRuns,hasWaterCaustics,liquidHeat,scrollSpeeds,skyDaylight,TerrainClock} from './terrainPlayback'
 import palette from './oniPalette.json'
 import type {openSave} from './oniSave'
 import type {Terrain} from './terrain'
 
 export type TerrainSource = Pick<Awaited<ReturnType<typeof openSave>>, 'map' | 'inspect' | 'readWorld' | 'cycleSeconds'>
-// Render-only material: preserve the editor's unknown-element round-trip.
-const waste=palette.length+1
+const waste=palette.findIndex(row=>row[2]===-232430636)
 type Art={material:Record<string,number>,background:number,objects:Record<string,number[]>}
 // Sprites baked for prefabs the legacy atlas never covered: ores, seeds,
 // pipes and the plants whose art only ships as a KAnim.
@@ -40,7 +41,7 @@ function loadAtlas(){
     fetch('./terrain/shine.json').then(r=>r.json() as Promise<Record<string,number[]>>),
     bitmap('artifacts'),fetch('./terrain/artifacts.json').then(r=>r.json() as Promise<Record<string,number>>),
     bitmap('entities'),fetch('./terrain/entities.json').then(r=>r.json() as Promise<Extra>),
-    bitmap('crudeOil'),bitmap('metalSpec'),bitmap('metalNormal')])
+    bitmap('crudeOil'),bitmap('metalSpec'),bitmap('metalNormal'),bitmap('uranium')])
 }
 let images:ReturnType<typeof loadAtlas>|undefined
 type VistaLayer={rect:number[],box:number[],uv:number[],motion:number[]}
@@ -84,8 +85,8 @@ function variant(x:number,y:number,perm:number[]){
   return Math.min(255,Math.max(0,Math.floor(128+8960*(corner(u,v,0,0)+mid+corner(u-1+2*g,v-1+2*g,1,1)))))
 }
 
-function instances(source:TerrainSource,objects:Placement[],assets:Awaited<ReturnType<typeof loadArtwork>>,poses?:Map<string,IdlePose>) {
-  const [art,,image,unity,,,,podImage,mesh,,poiDoor,,,,artifactSlots,extraImage,extra,,,,backdrops]=assets
+function instances(source:TerrainSource,objects:Placement[],assets:Awaited<ReturnType<typeof loadArtwork>>,frames?:IdleSet) {
+  const [art,,image,unity,,,,podImage,mesh,,poiDoor,,,,artifactSlots,extraImage,extra,,,,,backdrops]=assets
   const list:number[]=[],width=source.map.width
   const faces:number[]=[],decor:number[]=[]
   const noise=(x:number,y:number)=>variant(x,y,unity.perm)/255
@@ -104,18 +105,30 @@ function instances(source:TerrainSource,objects:Placement[],assets:Awaited<Retur
   let dupe=0
   for (const o of [...objects].sort((a,b)=>spriteLayer(a)-spriteLayer(b))) {
     const tile=tiles[o.tag]
+    const target=aboveLiquid(o)?faces:list
+    const poses=frames?.visible.has(o)?frames.poses:undefined
     const plant=o.renderPlant,motion=o.renderMotion
     const parts=plant?plant.parts.map(p=>poses?.get(plantKey(plant.tag,p)))
       :motion?[poses?.get(motionKey(motion.tag,motion.part))]:[poses?.get(o.tag)]
+    let dx=geyserOffset(o.tag)
+    if(poses && !parts.some(Boolean)){
+      const key=loopKey(o)
+      if(key){
+        parts.push(poses.get(key))
+        dx=loopOffset(o.tag)
+      }
+    }
     for(const pose of parts){
       if(!pose)continue
-      const {left,top,size,first,count,fps}=pose
+      const {left,top,w,h,page,count,fps}=pose
       const offset=Math.floor(noise(Math.floor(o.x),Math.floor(o.row))*count)
-      const [px,py]=orientedRect(left,top+.5,size,size,o.orientation)
-      list.push(o.x+geyserOffset(o.tag)+px,o.row+py-.5,size,size,first,count,fps,offset,o.orientation,-pose.grid)
+      const [px,py,sx,sy]=orientedRect(left+dx,top+.5,w,h,o.orientation)
+      target.push(o.x+px,o.row+py-.5,sx,sy,page,count,fps,offset,o.orientation,-pose.grid)
     }
     // The fallback atlas already contains a complete canopy, once per trunk.
-    if(isGeyser(o.tag) || parts.some(Boolean) || o.tag==='foresttreebranch' || o.tag==='seatreebranch')continue
+    // A geyser's animation may still be loading (or may have failed); its baked
+    // static frame keeps the vent visible instead of leaving a hole in the map.
+    if(parts.some(Boolean) || o.tag==='foresttreebranch' || o.tag==='seatreebranch')continue
     if(o.tag==='headquarters' && o.facade==='permit_hqbase_aquatic' && podImage){
       list.push(o.x-1.75,o.row-4.25,4.5,4.5,0,0,1,1,0,3)
       continue
@@ -146,15 +159,19 @@ function instances(source:TerrainSource,objects:Placement[],assets:Awaited<Retur
       const cell=extra[o.tag+'#'+mask]
       if(!Array.isArray(cell)) continue
       const [cu,cv,cw,ch,cx,cy,csx,csy]=cell
-      list.push(o.x+cx,o.row+cy,csx,csy,(cu+.5)/extraImage.width,(cv+.5)/extraImage.height,
+      target.push(o.x+cx,o.row+cy,csx,csy,(cu+.5)/extraImage.width,(cv+.5)/extraImage.height,
         (cw-1)/extraImage.width,(ch-1)/extraImage.height,o.orientation,8)
       continue
     }
     const tag=o.tag==='poibunkerexteriordoor'?'poidoorinternal':o.tag
-    const legacy=art.objects[tile?'tiles_'+tile:tag==='minion'?'minion'+(1+dupe++%4):tag]
-    // Prefabs the legacy atlas never covered use the baked entity sheet instead.
-    const baked=!Array.isArray(legacy) && !tile ? extra[o.tag] : undefined
-    const r=Array.isArray(legacy)?legacy:baked
+    // Bionic duplicants are assembled from the same body/accessory layers as
+    // organic dupes. The map keeps the four generic silhouettes as its dupe
+    // fallback instead of hiding every BionicMinion in a colony.
+    const dupeTag=o.tag==='minion'||o.tag==='bionicminion'
+    const legacy=art.objects[tile?'tiles_'+tile:dupeTag?'minion'+(1+dupe++%4):tag]
+    // A state-specific sprite overrides the generic legacy frame.
+    const baked=o.bakedKey?extra[o.bakedKey]:!Array.isArray(legacy) && !tile?extra[o.tag]:undefined
+    const r=baked??legacy
     if(!Array.isArray(r)) continue
     const sheet=baked?extraImage:image
     let [u,v,w,h,x,y,sx,sy]=r
@@ -176,8 +193,6 @@ function instances(source:TerrainSource,objects:Placement[],assets:Awaited<Retur
       const [rx,ry,rw,rh]=orientedRect(x,y+.5,sx,sy,o.orientation)
       x=rx;y=ry-.5;sx=rw;sy=rh
     }
-    // Grid.SceneLayer.TileMain (30) and TileFront (31) sit above Ground (29).
-    const target=(tile && tile!=='glass') || tileMain.has(o.tag)?faces:list
     // Block tiles already carry connected bevels; only metal tiles add the
     // game's separate specular layer. Extra per-tile tint/highlight would band.
     const kind=baked?8:tile==='metal'?1:o.tag==='headquarters'?2:0
@@ -192,10 +207,12 @@ function instances(source:TerrainSource,objects:Placement[],assets:Awaited<Retur
   return {objects:new Float32Array(list),foreground:new Float32Array(faces.concat(decor))}
 }
 
-export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(id:number)=>number[],assets:Awaited<ReturnType<typeof loadArtwork>>,clock:TerrainClock,enableOverview=false) {
+export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(id:number)=>number[],assets:Awaited<ReturnType<typeof loadArtwork>>,playback:TerrainClock,enableOverview=false,startAnimated=true) {
+  const still=new TerrainClock()
+  let clock=still
   const gl=el.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
   if(!gl) throw Error('WebGL 2 不可用')
-  const [art,rocks,objects,unity,masks,steam,liquids,podImage,mesh,stars,poiDoor,shine,facets,artifacts,,entityImage,,oilImage,metalSpec,metalNormal,backdrops]=assets
+  const [art,rocks,objects,unity,masks,steam,liquids,podImage,mesh,stars,poiDoor,shine,facets,artifacts,,entityImage,,oilImage,metalSpec,metalNormal,uranium,backdrops]=assets
   const {width,height}=source.map
   const {zones,pod,types,walls,objects:placementsInSave}=source.readWorld()
   const foundations=foundationCells(placementsInSave,width,height)
@@ -261,7 +278,6 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
     lut[5*1024+i*4+3]=Number(row[2]===-1412059381) // crude oil shares its slice with petroleum
   })
   lut.set([116,87,120,3],palette.length*4)
-  lut.set([194,224,42,2],waste*4)
   for(const row of [2,3,4])lut.set([166,202,25],row*1024+waste*4)
   const cells=new Uint8Array(width*height*4)
   const gasField=new Uint8Array(cells.length)
@@ -285,6 +301,11 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
       gl.texImage2D(target,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
     }else if(image){
       gl.texImage2D(target,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
+      // Patch the free slot after the biome tiles without recompressing the base atlas.
+      if(unit===2){
+        const slot=art.material['134298891']
+        gl.texSubImage2D(target,0,(slot%16)*256,Math.floor(slot/16)*256,gl.RGBA,gl.UNSIGNED_BYTE,uranium)
+      }
       gl.generateMipmap(target)
     } else gl.texImage2D(target,0,gl.RGBA8UI,unit===1?256:width,unit===1?rows:height,0,gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,unit===1?lut:unit===7?worldData:null)
   }
@@ -325,17 +346,28 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
       gl!.vertexAttribDivisor(i,1)
     }
     gl!.bindVertexArray(null)
-    let count=0
+    let runs:ReturnType<typeof idleRuns>=[]
     function set(next:Float32Array){
-      count=next.length/10
+      runs=idleRuns(next)
       gl!.bindBuffer(gl!.ARRAY_BUFFER,buffer)
       gl!.bufferData(gl!.ARRAY_BUFFER,next,gl!.STATIC_DRAW)
     }
     set(data)
     return {set,draw(){
-      if(!count)return
+      if(!runs.length)return
       gl!.bindVertexArray(vao)
-      gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP,0,4,count)
+      gl!.bindBuffer(gl!.ARRAY_BUFFER,buffer)
+      for(const {first,count,page} of runs){
+        if(page>=0 && idle){
+          gl!.activeTexture(gl!.TEXTURE10)
+          gl!.bindTexture(gl!.TEXTURE_2D,idle.textures[page])
+        }
+        // WebGL 2 has no baseInstance parameter. Offset all three attributes
+        // together, preserving the exact Z order across texture switches.
+        for(let i=0;i<3;i++)gl!.vertexAttribPointer(i,i===2?2:4,gl!.FLOAT,false,40,first*40+16*i)
+        gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP,0,4,count)
+      }
+      gl!.activeTexture(gl!.TEXTURE0)
       gl!.bindVertexArray(null)
     }}
   }
@@ -347,14 +379,40 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
   type Plans=NonNullable<Terrain['buildings']>
   // SaveLoadRoot positions use the bottom pivot cell, just above its lower edge.
   function planned(items:Plans):Placement[]{
-    return items.map(({tag,i,orientation=0})=>({tag:tag.toLowerCase(),x:i%width+.5,row:Math.floor(i/width)+.99,orientation}))
+    return plannedPlacements(items,width)
   }
-  let additions:Placement[]=[],idle:Map<string,IdlePose>|undefined
+  let additions:Placement[]=[],idle:IdleSet|undefined
   const ghosts=batch(new Float32Array())
+  const highlight=batch(new Float32Array())
+  const focus=gl.getUniformLocation(buildings.p,'focus')
+  const objectsMode=gl.getUniformLocation(buildings.p,'objects')
+  let overlay:Overlay='all'
+  const accent=new Float32Array(3)
+  function updateHighlight(){
+    if(overlay==='all')return
+    const items=[...scenery,...additions].filter(o=>objectOverlay(o)===overlay)
+    const shape=instances(source,items,assets,idle)
+    highlight.set(new Float32Array([...shape.objects,...shape.foreground]))
+  }
+  function setOverlay(next:Overlay){
+    if(next===overlay)return
+    overlay=next
+    const hex=overlays[next][1]
+    for(let i=0;i<3;i++)accent[i]=parseInt(hex.slice(1+i*2,3+i*2),16)/255
+    updateHighlight()
+    el.dispatchEvent(new Event('redraw'))
+  }
   const tint=gl.getUniformLocation(buildings.p,'planTint')
   function hasArtwork(name:string){
     const tag=name.toLowerCase(),extra=assets[16]
-    return !!(art.objects[tiles[tag]?'tiles_'+tiles[tag]:tag] || extra[tag] || extra[tag+'#0'] || idle?.has(tag))
+    return !!(art.objects[tiles[tag]?'tiles_'+tiles[tag]:tag] || extra[tag] || extra[tag+'#0'] || idle?.poses.has(tag))
+  }
+  function itemBounds({tag,x,row,orientation}:Placement){
+    if(!isLooseItem(tag))return
+    const rect=art.objects[tag]??assets[16][tag]
+    if(!Array.isArray(rect))return
+    const [dx,dy,w,h]=orientedRect(rect[4],rect[5]+.5,rect[6],rect[7],orientation)
+    return {left:x+dx,top:row+dy-.5,w,h}
   }
   function preview(items:Plans){
     const shape=instances(source,planned(items),assets,idle)
@@ -365,19 +423,33 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
     const scene=instances(source,[...scenery,...additions],assets,idle)
     props.set(scene.objects)
     foreground.set(scene.foreground)
+    updateHighlight()
   }
   const initial=instances(source,placements,assets)
   const props=batch(initial.objects),foreground=batch(initial.foreground)
   // Scene alpha codes open background (0), inspectable sprites (.5), rock (1).
   gl.blendColor(0,0,0,.5)
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.CONSTANT_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
-  cleanup.push(loadIdle(gl,el,[...placements,...vents],poses=>{
-    frontVents?.set(instances(source,vents,assets,poses).objects)
-    restingVents?.set(instances(source,placements.filter(o=>isGeyser(o.tag)),assets,poses).objects)
-    idle=poses
+  // Pausing keeps the sampled animation frame. Still mode restores the baked
+  // sprites and a fixed environment, without discarding the playback position.
+  let loader:ReturnType<typeof loadIdle>|undefined
+  function applyPoses(frames?:IdleSet){
+    if(idle===frames)return
+    idle=frames
+    frontVents?.set(instances(source,vents,assets,idle).objects)
+    restingVents?.set(instances(source,placements.filter(o=>isGeyser(o.tag)),assets,idle).objects)
     rebuild()
     el.dispatchEvent(new Event('redraw'))
-  }))
+  }
+  function setAnimated(enabled:boolean,playing=true){
+    loader?.pause(enabled && !playing)
+    if(enabled===(clock===playback))return
+    clock=enabled?playback:still
+    if(enabled)loader??=loadIdle(gl!,el,[...placements,...vents],applyPoses)
+    else loader?.release()
+  }
+  cleanup.push(()=>loader?.destroy())
+  setAnimated(startAnimated)
   let previous:Terrain|undefined
   // Collect all brush samples since the previous frame into one texture upload.
   let l=width,r=-1,t=height,b=-1
@@ -387,8 +459,7 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
   }
   function write(map:Terrain,i:number,brush=false){
     const id=map.cells[i]
-    const radioactive=id===palette.length && source.inspect(i).id===-232430636
-    const phase=radioactive?'liquid':palette[id]?.[3]
+    const phase=palette[id]?.[3]
     const params=brush && previous?.cells[i]!==id ? undefined : map.parameters
     let mass=0
     if(phase==='gas' || phase==='liquid'){
@@ -402,7 +473,7 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
       }
     }
     if(phase==='gas')gasField[4*i]=pressureByte(mass)
-    cells[4*i]=radioactive?waste:id
+    cells[4*i]=id
     cells[4*i+1]=zones[i]
     // SIM.B is free for solids. Only the geology shader consumes the foundation flag.
     const gasMass=Math.max(0,Math.min(255,Math.round(mass*32)))
@@ -434,14 +505,16 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
       rebuild()
     }
     for(let i=0;i<map.cells.length;i++){
-      if(previous && Math.min(cells[i*4],palette.length)===map.cells[i] && previous.parameters===map.parameters) continue
+      if(previous && cells[i*4]===map.cells[i] && previous.parameters===map.parameters) continue
       write(map,i)
       mark(i)
     }
     previous=map
   }
   function draw(x:number,y:number,w:number,h:number,px:number,grid:boolean,textured=true,fullMap=false,
-    eyeX=x+w/2,eyeY=y+h/2,viewHeight=h,viewWidth=w,overview=false) {
+    eyeX=x+w/2,eyeY=y+h/2,viewHeight=h,viewWidth=w,overview=false,skyAnchor:'screen'|'world'='screen') {
+    if(!fullMap && textured && clock===playback)
+      loader?.move(eyeX-viewWidth/2,eyeY-viewHeight/2,viewWidth,viewHeight,px)
     if(r>=l){
       t=Math.max(0,t-1);b=Math.min(height-1,b+7)
       l=Math.max(0,l-flowRadius);r=Math.min(width-1,r+flowRadius)
@@ -480,6 +553,9 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
       gl!.uniform1i(pass.textured,Number(textured))
       if(pass===ground){
         if(fullMap)gl!.uniform4f(pass.skyView,width/2,height/2,width,height)
+        // A scrolled canvas moves between GPU frames. Keep the same UV at a
+        // given world position when the overscan buffer is recentered.
+        else if(skyAnchor==='world')gl!.uniform4f(pass.skyView,viewWidth/2,viewHeight/2,viewWidth,viewHeight)
         else gl!.uniform4f(pass.skyView,eyeX,eyeY,viewWidth,viewHeight)
         gl!.uniform1f(pass.daylight,skyDaylight(source.cycleSeconds+clock.seconds))
         // Export tiles share one camera in upward-positive world coordinates.
@@ -510,6 +586,16 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
         foreground.draw()
         if(overview)frontVents?.draw()
         if(!fullMap && !overview){
+          if(overlay!=='all'){
+            // Composite above water and tile faces so buried utilities stay visible.
+            gl!.uniform1i(objectsMode,0)
+            gl!.uniform4f(focus,accent[0],accent[1],accent[2],overlay==='wall'?-2:-1)
+            gl!.drawArrays(gl!.TRIANGLE_STRIP,0,4)
+            gl!.uniform1i(objectsMode,1)
+            gl!.uniform4f(focus,accent[0],accent[1],accent[2],1)
+            highlight.draw()
+            gl!.uniform4f(focus,0,0,0,0)
+          }
           gl!.uniform1i(tint,1)
           ghosts.draw()
           gl!.uniform1i(tint,0)
@@ -517,7 +603,7 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
       }
     }
   }
-  return {el,pod,draw,update,preview,hasArtwork,paint(map:Terrain,i:number){
+  return {el,pod,draw,update,preview,hasArtwork,itemBounds,setAnimated,setOverlay,paint(map:Terrain,i:number){
     write(map,i,true)
     mark(i)
   },destroy(){for(const dispose of cleanup) dispose()}}

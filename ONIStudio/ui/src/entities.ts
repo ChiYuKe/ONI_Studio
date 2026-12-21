@@ -58,7 +58,7 @@ export type EntityChanges=ReadonlyMap<number,string>
 type Stat={id:string,label:string,unit:string,max:number,level:boolean,offset:number,value:number}
 type Entity={id:number,kind:'复制人'|'动物',tag:string,name:string,x:number,y:number,stats:Stat[],face?:string[],components:{name:string,size:number,fields:string[]}[]}
 
-function readFace(component:Reader,templates:Templates){
+export function readFace(component:Reader,templates:Templates){
   const parts=new Map<string,string>()
   try{
     fields(component,templates,'Accessorizer',undefined,(key,list,count)=>{

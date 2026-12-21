@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import {connectionMask, networkPoses} from './src/terrainNetworks.ts'
-import {spriteLayer} from './src/terrainLayers.ts'
+import {isLooseItem,spriteLayer} from './src/terrainLayers.ts'
 
 const art = JSON.parse(fs.readFileSync(new URL('./public/terrain/entities.json', import.meta.url), 'utf8'))
 const [sheetWidth, sheetHeight] = art.__size
@@ -59,7 +59,21 @@ test('every baked entity has an atlas rect that fits the sheet and a sane anchor
     'ladder#0', 'ladder#4', 'ladder#8', 'ladder#12', 'ladderfast#15', 'propladder#2', 'firepole#0', 'firepole#12',
     'highwattagewire#0', 'wirerefinedhighwattage#15', 'wirerubber#7', 'liquidconduitradiant#12', 'traveltube#3',
     'wirebridge', 'wirebridgehighwattage', 'wirerefinedbridge', 'wirerefinedbridgehighwattage', 'wirerubberbridge',
-    'gasconduitbridge', 'liquidconduitbridge', 'solidconduitbridge']) {
+    'gasconduitbridge', 'liquidconduitbridge', 'solidconduitbridge',
+    // Added after auditing the user's later colonies: loose elements/food,
+    // seeds, eggs, a baby critter, missing machines/plants and blueprints.
+    'salt', 'siltstone', 'sandstone', 'dirtywater', 'crudeoil', 'water', 'sulfur', 'cuprite', 'copper',
+    'oxyrock', 'coquina', 'corallium', 'ironore', 'clay', 'obsidian', 'fertilizer', 'snow', 'refinedcarbon',
+    'sedimentaryrock', 'lead', 'diamond', 'brineice', 'iron', 'steel', 'glass', 'aluminum', 'goldamalgam',
+    'cinnabar', 'zinc', 'pearl', 'fossil', 'mushroom', 'spicenut', 'swampfruit', 'pricklefruit',
+    'swampforageplant', 'wormsuperfruit', 'rubberboots', 'lubricationstick', 'rubbergasket',
+    'disposableelectrobank_rawmetal', 'evilflowerseed', 'saltplantseed', 'mushroomseed', 'prickleflowerseed',
+    'oxyfernseed', 'pricklegrassseed', 'crittertrapplantseed', 'bulbloomseed', 'oxycoralseed', 'gasgrassseed',
+    'winecupsseed', 'staterpillaregg', 'puftegg', 'pacutropicalegg', 'pacucleaneregg', 'dreckoegg', 'snailegg',
+    'divergentwormegg', 'puftbleachstoneegg', 'crabfreshwateregg', 'lightbugorangeegg', 'beebaby',
+    'batterymedium', 'batterysmart', 'rocketcontrolstation', 'clustercraftinteriordoor', 'superwormplant',
+    'tileunderconstruction', 'ladderunderconstruction', 'wireunderconstruction', 'batteryunderconstruction',
+    'manualgeneratorunderconstruction', 'researchcenterunderconstruction', 'liquidpumpingstationunderconstruction']) {
     assert.ok(Array.isArray(art[tag]), `missing ${tag}`)
   }
   for (const tag of tags) {
@@ -89,6 +103,19 @@ test('utility networks draw behind machines while ore, debris and eggs stay in f
   for (const tag of ['toxicsand', 'sand', 'nori', 'coldwheatseed', 'moleegg', 'urchin']) {
     assert.ok(rank(tag) > rank('generator'), `${tag} must draw in front of a machine`)
   }
+  for (const tag of ['salt', 'siltstone', 'dirtywater', 'cuprite', 'mushroom', 'spicenut', 'swampfruit',
+    'pricklefruit', 'wormsuperfruit', 'fossil', 'rubbergasket', 'lubricationstick',
+    'disposableelectrobank_rawmetal', 'spicevineseed', 'staterpillaregg']) {
+    assert.ok(rank(tag) > rank('generator'), `${tag} must draw in front of a machine`)
+    assert.equal(isLooseItem(tag), true, `${tag} loose-item classification`)
+  }
+  assert.equal(isLooseItem('beebaby'), false)
+  assert.equal(isLooseItem('superwormplant'), false)
+  for (const tag of ['swampforageplant', 'rubberboots']) {
+    assert.equal(isLooseItem(tag), true)
+    assert.ok(rank(tag) < rank('generator'))
+  }
+  assert.ok(rank('superwormplant') < rank('generator'))
   // Geysers and the rebaked plants are back-layer placements in the game.
   assert.ok(rank('geysergeneric_hot_po2') < rank('generator'))
   assert.ok(rank('wormplant') < rank('generator'))
@@ -116,4 +143,24 @@ test('Vista layers keep stationary masks and borders around moving scenery', () 
   const far = groups.beachvista[1]
   assert.ok(far.motion[2] < 0 && far.motion[3] < 0)
   assert.deepEqual(far.uv.slice(0, 2), [.1, .1])
+})
+
+test('cold worlds resolve mercury, waste, machinery, loose items and syrup branches',()=>{
+  const palette=JSON.parse(fs.readFileSync(new URL('./src/oniPalette.json',import.meta.url),'utf8'))
+  const icons=JSON.parse(fs.readFileSync(new URL('./src/oniIcons.json',import.meta.url),'utf8'))
+  for(const [hash,phase] of [[1732126099,'liquid'],[-232430636,'liquid'],[-497625153,'solid']]){
+    assert.ok(fs.existsSync(new URL('./public/element-icons/'+icons[hash]+'.webp',import.meta.url)))
+    assert.deepEqual(palette.filter(row=>row[2]===hash).map(row=>row[3]),[phase])
+  }
+  for(const tag of ['solidmercury','spacetreeseed','tallow','icebellyegg','hardskinberry','crushedice']){
+    assert.ok(art[tag] && isLooseItem(tag),tag)
+  }
+  for(const tag of ['steamturbine2','logicgatebuffer','logicgatefilter','thermalblockunderconstruction',
+    'liquidconduittemperaturesensor','geothermalvententity:blocked','geothermalvententity:open',
+    'geothermalvententity:connected','digplacer'])assert.ok(art[tag],tag)
+  for(const slot of 'bcdef'){
+    for(const bank of ['branch_'+slot+'_idle','branch_'+slot+'_wilt','harvest_ready_branch_'+slot])
+      assert.ok(art['spacetree:'+bank],bank)
+  }
+  assert.ok(spriteLayer({tag:'digplacer'})>spriteLayer({tag:'tile'}))
 })

@@ -36,7 +36,7 @@ export function exportTerrain(scene:Scene|undefined,map:Terrain,colors:string[][
 }
 
 export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,defaults:(id:number)=>number[],
-  colors:string[][],size:number,grid:boolean) {
+  colors:string[][],size:number,grid:boolean,animated=true) {
   const canvas=useRef<HTMLCanvasElement>(null)
   const viewport=useRef<HTMLDivElement>(null)
   const [scene,setScene]=useState<Scene>()
@@ -59,7 +59,7 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
     el.addEventListener('webglcontextrestored',restored)
     loadArtwork(source).then(art=>{
       if(disposed) return
-      current=createScene(el,source,defaults,art,clock.current)
+      current=createScene(el,source,defaults,art,clock.current,false,false)
       setScene(current)
     }).catch(e=>{if(!disposed)setError(String(e))})
     return ()=>{
@@ -76,8 +76,11 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
     const el=canvas.current, box=viewport.current
     if (!target || !el || !box || (!scene && !error)) return
     const doc=target.ownerDocument,host=doc.defaultView!
-    const time=clock.current,animate=!!scene && textures && playing
+    const time=clock.current,animate=!!scene && textures && animated && playing
+    scene?.setAnimated(animated && textures,playing)
     let frame=0,dirty=true,next=0
+    let left=0,top=0,right=0,bottom=0
+    let settled=0
     scene?.update(map)
     function draw(now:number){
       frame=0
@@ -97,6 +100,15 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
       const x=Math.max(0,Math.min(map.width-w,Math.floor(box.scrollLeft/size)-margin))
       const y=Math.max(0,Math.min(map.height-h,Math.floor(box.scrollTop/size)-margin))
       const ratio=Math.min(2,host.devicePixelRatio)
+      const world=el.parentElement!
+      const eyeX=(box.scrollLeft+box.clientWidth/2-world.offsetLeft)/size
+      const eyeY=(box.scrollTop+box.clientHeight/2-world.offsetTop)/size
+      // Let the compositor scroll the existing pixels between animation samples.
+      // Reserve room for another fast fling step before exposing a canvas edge.
+      left=x ? world.offsetLeft+x*size+48 : -Infinity
+      top=y ? world.offsetTop+y*size+48 : -Infinity
+      right=x+w<map.width ? world.offsetLeft+(x+w)*size-box.clientWidth-48 : Infinity
+      bottom=y+h<map.height ? world.offsetTop+(y+h)*size-box.clientHeight-48 : Infinity
       el.style.left=x*size+'px'
       el.style.top=y*size+'px'
       el.style.width=w*size+'px'
@@ -107,10 +119,7 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
       if(scene){
         // The overscan canvas snaps to cells. Parallax follows the actual
         // viewport centre, including centred margins when the map fits.
-        const world=el.parentElement!
-        const eyeX=(box.scrollLeft+box.clientWidth/2-world.offsetLeft)/size
-        const eyeY=(box.scrollTop+box.clientHeight/2-world.offsetTop)/size
-        scene.draw(x,y,w,h,size*ratio,grid,textures,false,eyeX,eyeY,box.clientHeight/size,box.clientWidth/size)
+        scene.draw(x,y,w,h,size*ratio,grid,textures,false,eyeX,eyeY,box.clientHeight/size,box.clientWidth/size,false,'world')
       }else {
         const ctx=el.getContext('2d')!
         ctx.setTransform(ratio,0,0,ratio,0,0)
@@ -125,6 +134,15 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
       dirty=true
       if(!frame && !host.closed && !doc.hidden) frame=host.requestAnimationFrame(draw)
     }
+    function scroll(){
+      if(scene && textures && !animate){
+        host.clearTimeout(settled)
+        settled=host.setTimeout(schedule,80)
+      }
+      if(!box || dirty)return
+      const x=box.scrollLeft,y=box.scrollTop
+      if(x<left || x>right || y<top || y>bottom)schedule()
+    }
     function stop(){
       if(frame && !host.closed) host.cancelAnimationFrame(frame)
       frame=0
@@ -134,7 +152,7 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
     const observer=new ResizeObserver(schedule)
     observer.observe(box)
     doc.addEventListener('visibilitychange',visibility)
-    box.addEventListener('scroll',schedule)
+    box.addEventListener('scroll',scroll)
     el.addEventListener('redraw',schedule)
     el.addEventListener('paint',schedule)
     draw(host.performance.now())
@@ -142,11 +160,12 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
       stop()
       observer.disconnect()
       doc.removeEventListener('visibilitychange',visibility)
-      box.removeEventListener('scroll',schedule)
+      box.removeEventListener('scroll',scroll)
+      host.clearTimeout(settled)
       el.removeEventListener('redraw',schedule)
       el.removeEventListener('paint',schedule)
     }
-  },[target,scene,error,map,size,grid,colors,textures,playing,speed])
+  },[target,scene,error,map,size,grid,colors,textures,animated,playing,speed])
   const loading=!scene && !error
   return {canvas,viewport,active,textures,setTextures,loading,scene,error,playing,setPlaying,speed,setSpeed,
     message:error?'已切换至色块视图 · '+error:loading?'正在加载地形纹理与建筑…':''}

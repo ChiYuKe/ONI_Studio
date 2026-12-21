@@ -1,54 +1,80 @@
 import type {Placement} from './scenery'
+import definitions from './terrainObjects.json' with {type:'json'}
 import {tiles} from './terrainFoundations.ts'
 
-// Grid.SceneLayer.Backwall prefabs. Lab windows are backwalls, while the
-// decorative window and wall-mounted props belong to the building layer.
-const backwalls=new Set([
-  'exteriorwall','glassexteriorwall','largebackwallfarm','thermalblock',
-  'propgravitaswall','propgravitaswallpurple','propgravitaswallpurplewhitediagonal',
-  'propgravitaslabwall'
-])
+// Grid.SceneLayer, back to front. The renderer composites liquid and ground
+// separately, so TileMain and higher must also use the foreground batch.
+const order=[
+  'Vista','Backwall','Gas','GasConduits','GasConduitBridges','LiquidConduits','LiquidConduitBridges',
+  'SolidConduits','SolidConduitContents','SolidConduitBridges','Wires','WireBridges','WireBridgesFront',
+  'LogicWires','LogicGates','LogicGatesFront','InteriorWall','GasFront','BuildingBack','Building',
+  'BuildingUse','BuildingFront','TransferArm','Ore','Creatures','Move','Front','GlassTile','Liquid',
+  'Ground','TileMain','TileFront','FXFront','FXFront2'
+] as const
+type Layer=typeof order[number]
+const ranks=new Map<string,number>(order.map((name,i)=>[name,i]))
+const layers=new Map(Object.entries(definitions).map(([tag,row])=>[tag,String(row[3])]))
+
+// Some prefab IDs differ from their config class or the catalog describes a
+// harvested product / secondary animation instead of the placed object.
+const overrides:Partial<Record<Layer,string[]>>={
+  Backwall:['thermalblockunderconstruction'],
+  Wires:['highwattagewire','wirerefinedhighwattage','wirerubber'],
+  WireBridges:['wirebridge','wirerefinedbridge','wirerubberbridge','wirerefinedbridgehighwattage','wirehighwattagerefinedbridge'],
+  WireBridgesFront:['wirebridgehighwattage','wirehighwattagebridge'],
+  LogicGates:['logicwirebridge','logicribbonbridge'],
+  BuildingBack:['wormplant','superwormplant','crittertrapplant','dewpalm','warpportal','warpreceiver','geneshuffler',
+    'basicforageplant','swampforageplant','rubberboots','icebellypoop','basicfabric','customclothing'],
+  Building:['foresttree','liquidconduittemperaturesensor'],
+  BuildingFront:['foresttreebranch','seatreebranch','spacetreebranch','toeplant','saltplant','spicevine'],
+  Creatures:['scoutrover'],
+  Move:['minion','bionicminion'],
+  Front:['orbitalresearchdatabank','meat','hardskinberry','swamplilyflower','eggshell','crabshell',
+    'cookedpikeapple','cookedmeat','spicenut','surfandturf','spicebread','berrypie','coldwheatbread',
+    'railgunpayload','fruitcake','wormsuperfruit','rotpile','basicplantfood','powerstationtools','lettuce','wormbasicfruit'],
+  FXFront2:['digplacer']
+}
+for(const [layer,tags] of Object.entries(overrides))for(const tag of tags)layers.set(tag,layer)
+for(const [tag,kind] of Object.entries(tiles))layers.set(tag,kind==='glass'?'GlassTile':'TileMain')
 const backwallWindows=new Set(['facilitybackwallwindow','propgravitaslabwindow','propgravitaslabwindowhorizontal'])
-// Utility networks sit above the backwall but behind buildings, matching
-// Grid.SceneLayer.GasConduits(3) .. LogicWires(13) versus Building(19).
-const networks=new Set(['wire','wirerefined','highwattagewire','wirerefinedhighwattage','wirerubber',
-  'logicwire','logicribbon','logicwirebridge','logicribbonbridge','logicgateand','logicgatenot',
-  'gasconduit','gasconduitradiant','insulatedgasconduit',
-  'liquidconduit','liquidconduitradiant','insulatedliquidconduit','solidconduit','solidconduitinbox',
-  'wirebridge','wirebridgehighwattage','wirerefinedbridge','wirerefinedbridgehighwattage','wirerubberbridge',
-  'gasconduitbridge','liquidconduitbridge','solidconduitbridge'])
 // Loose ore and debris are drawn above buildings (Grid.SceneLayer.Ore = 23).
 const debris=new Set(['toxicsand','nori','solidcarbondioxide','woodlog','sand','dirt','toxicmud','regolith','katairite','ice',
   'lime','slimemold','solidchlorine','solidnuclearwaste','phosphorite','zincore','polypropylene','igneousrock','uraniumore',
-  'graphite','dirtyice','palmwood','granite','carbon','fossilrock','fossilresin','fossilice','bleachstone','algae','urchin'])
-// Plants whose art is baked instead of streamed: they belong to BuildingBack.
-const staticPlants=new Set(['wormplant','saptree','dewpalm','crittertrapplant'])
-const backBuildings=new Set(['geysergeneric_hot_po2','geysergeneric_murky_brine'])
-// Vista set pieces are parallax backdrops: they belong behind the backwall layer,
-// and the ground pass still hides them wherever rock is in front.
-const vistas=new Set(['reefvista','kelpvista','beachvista','abyssvista'])
+  'graphite','dirtyice','palmwood','granite','carbon','fossilrock','fossilresin','fossilice','bleachstone','algae','urchin',
+  'salt','siltstone','sandstone','dirtywater','crudeoil','water','sulfur','cuprite','copper','oxyrock','coquina','corallium',
+  'ironore','clay','obsidian','fertilizer','snow','refinedcarbon','sedimentaryrock','lead','diamond','brineice','iron','steel',
+  'glass','aluminum','goldamalgam','cinnabar','zinc','pearl','fossil','spicenut','swampfruit','pricklefruit','wormsuperfruit','mushroom',
+  'solidmercury','tallow','crushedice','solidpetroleum','sucrose','rust','maficrock','cobalt','mud','gold',
+  'solidcrudeoil','cobaltite','wolframite','solidoxygen','ceramic','phosphorus','aluminumore','tungsten','fullerene',
+  'sugarwater','oxygen','carbondioxide','nuclearwaste','ethanol','mercury','saltwater','brine','supercoolant','naphtha',
+  'hardskinberry','carrot','berrypie','cookedpikeapple','icebellypoop','plasticgasket','atmo_suit','oxygen_mask',
+  'lubricationstick','rubbergasket','disposableelectrobank_rawmetal','swampforageplant','rubberboots'])
 
 export function isLooseItem(tag:string){
-  return debris.has(tag) || tag.endsWith('seed') || tag.endsWith('egg')
+  return debris.has(tag) || tag.startsWith('keepsake_') || (tag.endsWith('seed') && tag!=='gravitasposterseed') || tag.endsWith('egg')
 }
 
-// Relative ordering within the sprite batches. Equal ranks preserve save order.
-export function spriteLayer({tag,renderPlant}:Placement){
-  if(vistas.has(tag))return -1
-  if(backwalls.has(tag))return 0
-  if(networks.has(tag))return .6
-  // Window frames overlap adjacent wall panels by a few pixels.
-  if(backwallWindows.has(tag))return .5
-  if(tag==='glasstile')return 5
-  if(tiles[tag])return 1
-  if(tag.includes('ladder'))return 2
-  // Travel tubes sit on BuildingFront, above ordinary machines.
-  if(tag==='traveltube'||tag==='traveltubewallbridge')return 3.2
-  if(renderPlant)return 2.1+renderPlant.order*.05
-  if(staticPlants.has(tag))return 2.1
-  if(backBuildings.has(tag))return 2.5
-  // Loose ore and debris (SceneLayer.Ore = 23) and the seeds and eggs the game
-  // drops on the same layer or in front of buildings (SceneLayer.Front = 26).
-  if(isLooseItem(tag))return 3.6
-  return tag.endsWith('port')?4:3
+export function sceneLayer(tag:string){
+  if(tag.startsWith('geysergeneric_') || tag.startsWith('modularlaunchpadport'))return 'BuildingBack'
+  return layers.get(tag) || (isLooseItem(tag)?'Ore':'')
+}
+
+export function prefabDepth(tag:string){
+  return ranks.get(sceneLayer(tag))??ranks.get('Building')!
+}
+
+export function spriteLayer({tag,z,renderPlant}:Placement){
+  // SaveLoadRoot writes the transform, including per-instance offsets for
+  // branches, rocket modules and plants. Grid.GetLayerZ(layer) = -.5 - layer.
+  // Ignore unset transforms and tool markers that have their own overlay pass.
+  const saved=z!==undefined && z<=-1.5 && z>-order.length-.5 && tag!=='digplacer'
+  const rank=saved ? -z-.5 : prefabDepth(tag)
+  // Keep overlap details within their layer, even for multi-branch plants.
+  if(backwallWindows.has(tag))return rank+.5
+  if(!saved && renderPlant)return rank+Math.min(.9,renderPlant.order*.05)
+  return rank
+}
+
+export function aboveLiquid(object:Placement){
+  return spriteLayer(object)>=ranks.get('TileMain')!
 }

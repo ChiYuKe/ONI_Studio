@@ -49,8 +49,12 @@ def guid_table(folder,ext):
     return {re.search(r'guid: (\w+)',p.read_text()).group(1):p.with_suffix('') for p in (root/folder).glob('*.'+ext+'.meta')}
 mats=guid_table('Material','mat')
 materials={}
-for rank,item in enumerate(text('Resources/SubstanceHookup.asset').split('  - name: ')[1:]):
+base = text('Resources/SubstanceHookup.asset').split('  - name: ')[1:]
+expansion = text('MonoBehaviour/Expansion1SubstanceHookup.asset').split('  - name: ')[1:]
+for rank,item in enumerate(base + expansion):
     key=re.search(r'elementID: (-?\d+)',item).group(1)
+    if rank >= len(base) and key != '134298891':
+        continue
     mat=re.search(r'material: .*guid: (\w+)',item)
     content=mats[mat[1]].read_text() if mat and mat[1] in mats else ''
     scale=re.search(r'_WorldUVScale: ([\d.]+)',content)
@@ -58,6 +62,9 @@ for rank,item in enumerate(text('Resources/SubstanceHookup.asset').split('  - na
     for channels in re.findall(r'key[012]: \{r: ([^,]+), g: ([^,]+), b: ([^,]+),',item):
         gradient.append([round(float(v)*255) for v in channels])
     materials[key]=[rank+1,float(scale[1]) if scale else 8,int(re.search(r'texture: (\d+)',item)[1]),gradient]
+# matUraniumOre uses Texture2D/uranium as its main texture.
+with Image.open(root/'Texture2D/uranium.png') as ore:
+    ore.convert('RGB').resize((256,256),Image.Resampling.LANCZOS).save(dest/'uranium.webp',lossless=True)
 noise = text('Plugins/Assembly-CSharp-firstpass/PerlinSimplexNoise.cs').split('p = new int[256]')[1].split('}')[0]
 perm = list(map(int,re.findall(r'\d+',noise)))
 assert len(perm)==256

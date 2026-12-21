@@ -4,13 +4,76 @@ export function skyDaylight(seconds:number){
   return t<525?Math.sin(Math.PI*t/525):0
 }
 
-// Keep the old 16 × 336 pixel edge budget. Share rows across clips and
-// trade resolution for capacity only when the requested frames need it.
-export function idleLayout(frames:number,maxTextureSize:number){
-  const grid=Math.ceil(Math.sqrt(frames))
-  const tile=Math.min(336,Math.floor(Math.min(5376,maxTextureSize)/grid/8)*8)
-  if(!grid || tile<16)throw Error('待机动画图集尺寸无效')
-  return {grid,tile,edge:grid*tile}
+// Physical pixels per cell include device scale. Quantize zoom and pan
+// independently so a small camera change can reuse the same textures.
+export function idleWindow(x:number,y:number,w:number,h:number,px:number){
+  const density=[8,12,16,24,32,48,56,64,80,96,128].find(n=>n>=px*1.3)??128
+  return {left:Math.floor(x/8)*8-6,top:Math.floor(y/8)*8-6,
+    right:Math.ceil((x+w)/8)*8+6,bottom:Math.ceil((y+h)/8)*8+6,density}
+}
+
+export type IdleWindow=ReturnType<typeof idleWindow>
+
+// A rectangular frame avoids paying for a square around a long machine.
+// Pack rows and columns separately so wide clips keep all available frames.
+// Under pressure reduce temporal samples evenly, preserving the loop period.
+export function idlePages(clips:{box:{width:number,height:number},frames:number}[],density:number,limit:number){
+  const maxEdge=Math.min(2560,limit)
+  const plans=clips.map(({box,frames})=>{
+    const scale=Math.min(density*.005,(Math.min(640,maxEdge)-8)/Math.max(box.width,box.height))
+    const padded=(extent:number)=>Math.max(16,Math.ceil((extent*scale+8)/8)*8)
+    const w=padded(box.width),h=padded(box.height)
+    const cols=Math.floor(maxEdge/w),rows=Math.floor(maxEdge/h)
+    const count=Math.min(frames,cols*rows)
+    // Prefer the most compact layout, breaking ties by its longest edge.
+    let grid=1,best=Infinity
+    for(let c=Math.ceil(count/rows);c<=Math.min(count,cols);c++){
+      const r=Math.ceil(count/c),cost=c*r+Math.max(c*w,r*h)/(maxEdge+1)
+      if(cost<best){best=cost;grid=c}
+    }
+    return {w,h,scale,grid,rows:Math.ceil(count/grid),count,bytes:w*h*5.25}
+  })
+  // RGBA8 with two mip levels. Avoid freezing a multi-frame clip if the
+  // viewport becomes crowded; distribute samples across the full cycle.
+  const budget=128*1024*1024
+  let bytes=plans.reduce((n,p)=>n+p.grid*p.rows*p.bytes,0)
+  while(bytes>budget){
+    let largest
+    for(const p of plans){
+      if(p.count<=4)continue
+      if(!largest || p.grid*p.rows*p.bytes>largest.grid*largest.rows*largest.bytes)largest=p
+    }
+    if(!largest)break
+    if(largest.grid>largest.rows){
+      bytes-=largest.rows*largest.bytes
+      largest.grid--
+    }else{
+      bytes-=largest.grid*largest.bytes
+      largest.rows--
+    }
+    largest.count=largest.grid*largest.rows
+  }
+  return plans
+}
+
+// Animated instances carry a page number in the first UV slot. The GPU
+// samples from frame zero within that page. Static sprites between two clips
+// can share a draw call with either, but must never be reordered.
+export function idleRuns(data:Float32Array){
+  const runs:{first:number,count:number,page:number}[]=[]
+  let page=-1,first=0
+  for(let i=0;i<data.length;i+=10){
+    if(data[i+9]>=0)continue
+    const next=data[i+4]
+    data[i+4]=0
+    if(page>=0 && page!==next){
+      runs.push({first,count:i/10-first,page})
+      first=i/10
+    }
+    page=next
+  }
+  if(data.length)runs.push({first,count:data.length/10-first,page})
+  return runs
 }
 
 // Keep the last displayed sample while paused, even across camera and map changes.

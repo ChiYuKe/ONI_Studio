@@ -8,16 +8,14 @@ export const tiles:Record<string,string>={tile:'solid',tilepoi:'poi',meshtile:'m
 // The gas-permeable membrane shares the mesh tile's decorative top connector.
 export const meshDecorationTiles=new Set(['meshtile','gaspermeablemembrane'])
 
-// SceneLayer.TileMain also includes buildings drawn from KAnim rather than the block atlas.
-export const tileMain=new Set(['manualpressuredoor','pressuredoor','insulateddoor','bunkerdoor','poidoorinternal',
-  'farmtile','widefarmtile','storagetile'])
-
 const footprints:Record<string,[number,number]>={
   // Only the middle column of the 3x4 manipulator is solid (MakeBaseSolid).
   gravitascreaturemanipulator:[1,4],
   poibunkerexteriordoor:[1,2],poifacilitydoor:[2,3],poidlc2showroomdoor:[2,3],
   manualpressuredoor:[1,2],pressuredoor:[1,2],insulateddoor:[1,2],poidoorinternal:[1,2],bunkerdoor:[4,1],
-  farmtile:[1,1],widefarmtile:[3,1],storagetile:[1,1]
+  farmtile:[1,1],widefarmtile:[3,1],storagetile:[1,1],hydroponicfarm:[1,1],floorswitch:[1,1],
+  rocketinteriorgasinputport:[1,1],rocketinteriorgasoutputport:[1,1],
+  rocketinteriorliquidinputport:[1,1],rocketinteriorliquidoutputport:[1,1]
 }
 
 // Equivalent to Grid.RenderedByWorld=false. Keep the SIM material for water and the colour view.
@@ -28,6 +26,18 @@ export function foundationCells(objects:Placement[],width:number,height:number){
     if(size)visitFootprint(object,size[0],size[1],width,height,i=>{mask[i]=1})
   }
   return mask
+}
+
+export type FoundationBuilding={tag:string,i:number,orientation?:number}
+
+/** Editor-added buildings use a cell pivot; masks and the renderer both need save-space placements. */
+export function plannedPlacements(buildings:readonly FoundationBuilding[],width:number):Placement[] {
+  return buildings.map(({tag,i,orientation=0})=>({tag:tag.toLowerCase(),x:i%width+.5,row:Math.floor(i/width)+.99,orientation}))
+}
+
+/** Tile-like cells already in the save plus bricks added in the editor. */
+export function tileFoundationCells(objects:readonly Placement[],buildings:readonly FoundationBuilding[],width:number,height:number){
+  return foundationCells([...objects,...plannedPlacements(buildings,width)],width,height)
 }
 
 // Bounds relative to the centre of the pivot cell, in screen coordinates.

@@ -102,13 +102,13 @@ cells:
 
 test('unknown element tags keep their name and a fallback colour',()=>{
   const template = buildTemplate(`cells:
-- element: NuclearWaste
+- element: UnregisteredTestOre
   location_x: 4
   location_y: 2
 `,palette)
   assert.deepEqual([template.originX,template.originY,template.width,template.height],[4,2,1,1])
-  assert.equal(template.materials[0].tag,'NuclearWaste')
-  assert.equal(template.materials[0].name,'NuclearWaste')
+  assert.equal(template.materials[0].tag,'UnregisteredTestOre')
+  assert.equal(template.materials[0].name,'UnregisteredTestOre')
   assert.equal(template.materials[0].id,undefined)
   assert.equal(template.materials[0].color,'#745778')
 })
@@ -190,4 +190,12 @@ test('POI tiles mask rock in their own row including the bottom edge',()=>{
   const world = buildTemplateWorld(template,palette)
   assert.deepEqual([...foundationCells(world.source.readWorld().objects,3,2)],[0,1,0,1,0,0])
   assert.equal(world.source.inspect(3).id,493438017)
+})
+
+test('map palette resolves uranium ore and keeps localized element names by sim hash',()=>{
+  const byId=new Map(palette.map(row=>[row.id,row]))
+  assert.deepEqual(byId.get(134298891),{name:'铀矿',color:'#91dd5b',id:134298891,phase:'solid'})
+  assert.equal(byId.get(-87974045).name,'乙醇')
+  assert.equal(byId.get(-756961258).name,'气态乙醇')
+  assert.equal(byId.get(1618409177).name,'粘蛋白')
 })

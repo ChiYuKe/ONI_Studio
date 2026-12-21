@@ -9,7 +9,7 @@ export type PlantBank=Bank & {anchor?:[number,number,number,number,number,number
 export const plantTags=new Set(['gasgrass','seatree','foresttree','sealettuce','saltysticksplant','oxycoral','planktoncoral',
   // Prefabs the sprite atlas never included; the map played them from a baked
   // frame until these tags reached the plant pipeline.
-  'dewpalm','wormplant'])
+  'dewpalm','wormplant','superwormplant'])
 
 // Only the v20 state machine payload is decoded. The enclosing component has
 // its own length, so an older save can still use spatial branch matching.
@@ -33,7 +33,7 @@ export function readPlantComponent(plant:PlantState,name:string,data:Reader){
     machines.string()
     const state=machines.string(),params=machines.block(machines.int())
     if(type==='StandardCropPlant+StatesInstance' || type==='SeaTreeRoot+Instance' || type==='SeaTreeBranch+Instance' ||
-      type==='OxyCoral+Instance')plant.state=state
+      type==='SpaceTreePlant+Instance' || type==='SpaceTreeBranch+Instance' || type==='OxyCoral+Instance')plant.state=state
     if(type!=='PlantBranch+Instance' && type!=='SeaTreeBranch+Instance')continue
     for(let k=params.int();k>0;k--){
       const entry=params.block(params.int())
@@ -47,7 +47,7 @@ export function readPlantComponent(plant:PlantState,name:string,data:Reader){
 }
 
 const slots=[[-1,0],[-1,1],[-1,2],[0,2],[1,2],[1,1],[1,0]]
-const maxGrowth:Record<string,number>={gasgrass:gasGrassCycles,foresttree:4.5,foresttreebranch:4.5,sealettuce:12,saltysticksplant:4,seatreebranch:3,planktoncoral:4}
+const maxGrowth:Record<string,number>={gasgrass:gasGrassCycles,foresttree:4.5,foresttreebranch:4.5,sealettuce:12,saltysticksplant:4,seatreebranch:3,planktoncoral:4,superwormplant:2}
 const wilt=(fraction:number)=>fraction<.75?1:fraction<1?2:3
 
 // The game positions branch sprites at the parent's pivot even though the
@@ -57,7 +57,7 @@ export function plantPlacements(objects:Placement[]){
   const key=(x:number,y:number)=>Math.floor(x)+','+Math.floor(y)
   const maxima=new Map<string,number>()
   for(const o of objects){
-    if(o.tag==='foresttree' || o.tag==='seatree'){
+    if(o.tag==='spacetree' || o.tag==='foresttree' || o.tag==='seatree'){
       if(o.plant?.id!==undefined)trees.set(o.plant.id,o)
       positions.set(key(o.x,o.row),o)
     }
@@ -71,15 +71,37 @@ export function plantPlacements(objects:Placement[]){
     maxima.set('gasgrass',4)
   const placed:Placement[]=[]
   for(const o of objects){
-    if(!o.plant){placed.push(o);continue}
-    const {state,maturity,fruit,trunk}=o.plant
+    if(!o.plant && o.tag!=='spacetree' && o.tag!=='spacetreebranch'){placed.push(o);continue}
+    const {state,maturity,fruit,trunk,number:branchNumber}=o.plant??{}
     const fraction=Math.min(1,(maturity??Infinity)/(maxima.get(o.tag)??maxGrowth[o.tag]??1))
     const wilted=state?.includes('wilt')
     const parts:PlantPart[]=[]
     let x=o.x,row=o.row,tag=o.tag,order=0
+    // SpaceTreeBranchConfig anchors B..F at the trunk. The legacy atlas
+    // incorrectly uses the same bare trunk for every branch.
+    if(tag==='spacetree'){
+      const bank=wilted?'wilt3':state?.includes('.harvest.')?'harvest_ready':'grown'
+      placed.push({...o,bakedKey:'spacetree:'+bank})
+      continue
+    }
+    if(tag==='spacetreebranch'){
+      if(state?.endsWith('.hidden'))continue
+      const parent=trunk===undefined?undefined:trees.get(trunk)
+      for(let i=1;i<=5;i++){
+        const [dx,dy]=slots[i]
+        const root=positions.get(key(o.x-dx,o.row+dy))
+        if(root?.tag!=='spacetree' || (parent && parent!==root))continue
+        const branch='branch_'+'abcdefg'[i]
+        const bank=state?.includes('trunkReadyForHarvest')?'harvest_ready_'+branch:
+          branch+(wilted || state?.includes('trunkWilted')?'_wilt':'_idle')
+        placed.push({...o,x:root.x,row:root.row,bakedKey:'spacetree:'+bank})
+        break
+      }
+      continue
+    }
     if(tag==='seatreebranch'){
       tag='seatree'
-      let number=o.plant.number
+      let number=branchNumber
       if(!number)for(let i=1;i<=8;i++)if(positions.get(key(o.x,o.row+i+1))?.tag==='seatree'){number=i;break}
       const prefix=(number??1)>=8?'end_branch_':'branch_'
       const growing=state?.includes('undevelopedBranch') || fraction<1
@@ -95,11 +117,11 @@ export function plantPlacements(objects:Placement[]){
       // The Flue Coral toggles its white bloom lines with the producing state.
       // Wilted coral has a single frame; an unlit coral keeps the plain loop.
       parts.push({name:wilted?'wilt':state==='root.producing'?'oxygen_idle_loop':'idle_loop'})
-    }else if(tag==='dewpalm' || tag==='wormplant'){
+    }else if(tag==='dewpalm' || tag==='wormplant' || tag==='superwormplant'){
       // Dew palms and worm plants are decorative here: keep the mature loop and
       // let wilting pick its stage sheet. A saved Maturity is not a crop cycle
       // for these prefabs, so growth frames are left out on purpose.
-      const prefix=tag==='wormplant'?'basic_':''
+      const prefix=tag==='wormplant'?'basic_':tag==='superwormplant'?'super_':''
       parts.push({name:prefix+(wilted?'wilt'+wilt(fraction):'idle_full')})
     }else{
       let prefix=''

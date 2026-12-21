@@ -109,3 +109,27 @@ test('dew palms and worm plants loop their mature sheet and keep wilt stages',()
   assert.equal(plantFrame(parts[0],3),undefined)
   assert.equal(plantFrame(parts[1],1),undefined)
 })
+
+test('super worm plants select their own bank prefix and skip hides them without the game',()=>{
+  const parts=plantPlacements([
+    at('superwormplant',20,30),
+    at('superwormplant',21,30,{state:'root.alive.wilting',maturity:.8}),
+    at('superwormplant',22,30,{state:'root.alive.fruiting',maturity:2})
+  ]).map(o=>o.renderPlant.parts[0])
+  assert.deepEqual(parts.map(p=>p.name),['super_idle_full','super_wilt1','super_idle_full'])
+  // No percentage means the whole mature bank loops instead of freezing a frame.
+  for(const part of parts) assert.equal(part.percent,undefined)
+})
+
+test('syrup branches share the saved parent pivot, not a neighbouring trunk',()=>{
+  const left=at('spacetree',9.5,12.99,{id:1})
+  const right=at('spacetree',11.5,12.99,{id:2,state:'root.harvest.prevented'})
+  const branch=at('spacetreebranch',10.5,10.99,{trunk:2,state:'root.grown.healthy.trunkReadyForHarvest.idle'})
+  const hidden=at('spacetreebranch',11.5,10.99,{trunk:2,state:'root.halt.hidden'})
+  const wilt=at('spacetreebranch',12.5,11.99,{trunk:2,state:'root.halt.trunkWilted'})
+  const placed=plantPlacements([left,right,branch,hidden,wilt])
+  assert.deepEqual(placed.map(o=>o.bakedKey),['spacetree:grown','spacetree:harvest_ready',
+    'spacetree:harvest_ready_branch_c','spacetree:branch_f_wilt'])
+  assert.deepEqual(placed.slice(2).map(o=>[o.x,o.row]),[[11.5,12.99],[11.5,12.99]])
+  assert.deepEqual([branch.x,branch.row],[10.5,10.99])
+})

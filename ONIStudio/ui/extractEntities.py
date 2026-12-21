@@ -30,6 +30,15 @@ ATLAS = 4096
 # rather than from a naming convention (wood log -> wood, lime -> limestone, ...).
 # The artwork is already element coloured; the game applies no tint in normal view.
 ORES = {
+    'solidmercury': 'mercury_refined', 'tallow': 'tallow', 'crushedice': 'crushed_ice',
+    'solidpetroleum': 'wolframite', 'sucrose': 'sucrose', 'rust': 'iron_oxide',
+    'maficrock': 'igneous_rock', 'cobalt': 'cobalt_refined', 'mud': 'sludge',
+    'gold': 'gold_refined', 'solidcrudeoil': 'frozen_crude_oil', 'cobaltite': 'cobalt_ore',
+    'wolframite': 'wolframite', 'solidoxygen': 'solid_oxygen', 'ceramic': 'ceramic',
+    'phosphorus': 'phosphorus', 'aluminumore': 'aluminum_ore', 'tungsten': 'tungsten_refined',
+    'fullerene': 'fullerene', 'sugarwater': 'liquid_syrup', 'oxygen': 'gas_tank',
+    'carbondioxide': 'gas_tank', 'nuclearwaste': 'nuclear_waste_barrel',
+    **dict.fromkeys(('ethanol', 'mercury', 'saltwater', 'brine', 'supercoolant', 'naphtha'), 'liquid_tank'),
     'toxicsand': 'toxic_sand', 'solidcarbondioxide': 'solid_carbon_dioxide',
     'woodlog': 'wood', 'sand': 'sand', 'regolith': 'sand', 'dirt': 'dirt',
     'toxicmud': 'polluted_sludge', 'katairite': 'katairite', 'ice': 'ice',
@@ -38,9 +47,24 @@ ORES = {
     'zincore': 'zincore', 'polypropylene': 'polypropylene', 'igneousrock': 'igneous_rock',
     'palmwood': 'palmwood', 'graphite': 'graphite', 'dirtyice': 'dirty_ice',
     'granite': 'granite', 'carbon': 'carbon', 'bleachstone': 'bleach_stone', 'algae': 'algae',
+    # The remaining elements from SubstanceHookup that can be dropped as chunks
+    # in the player saves. GeneratedOre.CreateLiquidOreEntity uses the same
+    # idle1 ore template; liquids use their bottle/container substance artwork.
+    'salt': 'salt', 'siltstone': 'siltstone', 'sandstone': 'sand_stone',
+    'dirtywater': 'liquid_tank', 'crudeoil': 'liquid_jerrycan', 'water': 'liquid_tank',
+    'sulfur': 'sulfur', 'cuprite': 'cuprite', 'copper': 'copper_refined',
+    'oxyrock': 'oxyrock', 'coquina': 'coquina', 'corallium': 'corallium',
+    'ironore': 'hematite', 'clay': 'clay', 'obsidian': 'obsidian',
+    'fertilizer': 'fertilizer', 'snow': 'snow', 'refinedcarbon': 'carbon',
+    'sedimentaryrock': 'sedimentary_rock', 'lead': 'lead', 'diamond': 'diamond',
+    'brineice': 'frozen_brine', 'iron': 'iron_refined', 'steel': 'steel',
+    'glass': 'glass', 'aluminum': 'aluminum', 'goldamalgam': 'gold_amalgam',
+    'cinnabar': 'cinnabar', 'zinc': 'zinc', 'pearl': 'pearl', 'fossil': 'fossil',
 }
 # Seeds bake the flat "object" bank; every plant has its own seed sheet.
 SEEDS = {
+    'hardskinberryplantseed': 'seed_ice_berry', 'bluegrassseed': 'seed_bluegrass',
+    'spacetreeseed': 'seed_syrup_tree', 'carrotplantseed': 'seed_purpleroot', 'iceflowerseed': 'seed_ice_flower',
     'coldwheatseed': 'seed_coldwheat', 'sealettuceseed': 'seed_sealettuce',
     'basicfabricmaterialplantseed': 'seed_swampreed', 'basicsingleharvestplantseed': 'seed_meallice',
     'wormplantseed': 'seed_wormwood', 'toeplantseed': 'seed_potted_toes',
@@ -53,9 +77,16 @@ SEEDS = {
     'beanplantseed': 'seed_beanplant', 'bulbplantseed': 'seed_potted_bulb',
     'coldbreatherseed': 'seed_coldbreather', 'dewpalmseed': 'seed_rubbertree',
     'filamentplantseed': 'seed_potted_petta_pouf',
+    'evilflowerseed': 'seed_potted_evilflower', 'saltplantseed': 'seed_saltplant',
+    'mushroomseed': 'seed_fungusplant', 'prickleflowerseed': 'seed_bristleblossom',
+    'oxyfernseed': 'seed_oxyfern', 'pricklegrassseed': 'seed_bristlebriar',
+    'crittertrapplantseed': 'seed_critter_trap', 'bulbloomseed': 'seed_bulbloom',
+    'oxycoralseed': 'seed_thalassaire_coral', 'gasgrassseed': 'seed_gassygrass',
+    'winecupsseed': 'seed_potted_cups',
 }
 # Eggs share one sheet per species (EggConfig.CreateEgg plays "idle").
 EGGS = {
+    'icebellyegg': 'egg_icebelly', 'wooddeeregg': 'egg_ice_floof',
     'moleegg': 'egg_driller', 'moledelicacyegg': 'egg_driller', 'crabegg': 'egg_pincher',
     'squidegg': 'egg_squid', 'oilfloateregg': 'egg_oilfloater',
     'oilfloaterhightempegg': 'egg_oilfloater', 'oilfloaterdecoregg': 'egg_oilfloater',
@@ -63,11 +94,30 @@ EGGS = {
     'parrotfishegg': 'egg_bioluminescent', 'pacuegg': 'egg_pacu', 'lightbugegg': 'egg_lightbug',
     'squirrelegg': 'egg_squirrel', 'seahorseegg': 'egg_seahorse', 'snailironegg': 'egg_snail',
     'puftalphaegg': 'egg_puft', 'divergentbeetleegg': 'egg_critter',
+    'staterpillaregg': 'egg_caterpillar', 'puftegg': 'egg_puft',
+    'pacutropicalegg': 'egg_pacu', 'pacucleaneregg': 'egg_pacu',
+    'dreckoegg': 'egg_drecko', 'snailegg': 'egg_snail',
+    'divergentwormegg': 'egg_worm', 'puftbleachstoneegg': 'egg_puft',
+    'crabfreshwateregg': 'egg_pincher', 'lightbugorangeegg': 'egg_lightbug',
 }
 # Loose food and material chunks use the "object" bank.
 FOOD = {
     'nori': 'nori', 'basicfabric': 'swampreedwool', 'wormbasicfruit': 'wormwood_basic_fruit',
     'saltysticksfood': 'saltysticksfood', 'basicplantfood': 'meallicegrain', 'rotpile': 'rotfood',
+    'spicenut': 'spicenut', 'swampfruit': 'swampcrop_fruit',
+    'pricklefruit': 'bristleberry', 'swampforageplant': 'swamptuber_vegetable',
+    'wormsuperfruit': 'wormwood_super_fruits', 'mushroom': 'funguscap',
+}
+# Other loose pickupables whose initial bank differs from the dictionaries above.
+ITEMS = {
+    'rubberboots': ('rubber_boots_item', 'object', {}),
+    'lubricationstick': ('lubricant_applicator', 'idle1', {}),
+    'rubbergasket': ('rubber_gasket', 'object', {}),
+    'disposableelectrobank_rawmetal': ('electrobank_popcan', 'object', {}),
+}
+# Baby bee uses its larva body directly; it is a creature, not an egg.
+CREATURES = {
+    'beebaby': ('baby_blarva', 'idle_loop', {}),
 }
 # Placed prefabs that only exist as a KAnim.
 PLACED = {
@@ -107,6 +157,21 @@ PLACED = {
     'solidconduitinbox': ('conveyorin', 'off', {}),
     # The basic battery is the small 1x2 sheet, not the medium one.
     'battery': ('batterysm', 'off', {}),
+    'batterymedium': ('batterymed', 'off', {'dx': 0.5}),
+    'batterysmart': ('smartbattery', 'off', {'dx': 0.5}),
+    'rocketcontrolstation': ('rocket_control_station', 'off', {'dx': 0.5}),
+    'clustercraftinteriordoor': ('rocket_hatch_door', 'closed', {}),
+    'superwormplant': ('wormwood', 'super_idle_full', {}),
+    # BuildingLoader.CreateBuildingUnderConstruction uses the finished building's
+    # kanim and the "place" bank. Wire is a connection tile, so use its isolated
+    # construction bank until mask-aware construction sites are supported.
+    'tileunderconstruction': ('floor_basic', 'place', {}),
+    'ladderunderconstruction': ('ladder', 'place', {}),
+    'wireunderconstruction': ('utilities_electric', 'None_place', {}),
+    'batteryunderconstruction': ('batterysm', 'place', {}),
+    'manualgeneratorunderconstruction': ('generatormanual', 'place', {'dx': 0.5}),
+    'researchcenterunderconstruction': ('research_center', 'place', {'dx': 0.5}),
+    'liquidpumpingstationunderconstruction': ('waterpump', 'place', {'dx': 0.5}),
 }
 # Utility networks: one whole-cell anim per 4-bit connection mask.
 # UtilityConnections uses Left=1 Right=2 Up=4 Down=8 and the anim name is the
@@ -143,6 +208,44 @@ ENTRIES.update({tag: (kanim, 'object', {}) for tag, kanim in SEEDS.items()})
 ENTRIES.update({tag: (kanim, 'idle', {}) for tag, kanim in EGGS.items()})
 ENTRIES.update({tag: (kanim, 'object', {}) for tag, kanim in FOOD.items()})
 ENTRIES.update(PLACED)
+ENTRIES.update(ITEMS)
+ENTRIES.update(CREATURES)
+ENTRIES.update({
+    'hardskinberry': ('iceBerry', 'object', {}),
+    'carrot': ('purplerootVegetable', 'object', {}),
+    'berrypie': ('wormwood_berry_pie', 'object', {}),
+    'cookedpikeapple': ('iceberry_cooked', 'object', {}),
+    'pinkrock': ('pinkrock', 'idle', {}),
+    'pinkrockcarved': ('pinkrock_decor', 'idle', {}),
+    'icebellypoop': ('bammoth_poop', 'idle3', {}),
+    'icecavesforageplantplanted': ('frozenberries', 'idle', {}),
+    'plasticgasket': ('gasket', 'object', {}),
+    'atmo_suit': ('suit_oxygen', 'object', {}),
+    'oxygen_mask': ('oxygen_mask', 'object', {}),
+    'railgunpayload': ('railgun_capsule', 'landed', {}),
+    'scoutrover': ('scout_bot', 'idle_loop', {}),
+    'thermalblockunderconstruction': ('thermalblock', 'place', {}),
+    'steamturbine2': ('steamturbine2', 'off', {}),
+    'liquidconduittemperaturesensor': ('liquid_temperature_sensor', 'off', {}),
+    'logicgatebuffer': ('logic_buffer', 'off', {'dx': 0.5}),
+    'logicgatefilter': ('logic_filter', 'off', {'dx': 0.5}),
+    'ladderbed': ('ladder_bed', 'off', {'dx': 0.5}),
+    'modularlaunchpadportsolid': ('conduit_port_solid_loader', 'idle', {'dx': 0.5}),
+    'modularlaunchpadportsolidunloader': ('conduit_port_solid_unloader', 'idle', {'dx': 0.5}),
+    'propcerespostera': ('poster_ceres_a', 'art_a', {}),
+    'propceresposterb': ('poster_ceres_b', 'art_b', {}),
+    'keepsake_hijackheadquarters': ('keepsake_hijacked_hq', 'idle', {}),
+    'geothermalvententity:blocked': ('gravitas_geospout', 'pooped', {'connected': False}),
+    'geothermalvententity:open': ('gravitas_geospout', 'on', {'connected': False}),
+    'geothermalvententity:connected': ('gravitas_geospout', 'on', {'connected': True}),
+})
+# SpaceTreeBranchConfig uses five banks, all relative to the trunk origin.
+for bank in ('grown', 'harvest_ready', 'wilt3'):
+    ENTRIES['spacetree:' + bank] = ('syrup_tree', bank, {})
+for slot in 'bcdef':
+    for bank in (f'branch_{slot}_idle', f'branch_{slot}_wilt', f'harvest_ready_branch_{slot}'):
+        ENTRIES['spacetree:' + bank] = ('syrup_tree', bank, {})
+
 # Utility cells are written as "<tag>#<mask>".
 for tag, kanim in NETWORKS.items():
     for mask, pose in enumerate(MASK_NAMES):
@@ -239,14 +342,27 @@ def read_pose(stream, pose, frame=0):
     raise ValueError(f'Missing {pose} pose')
 
 
-def render(root, kanim, pose, frame, hide=()):
+def render(root, kanim, pose, frame, hide=(), connected=None):
     """Return the cropped artwork and its top-left offset in cells from the anim origin."""
     with (root / f'TextAsset/{kanim}_anim.bytes').open('rb') as f:
         elements = read_pose(f, pose, frame)
+        if connected is not None:
+            # GeothermalVent and ConnectionManager replace the two target
+            # symbols with meter animations at their translated pivots.
+            meters = {2132840007: ('meter', 0), 1798515517: ('meter_connected', int(connected))}
+            parts = []
+            for part in elements:
+                if part[0] not in meters:
+                    parts.append(part)
+                    continue
+                f.seek(0)
+                for layer in read_pose(f, *meters[part[0]]):
+                    parts.append((*layer[:12], layer[12] + part[12], layer[13] + part[13], layer[14]))
+            elements = parts
     with (root / f'TextAsset/{kanim}_build.bytes').open('rb') as f:
         lookup = build_frames(f)
     atlas = Image.open(root / f'Texture2D/{kanim}_0.png').convert('RGBA')
-    size = 512
+    size = 1024 if kanim in ('gravitas_geospout', 'syrup_tree', 'steamturbine2', 'conduit_port_solid_loader', 'conduit_port_solid_unloader') else 512
     origin = (size // 2, size // 2 + 64)
     out = Image.new('RGBA', (size, size))
     drawn = 0
@@ -286,7 +402,7 @@ def tinted(image, colour):
 
 def bake(root, spec):
     kanim, pose, extra = spec
-    image, x, y = render(root, kanim, pose, extra.get('frame', 0), extra.get('hide', ()))
+    image, x, y = render(root, kanim, pose, extra.get('frame', 0), extra.get('hide', ()), extra.get('connected'))
     image = tinted(image, extra.get('tint'))
     return image, [x + extra.get('dx', 0), y, image.width / PIXELS, image.height / PIXELS]
 
@@ -340,8 +456,15 @@ def main():
     for tag in wanted:
         image, box = bake(root, ENTRIES[tag])
         baked.append((tag, image, box))
+    # DigPlacer uses a foreground material, with the saved point at cell bottom.
+    if not args.tags:
+        icon = Image.open(root / 'Texture2D/digIcon.png').convert('RGBA')
+        icon.thumbnail((PIXELS, PIXELS), Image.Resampling.LANCZOS)
+        baked.append(('digplacer', icon, [-0.5, -1, 1, 1]))
     baked.extend(vista_tiles(root))
 
+    # Keep tall buildings together so the sheet fits a 4096px texture.
+    baked.sort(key=lambda item: item[1].height, reverse=True)
     slots, x, y, row_height = {}, 0, 0, 0
     for tag, image, box in baked:
         if x + image.width > ATLAS:

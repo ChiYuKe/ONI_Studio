@@ -66,6 +66,7 @@ internal sealed partial class LocalOniCatalog
         // prefers their KAnim when the game assets are available.
         "dewpalm" => "rubber_tree",
         "wormplant" => "wormwood",
+        "superwormplant" => "wormwood",
         "saptree" => "gravitas_sap_tree",
         "crittertrapplant" => "venus_critter_trap",
         // Aquatic critters whose prefab id differs from the animation sheet name.
@@ -111,7 +112,7 @@ internal sealed partial class LocalOniCatalog
         var motion = Items.FirstOrDefault(e => e.IsAnimation && e.Name.Equals(clipName, StringComparison.OrdinalIgnoreCase));
         if (motion == null) throw new InvalidDataException("缺少动画文件。");
         if (tag is "seatree" or "foresttree" or "sealettuce" or "saltysticksplant" or "oxycoral" or "planktoncoral"
-            or "dewpalm" or "wormplant")
+            or "dewpalm" or "wormplant" or "superwormplant")
             return ReadPlantBanks(tag, motion, token);
         if (MotionBanks(tag) is { } motionBanks)
             return ReadMotionBanks(tag, motion, motionBanks, token);

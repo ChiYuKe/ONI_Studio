@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {skyDaylight,idleLayout,TerrainClock,liquidHeat,scrollSpeeds,hasWaterCaustics} from './src/terrainPlayback.ts'
+import {skyDaylight,idleRuns,idleWindow,TerrainClock,liquidHeat,scrollSpeeds,hasWaterCaustics} from './src/terrainPlayback.ts'
 
 test('blue caustics follow the substance, independent of crystal texture or hue',()=>{
   assert.ok(hasWaterCaustics(1836671383))
@@ -90,24 +90,20 @@ test('gas pressure carries into the liquid surface and local flow edits match a 
   assert.ok(field[mid+6]>128)
 })
 
-test('an idle atlas fits all installed critter loops without rounding each clip to a row',()=>{
-  const counts=[51,48,72,52,47,33,141,77,49,71,71]
-  const total=counts.reduce((a,b)=>a+b,0)
-  for(const limit of [2048,4096,8192,16384]){
-    const {grid,tile,edge}=idleLayout(total,limit)
-    assert.equal(grid,27)
-    assert.equal(edge,grid*tile)
-    assert.ok(edge<=Math.min(limit,5376))
-    assert.equal(tile%8,0)
-    assert.ok(grid*grid>=total)
-  }
+test('idle viewport has overscan and changes only across camera bands',()=>{
+  const a=idleWindow(25,17,40,24,37)
+  assert.ok(a.left<=19 && a.top<=11 && a.right>=71 && a.bottom>=47)
+  assert.deepEqual(idleWindow(26,18,40,24,39),a)
+  assert.notDeepEqual(idleWindow(57,17,40,24,37),a)
+  assert.ok(idleWindow(25,17,40,24,74).density>a.density)
 })
 
-test('small scenes keep full resolution and capacity grows past the old 256 frame boundary',()=>{
-  assert.deepEqual(idleLayout(1,8192),{grid:1,tile:336,edge:336})
-  assert.deepEqual(idleLayout(256,8192),{grid:16,tile:336,edge:5376})
-  assert.equal(idleLayout(257,8192).grid,17)
-  assert.throws(()=>idleLayout(0,8192))
+test('texture changes preserve intervening sprites and reset only animated UV offsets',()=>{
+  const pages=[-1,2,2,-1,0,-1,2]
+  const data=new Float32Array(pages.flatMap(page=>[0,0,1,1,page<0?.25:page,1,1,0,0,page<0?1:-4]))
+  assert.deepEqual(idleRuns(data),[{first:0,count:4,page:2},{first:4,count:2,page:0},{first:6,count:1,page:2}])
+  assert.deepEqual([...data.filter((_,i)=>i%10===4)],[.25,0,0,.25,0,.25,0])
+  assert.deepEqual(idleRuns(new Float32Array()),[])
 })
 
 test('surface sky follows the 525-second daylight curve and wraps at 600 seconds',()=>{

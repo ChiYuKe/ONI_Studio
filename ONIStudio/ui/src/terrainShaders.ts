@@ -33,7 +33,8 @@ void main(){
     uint index=uint(uv.x)+(tick+uint(uv.w))%uint(uv.y);
     // Negative sprite kinds encode the current idle atlas grid width.
     uint grid=uint(-kind);
-    tex=(vec2(index%grid,index/grid)+corner)/float(grid);
+    uint rows=(uint(uv.y)+grid-1u)/grid;
+    tex=(vec2(index%grid,index/grid)+corner)/vec2(grid,rows);
   }
   gl_Position=vec4(pixel*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`
@@ -164,7 +165,7 @@ vec4 skyLayer(vec2 uv,float layer,float lod){
   vec4 day=textureLod(stars,vec3(uv,layer+3.),lod);
   return mix(night,day,daylight);
 }
-// Stars_Surface uses screen coordinates, independent of the map zoom.
+// skyView supplies the sampling origin separately from the moving canvas.
 // Both axes use viewport width so the star field keeps its aspect ratio.
 vec3 spaceSky(){
   vec2 uv=(pos-skyView.xy+.5*skyView.zw)*1.5/skyView.z;
@@ -567,6 +568,7 @@ void main(){
 
 export const sprite=common+`
 uniform bool planTint;
+uniform vec4 focus;
 uniform sampler2D objectsAtlas;
 uniform sampler2D entityAtlas;
 uniform sampler2D vistaAtlas;
@@ -615,6 +617,11 @@ uniform vec4 camera;
 in vec2 tex;
 flat in float kind;
 void main(){
+  if(focus.a<0.){
+    bool wall=focus.a< -1.5 && world(pos).g!=0u;
+    result=wall?vec4(focus.rgb,.56):vec4(.028,.043,.072,.73);
+    return;
+  }
   float light=podLight();
   vec4 c;
   if(kind<0.)c=texture(idleAtlas,tex);
@@ -659,6 +666,11 @@ void main(){
     vec2 wave=sin(screen)*2.-1.;
     vec2 q=vec2(dot(vec2(cos(angle),sin(angle)),wave),dot(vec2(-sin(angle),cos(angle)),wave));
     c.rgb+=mask*(.25+.75*clamp(dot(q,n),0.,1.));
+  }
+  if(focus.a>0.){
+    float value=dot(c.rgb,vec3(.299,.587,.114));
+    c.rgb=focus.rgb*(.55+.78*value)+.22*c.rgb;
+    c.a=min(1.,c.a*1.45);
   }
   if(planTint){
     float hatch=step(.65,fract((gl_FragCoord.x+gl_FragCoord.y)/6.));

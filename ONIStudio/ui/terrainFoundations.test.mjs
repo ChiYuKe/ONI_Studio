@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import test from 'node:test'
-import {foundationCells,meshDecorationTiles,tiles} from './src/terrainFoundations.ts'
+import {foundationCells,meshDecorationTiles,plannedPlacements,tileFoundationCells,tiles} from './src/terrainFoundations.ts'
 import {meshDecor} from './src/meshDecor.ts'
 import {readScenery} from './src/scenery.ts'
 
@@ -36,6 +36,16 @@ test('gas-permeable membranes connect to mesh tiles for their shared decoration'
 
 test('all block-tile prefabs mask their own cells from the natural rock layer',()=>{
   assert.deepEqual(covered(at('gaspermeablemembrane',2,3),at('rocketwalltile',4,3),at('rocketenvelopewindowtile',6,3)),[26,28,30])
+})
+
+test('editor-added bricks and saved tiles share the fill foundation mask',()=>{
+  assert.deepEqual(plannedPlacements([{tag:'Tile',i:12}],8),[{tag:'tile',x:4.5,row:1.99,orientation:0}])
+  const mask=tileFoundationCells([at('meshtile',7,4),at('bed',1,1)],
+    [{tag:'Tile',i:2},{tag:'insulationtile',i:19,orientation:1},{tag:'Bed',i:0}],8,6)
+  assert.deepEqual(Array.from(mask).flatMap((v,i)=>v?[i]:[]),[2,19,39])
+  // A tile addition never wraps onto the next row at the map edge.
+  const edge=tileFoundationCells([],[{tag:'Tile',i:7}],8,6)
+  assert.deepEqual(Array.from(edge).flatMap((v,i)=>v?[i]:[]),[7])
 })
 
 test('the Gravitas manipulator only masks its four central solid cells',()=>{
