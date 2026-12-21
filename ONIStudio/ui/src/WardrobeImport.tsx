@@ -93,7 +93,7 @@ export function WardrobeImport({group,initial,templates,apply,close}:{
         e.target.value = ''
       }}/>
       <button className="import-zone" disabled={busy} onClick={() => input.current?.click()}
-        onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault(); void load(Array.from(e.dataTransfer.files))}}>
+        onDragOver={e => e.preventDefault()} onDrop={e => {if (e.defaultPrevented) return; e.preventDefault(); void load(Array.from(e.dataTransfer.files))}}>
         <Upload/>{busy ? '正在导入…' : '选择或拖入 Build 和 PNG'}
         <small>支持 _build.bytes 或 _build.txt，可自动查找同目录同名贴图</small>
       </button>

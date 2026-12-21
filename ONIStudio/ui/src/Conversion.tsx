@@ -182,8 +182,9 @@ export function Conversion({paths, running, preview, dimensions, sprites = [], s
           onDragOver={event => {event.preventDefault(); drag(!running)}}
           onDragLeave={event => {if (!event.currentTarget.contains(event.relatedTarget as Node | null)) drag(false)}}
           onDrop={event => {
-            event.preventDefault()
             drag(false)
+            if (event.defaultPrevented) return
+            event.preventDefault()
             if (running) return
             const files = Array.from(event.dataTransfer.files)
             if (!files.length) return

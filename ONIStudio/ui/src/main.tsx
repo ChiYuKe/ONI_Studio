@@ -100,8 +100,9 @@ function Workspace({asset: original, texture, busy, openFile, report, clear, scm
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) drag(false)
     }}
     onDrop={event => {
-      event.preventDefault()
       drag(false)
+      if (event.defaultPrevented) return
+      event.preventDefault()
       const files = Array.from(event.dataTransfer.files)
       if (files.length && !busy) openFile(files)
     }}>

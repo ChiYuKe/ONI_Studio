@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react'
+import {useEffect,useEffectEvent,useMemo,useRef,useState} from 'react'
 import {Blocks,Server} from 'lucide-react'
 import icons from './buildingIcons.json'
 import type {Day,readSummary} from './colony'
@@ -43,9 +43,13 @@ const charts:[Metric,string,string,string][]=[
 const number=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2})
 const compact=new Intl.NumberFormat('zh-CN',{notation:'compact',maximumFractionDigits:1})
 
-function HistoryChart({days,metric,selected,hover}:{days:Day[],metric:typeof charts[number],selected?:number,hover:(day?:number)=>void}){
+function position(plot:Element,x:number){
+  const rect=plot.getBoundingClientRect()
+  return Math.min(1,Math.max(0,(x-rect.left)/rect.width))
+}
+
+function HistoryChart({days,first,last,metric,selected,hover}:{days:Day[],first:number,last:number,metric:typeof charts[number],selected?:number,hover:(day?:number)=>void}){
   const [key,label,unit,color]=metric
-  const first=days[0].day,last=days[days.length-1].day
   const plot=useMemo(()=>{
     let max=0
     for(const day of days)max=Math.max(max,day[key]??0)
@@ -63,17 +67,12 @@ function HistoryChart({days,metric,selected,hover}:{days:Day[],metric:typeof cha
     }
     return {top,path,points}
   },[days,key,first,last])
-  if(!plot.points.size)return null
   const cycle=selected??last,point=plot.points.get(cycle)
   const ticks=Math.min(4,last-first)
   return <section className="colony-chart">
     <div className="colony-heading"><b>{label}</b><span>周期 {cycle}　<strong>{point?number.format(point.value):'—'} {unit}</strong></span></div>
-    <div className="colony-plot" onPointerLeave={()=>hover()}
-      onPointerMove={e=>{
-        const rect=e.currentTarget.getBoundingClientRect()
-        const day=first+Math.round((last-first)*Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width)))
-        hover(day)
-      }}>
+    <div className="colony-plot" data-tip="滚轮缩放周期，双击恢复全部" onPointerLeave={()=>hover()}
+      onPointerMove={e=>hover(position(e.currentTarget,e.clientX))}>
       {[0,1,2,3,4].map(i=><div key={i} className="colony-level" style={{top:i*25+'%'}}><span>{compact.format(plot.top*(4-i)/4)}</span></div>)}
       {Array.from({length:ticks+1},(_,i)=>{
         const day=first+Math.round((last-first)*i/(ticks||1))
@@ -91,7 +90,40 @@ function HistoryChart({days,metric,selected,hover}:{days:Day[],metric:typeof cha
 export function ColonySummary({name,summary}:{name:string,summary:ReturnType<typeof readSummary>}){
   const {days,buildings,error}=summary
   const [query,search]=useState('')
-  const [cycle,hover]=useState<number>()
+  const [cursor,hover]=useState<number>()
+  const history=useRef<HTMLDivElement>(null)
+  const start=days[0]?.day??0,end=days.at(-1)?.day??0
+  const [range,setRange]=useState<[number,number]>()
+  const [first,last]=range??[start,end]
+  const cycle=cursor===undefined?undefined:first+Math.round((last-first)*cursor)
+  const visible=useMemo(()=>range?days.filter(row=>row.day>=first&&row.day<=last):days,[days,range,first,last])
+  // 按完整存档决定图表布局，局部缺失数据时保留原位置。
+  const metrics=useMemo(()=>charts.filter(([key])=>days.some(row=>row[key]!==undefined)),[days])
+  const zoom=useEffectEvent((event:WheelEvent)=>{
+    const plot=event.target instanceof Element && event.target.closest('.colony-plot')
+    if(!plot||!event.deltaY||event.ctrlKey||end-start<=4)return
+    if(event.deltaY>0&&!range)return
+    event.preventDefault()
+    // 滚轮事件的横坐标可能被取整，沿用指针悬停时的精确位置。
+    const ratio=cursor??position(plot,event.clientX)
+    hover(ratio)
+    const factor=event.deltaY<0?2/3:1.5
+    setRange(previous=>{
+      const [left,right]=previous??[start,end]
+      const span=Math.max(4,Math.round((right-left)*factor))
+      if(span>=end-start)return undefined
+      if(span===right-left)return previous
+      const anchor=left+Math.round((right-left)*ratio)
+      const next=Math.max(start,Math.min(end-span,anchor-Math.round(span*ratio)))
+      return [next,next+span]
+    })
+  })
+  useEffect(()=>{
+    const node=history.current!
+    function wheel(event:WheelEvent){zoom(event)}
+    node.addEventListener('wheel',wheel,{passive:false})
+    return ()=>node.removeEventListener('wheel',wheel)
+  },[])
   const rows=buildings.filter(({tag})=>(tag+' '+(buildingNames[tag]??'')).toLowerCase().includes(query.trim().toLowerCase()))
   return <div className="colony-summary">
     <div className="colony-heading"><b>{name}</b><span>{days.length} 份周期报告 · {number.format(buildings.reduce((n,b)=>n+b.count,0))} 座建筑</span></div>
@@ -107,8 +139,10 @@ export function ColonySummary({name,summary}:{name:string,summary:ReturnType<typ
           {!rows.length&&<p>{buildings.length?'没有匹配的建筑':'暂无建筑记录'}</p>}
         </div>
       </div>
-      <div className="colony-history">
-        {days.length?charts.map(metric=><HistoryChart key={metric[0]} days={days} metric={metric} selected={cycle} hover={hover}/>):<p>暂无已完成的周期报告</p>}
+      <div className="colony-history" ref={history} onDoubleClick={event=>{
+        if(event.target instanceof Element&&event.target.closest('.colony-plot'))setRange(undefined)
+      }}>
+        {days.length?metrics.map(metric=><HistoryChart key={metric[0]} days={visible} first={first} last={last} metric={metric} selected={cycle} hover={hover}/>):<p>暂无已完成的周期报告</p>}
       </div>
     </div>
   </div>

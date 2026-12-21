@@ -40,8 +40,36 @@
 .entity-body .component-tools input { width:180px; height:28px; font-size:12px }
 .component-list { flex:1; min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr)); align-content:start; align-items:start; column-gap:16px }
 .component-list details { min-width:0; color:var(--muted); font-size:12px; border-bottom:1px solid var(--line) }
-.component-list summary { cursor:pointer; line-height:31px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.component-list summary { display:flex; align-items:center; gap:5px; cursor:pointer; line-height:31px; list-style:none }
+.component-list summary::-webkit-details-marker { display:none }
+.component-list summary>span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.component-list summary svg { width:12px; height:12px; flex:none; color:var(--muted); transition:transform .16s ease-out, color .12s }
+.component-list details[open] summary svg { transform:rotate(90deg); color:var(--accent) }
 .component-list summary:hover,.component-list details[open] summary { color:var(--accent) }
 .component-list details div { padding:0 0 6px 12px; overflow-wrap:anywhere; user-select:text; line-height:1.6 }
 .entity-stats input[data-changed=true] { border-color:var(--accent) }
 .entity-stats input[aria-invalid=true],.entity-stats input[aria-invalid=true]+small { border-color:#ed796f; color:#ed796f }
+
+/* Entity-page interface motion. These transitions and the list's shared
+   .stagger entrance follow the global 「动画效果」 switch; portraits stay still. */
+.entity-editor .entity-heading>div { animation:item-in .22s cubic-bezier(.22,.7,.25,1) both }
+.entity-editor .entity-list button {
+  position:relative;
+  transition:background .12s, color .12s, border-color .12s, transform .16s ease-out;
+}
+.entity-editor .entity-list button::before {
+  content:'';
+  position:absolute;
+  left:2px;
+  top:10px;
+  bottom:10px;
+  width:3px;
+  border-radius:3px;
+  background:var(--accent);
+  opacity:0;
+  transform:scaleY(0);
+  transition:opacity .12s ease-out, transform .16s ease-out;
+}
+.entity-editor .entity-list button[aria-pressed=true]::before { opacity:1; transform:scaleY(1) }
+.entity-editor .entity-list button:hover,.entity-editor .entity-list button[aria-pressed=true] { transform:translateX(2px) }
+.entity-editor .entity-list button:active { transform:translateX(2px) scale(.985) }

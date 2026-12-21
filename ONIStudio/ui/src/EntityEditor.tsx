@@ -1,5 +1,5 @@
 import {useState,type ReactNode} from 'react'
-import {PawPrint,RotateCcw,UserRound} from 'lucide-react'
+import {ChevronRight,PawPrint,RotateCcw,UserRound} from 'lucide-react'
 import {validStat,type readEntities,type EntityChanges} from './entities'
 import layers from './faceLayers.json'
 import './entities.css'
@@ -37,7 +37,7 @@ function GameComponents({records}:{records:Props['data']['items'][number]['compo
     </div>
     <div className="component-list" key={term}>
       {matches.map((c,i)=><details key={i}>
-        <summary data-tip={c.name}>{componentLabels[c.name]||c.name}</summary>
+        <summary data-tip={c.name}><ChevronRight aria-hidden="true"/><span>{componentLabels[c.name]||c.name}</span></summary>
         <div>{c.name} · {c.size} 字节</div>
         {c.fields.length>0&&<div>字段：{c.fields.join('、')}</div>}
       </details>)}
@@ -63,7 +63,7 @@ export function EntityEditor({data:{items,error},changes,update,actions,busy}:Pr
             onClick={()=>{choose(key);search('')}}>{key==='复制人'?<UserRound/>:<PawPrint/>}{key} {key==='复制人'?people.length:items.length-people.length}</button>)}
         </div>
         <input type="search" aria-label="搜索实体" placeholder="搜索名称、类型或坐标" value={query} onChange={e=>search(e.target.value)}/>
-        <div className="entity-list" key={kind+query}>
+        <div className="entity-list stagger" key={kind+query}>
           {visible.map(item=><button key={item.id} aria-pressed={selected===item} onClick={()=>select(item.id)}>
             <Portrait item={item}/><span>{item.name}{changed(item)&&' *'}</span><small>{item.x}, {item.y}</small>
           </button>)}
@@ -72,7 +72,7 @@ export function EntityEditor({data:{items,error},changes,update,actions,busy}:Pr
       <div className="entity-detail">
         <div className="entity-heading">
           {selected&&<Portrait key={selected.id} item={selected}/>}
-          <div><h2>{selected?.name??'没有匹配的实体'}</h2>
+          <div key={`name-${selected?.id??'none'}`}><h2>{selected?.name??'没有匹配的实体'}</h2>
             {selected&&<small>{selected.tag} · X {selected.x}　Y {selected.y}</small>}
           </div>
           {selected&&<button disabled={busy||!changed(selected)} onClick={()=>{
