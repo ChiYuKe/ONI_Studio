@@ -11,7 +11,7 @@ test('scene reads fractional anchors, orientation and biome polygons in top-down
   const block=(...parts)=>{const b=join(...parts);return join(int(b.length),b)}
   const text=s=>block(Buffer.from(s))
   const list=(count,...parts)=>join(int(join(...parts).length),int(count),...parts)
-  const pod=block(float(2.5),float(1),Buffer.alloc(33),int(1),text('Rotatable'),block(int(5)))
+  const pod=block(float(2.5),float(1),float(-19.5),Buffer.alloc(29),int(1),text('Rotatable'),block(int(5)))
   const poly=block(list(4,...[0,0,2,0,2,1,0,1].map(float)))
   const space=block(list(4,...[0,1,2,1,2,3,0,3].map(float)))
   const data=join(Buffer.alloc(12),int(1),text('Headquarters'),int(1),pod,
@@ -22,7 +22,7 @@ test('scene reads fractional anchors, orientation and biome polygons in top-down
     ['Klei.WorldDetailSave+OverworldCell',[{name:'poly',code:0,typeName:'Polygon'},{name:'zoneType',code:13}]],
     ['Polygon',[{name:'vertices',code:17}]]
   ]),4,3)
-  assert.deepEqual(scene.pod,{tag:'headquarters',x:2.5,row:.5,orientation:5})
+  assert.deepEqual(scene.pod,{tag:'headquarters',x:2.5,row:.5,z:-19.5,orientation:5})
   // Only explicit Space cells get stars, not the unmapped gap to the right.
   assert.deepEqual([...scene.zones],[254,254,255,255,254,254,255,255,17,17,255,255])
 })
@@ -45,6 +45,32 @@ test('scenery keeps the utility connection mask saved by KAnimGraphTileVisualize
   assert.equal(scene.objects[0].connections,5)
 })
 
+test('pending worldgen geysers join the scene with their quiescent state',()=>{
+  const join=(...parts)=>Buffer.concat(parts)
+  const int=n=>{const b=Buffer.alloc(4); b.writeInt32LE(n); return b}
+  const float=n=>{const b=Buffer.alloc(4); b.writeFloatLE(n); return b}
+  const block=(...parts)=>{const b=join(...parts);return join(int(b.length),b)}
+  const text=s=>block(Buffer.from(s))
+  const list=(count,...parts)=>join(int(join(...parts).length),int(count),...parts)
+  const prefab=(id,x,y)=>block(text(id),int(x),int(y))
+  // WorldgenSpawner.spawnInfos is a list of length-prefixed TemplateClasses.Prefab records.
+  const spawns=list(2,prefab('GeyserGeneric_hot_water',10,100),prefab('SeaLettuce',12,100))
+  const save=block(float(0),float(0),Buffer.alloc(33),int(1),text('WorldGenSpawner'),block(spawns))
+  const data=join(Buffer.alloc(12),int(1),text('SaveGame'),int(1),save,text('Game'),block(list(0)))
+  const scene=readScenery(data,new Map([
+    ['WorldGenSpawner',[{name:'spawnInfos',code:17}]],
+    ['TemplateClasses.Prefab',[{name:'id',code:12},{name:'location_x',code:6},{name:'location_y',code:6}]],
+    ['Game',[{name:'worldDetail',code:17}]]
+  ]),32,128)
+  const pending=scene.objects.filter(o=>o.tag==='geysergeneric_hot_water')
+  assert.equal(pending.length,1)
+  // Spawner coordinates are global and measured from the bottom of the map.
+  assert.equal(pending[0].x,10.5)
+  assert.ok(Math.abs(pending[0].row-27.99)<1e-6)
+  assert.deepEqual(pending[0].motion,{states:[]})
+  assert.ok(!scene.objects.some(o=>o.tag==='sealettuce'))
+})
+
 test('fill stops at walls and does not wrap rows', () => {
   const map = {width:3,height:3,cells:Array(9).fill(0)}
   stroke(map,1,7,7)
@@ -56,6 +82,19 @@ test('large region fill', () => {
   const map = {width:512,height:512,cells:Array(512*512).fill(0)}
   fill(map,0,1)
   assert.ok(map.cells.every(id => id===1))
+})
+
+test('fill stops at brick foundations and cannot start on one', () => {
+  const map = {width:4,height:3,cells:Array(12).fill(0)}
+  const blocked = new Uint8Array(12)
+  for (let row=0;row<3;row++) blocked[row*4+2]=1
+  fill(map,0,9,blocked)
+  assert.deepEqual(map.cells,[9,9,0,0,9,9,0,0,9,9,0,0])
+  const untouched = map.cells.slice()
+  fill(map,2,7,blocked)
+  assert.deepEqual(map.cells,untouched)
+  fill(map,3,7,blocked)
+  assert.deepEqual(map.cells,[9,9,0,7,9,9,0,7,9,9,0,7])
 })
 
 import { openSave, writeSaveCopy } from './src/oniSave.ts'

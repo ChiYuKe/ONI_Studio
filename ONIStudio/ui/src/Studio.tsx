@@ -220,7 +220,7 @@ export function Studio({children, maximized, openFile, openResource}: {
         <h1>操作日志</h1><button disabled={running} onClick={() => setLogs([])}>清空日志</button>
         <pre className="sheet">{logs.map(item => item.log).join('\n') || '暂无操作记录'}</pre>
       </div>}
-      <MapEditor active={page === '地图编辑'} publishMenu={setMapMenu}
+      <MapEditor active={page === '地图编辑'} publishMenu={setMapMenu} activate={() => go('地图编辑')}
         report={log => setLogs(previous => [...previous.slice(-999), {log}])}/>
       <ResourceLibrary active={page === '资源库'} state={state} send={send} library={resources.library}/>
       {page === '设置' && <Preferences appearance={appearance} storage={state} mcp={state.mcp}

@@ -4,6 +4,9 @@ import {ElementIcon} from './ElementIcon'
 import {exportTerrain,useWorldView} from './worldView'
 import {buildTemplateWorld} from './templateWorld'
 import type {PaletteRow,Template} from './template'
+import {useTerrainKeyboardPan} from './useTerrainKeyboardPan'
+import {useTerrainMomentum} from './useTerrainMomentum'
+import {addPanSample,panFlingVelocity,type PanSample} from './terrainPan'
 
 const number = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2})
 const fmt = (value:number) => Number.isFinite(value) ? number.format(value) : '—'
@@ -25,13 +28,16 @@ export function TemplateBoard({template,palette,file,report,visible=true}:{
   const [zoom,scale] = useState(1)
   const [fit,setFit] = useState(1)
   const anchor = useRef<{x:number,y:number,left:number,top:number}|null>(null)
-  const pan = useRef<{id:number,x:number,y:number}|null>(null)
+  const pan = useRef<{id:number,x:number,y:number,samples:PanSample[]}|null>(null)
   const size = Math.max(1,Math.min(48,Math.round(fit*zoom)))
   const filled = template.materials.reduce((total,row)=>total+row.count,0)
   // The save window's renderer needs only a source adapter, a terrain and the
   // palette; the template never paints, so no editing state is wired in.
   const {canvas,viewport,textures,setTextures,loading,message,scene,error,setPlaying} =
     useWorldView(target,world.source,world.map,world.defaults,world.colors,size,grid)
+  const momentum = useTerrainMomentum(viewport, window)
+  useTerrainKeyboardPan(viewport, window, visible, momentum.stop)
+  useEffect(()=>{ momentum.stop() },[size,momentum.stop])
 
   useEffect(()=>{setPlaying(visible)},[visible,setPlaying])
 
@@ -51,6 +57,7 @@ export function TemplateBoard({template,palette,file,report,visible=true}:{
     function wheel(event:WheelEvent) {
       if (!box || event.shiftKey || !event.deltaY || pan.current) return
       event.preventDefault()
+      momentum.stop()
       const next = Math.min(48,Math.max(1,size-Math.sign(event.deltaY)*Math.ceil(size/6)))
       if (next===size) return
       const rect = canvas.current!.parentElement!.getBoundingClientRect()
@@ -61,7 +68,7 @@ export function TemplateBoard({template,palette,file,report,visible=true}:{
     }
     box.addEventListener('wheel',wheel,{passive:false})
     return ()=>box.removeEventListener('wheel',wheel)
-  },[viewport,canvas,size,fit])
+  },[viewport,canvas,size,fit,momentum.stop])
 
   const previous = useRef(size)
   useLayoutEffect(()=>{
@@ -82,6 +89,7 @@ export function TemplateBoard({template,palette,file,report,visible=true}:{
   function move(event:PointerEvent<HTMLCanvasElement>) {
     const origin = pan.current
     if (origin?.id===event.pointerId) {
+      addPanSample(origin.samples,event.clientX,event.clientY,event.timeStamp)
       viewport.current?.scrollBy(origin.x-event.clientX,origin.y-event.clientY)
       origin.x = event.clientX
       origin.y = event.clientY
@@ -97,14 +105,20 @@ export function TemplateBoard({template,palette,file,report,visible=true}:{
   }
 
   function start(event:PointerEvent<HTMLCanvasElement>) {
+    momentum.stop()
     if (event.button!==1) return
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
-    pan.current = {id:event.pointerId,x:event.clientX,y:event.clientY}
+    pan.current = {id:event.pointerId,x:event.clientX,y:event.clientY,
+      samples:[{x:event.clientX,y:event.clientY,time:event.timeStamp}]}
   }
 
   function finish(event:PointerEvent<HTMLCanvasElement>) {
-    if (pan.current?.id===event.pointerId) pan.current = null
+    const origin = pan.current
+    if (origin?.id!==event.pointerId) return
+    pan.current = null
+    const velocity = panFlingVelocity(origin.samples,event.timeStamp)
+    momentum.start(-velocity.x,-velocity.y)
   }
 
   function exportImage() {
@@ -140,7 +154,8 @@ export function TemplateBoard({template,palette,file,report,visible=true}:{
     </div>
     <div className="terrain-body" ref={setTarget}>
       <div className="terrain-board">
-        <div className="terrain-view template-view" ref={viewport}>
+        <div className="terrain-view template-view" ref={viewport} role="region"
+          aria-label="模板地图：滚轮缩放，中键拖动，WASD 或方向键平移">
           <div className="terrain-world" style={{width:width*size,height:height*size}}>
             <canvas key={error} ref={canvas} aria-label="模板地图" onContextMenu={event=>event.preventDefault()}
               onPointerDown={start} onPointerMove={move} onPointerUp={finish}

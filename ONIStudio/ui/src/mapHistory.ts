@@ -1,4 +1,5 @@
 import type { GeyserChanges } from './geyserEdit'
+import type { PlanetClimateChanges } from './climateEdit'
 import { resetPainted, type Terrain } from './terrain.ts'
 
 export type MapSnapshot = {
@@ -6,6 +7,7 @@ export type MapSnapshot = {
   cycle?:number
   entities:Map<number,string>
   geysers:GeyserChanges
+  climate:PlanetClimateChanges
 }
 type History = {steps:MapSnapshot[]; index:number}
 type Change = Partial<MapSnapshot> | 'undo' | 'redo'

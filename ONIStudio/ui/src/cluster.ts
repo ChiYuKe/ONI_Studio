@@ -1,4 +1,5 @@
 import {registerGeyser} from './geyserEdit.ts'
+import {registerPlanetClimate} from './climateEdit.ts'
 
 export type Templates = Map<string,{name:string,code:number,typeName?:string}[]>
 export type Location = {r:number,q:number}
@@ -12,6 +13,7 @@ export type Vent = {tag:string,x:number,y:number,geyser?:Geyser}
 export type Planet = {
   id:number,name:string,type:string,icon:string,location?:Location,start:boolean,discovered:boolean,visited:boolean,
   x:number,y:number,width:number,height:number,sunlight?:number,radiation?:number,
+  sunlightTrait?:string,radiationTrait?:string,
   traits:string[],stories:string[],seasons:string[],vents:Vent[]
 }
 export type Cluster = {planets:Planet[],points:(Location & {tag:string,open?:boolean})[],unassigned:Vent[],error?:string}
@@ -44,15 +46,14 @@ type Fields = Map<string,number|string|boolean|string[]|number[]|Fields>
 // Read only the fields needed by the atlas. All unrelated objects stay in the original byte stream.
 // Nested objects are skipped unless `expand` names them, so world and entity data stay cheap.
 export function fields(reader:Reader,templates:Templates,type:string,expand?:(field:{name:string,code:number,typeName?:string})=>boolean,
-  onList?:(name:string,list:Reader,count:number)=>void, floatOffsets?:Map<string,number>) {
+  onList?:(name:string,list:Reader,count:number)=>void, offsets?:Map<string,number>) {
   const result:Fields=new Map()
   for(const field of templates.get(type)??[]){
     const {name,code}=field
+    offsets?.set(name,reader.view.byteOffset+reader.pos)
     if(code===3) result.set(name,!!reader.view.getUint8(reader.take(1)))
     else if(code===6 || code===13) result.set(name,reader.int())
     else if(code===10) {
-      if(type==='GeyserConfigurator+GeyserInstanceConfiguration')
-        floatOffsets?.set(name,reader.view.byteOffset+reader.pos)
       result.set(name,reader.float())
     }
     else if(code===12) result.set(name,reader.string())
@@ -64,7 +65,7 @@ export function fields(reader:Reader,templates:Templates,type:string,expand?:(fi
       if(name==='m_location'){
         const axial=fields(nested,templates,'AxialI')
         result.set(name,[Number(axial.get('r')),Number(axial.get('q'))])
-      } else if(field.typeName && expand?.(field)) result.set(name,fields(nested,templates,field.typeName,expand,onList,floatOffsets))
+      } else if(field.typeName && expand?.(field)) result.set(name,fields(nested,templates,field.typeName,expand,onList,offsets))
     } else if([17,19,20,21,22].includes(code)){
       const length=reader.int(),count=reader.int()
       if(count<0) continue
@@ -107,6 +108,7 @@ export function readCluster(bytes:Uint8Array,templates:Templates):Cluster {
       const tag=manager.string()
       if(!tag) break
       const count=manager.int()
+      const groupLengthAt=manager.view.byteOffset+manager.pos
       const group=manager.block(manager.int())
       const vent=/^GeyserGeneric(?:_|$)|^SmallReefGeyser$|^OilWell$|Fountain/i.test(tag)
       // Artifact POIs are starmap destinations too, but they carry ArtifactPOIClusterGridEntity.
@@ -115,10 +117,19 @@ export function readCluster(bytes:Uint8Array,templates:Templates):Cluster {
         const x=group.float(),y=group.float()
         group.take(33)
         let world:ReturnType<typeof fields>|undefined,entity:ReturnType<typeof fields>|undefined,geyser:Geyser|undefined
+        let climate:{offsets:Map<string,number>,codes:Map<string,number>,start:number,length:number,groupLength:number}|undefined
         for(let c=group.int();c>0;c--){
           const type=group.string()
           const component=group.block(group.int())
-          if(type==='WorldContainer')world=fields(component,templates,type)
+          if(type==='WorldContainer'){
+            const offsets=new Map<string,number>()
+            world=fields(component,templates,type,undefined,undefined,offsets)
+            climate={
+              offsets,
+              codes:new Map((templates.get(type)??[]).map(field=>[field.name,field.code])),
+              start:component.view.byteOffset,length:component.view.byteLength,groupLength:groupLengthAt
+            }
+          }
           if(['AsteroidGridEntity','TemporalTear','HarvestablePOIClusterGridEntity','ArtifactPOIClusterGridEntity'].includes(type))
             entity=fields(component,templates,type)
           if(vent && type==='Geyser'){
@@ -141,11 +152,15 @@ export function readCluster(bytes:Uint8Array,templates:Templates):Cluster {
         const [width,height]=world.get('worldSize') as number[]
         const [ox,oy]=world.get('worldOffset') as number[]
         const list=(key:string)=>(world.get(key) as string[]|undefined)??[]
-        planets.push({id:Number(world.get('id')),name:String(entity?.get('m_name')||world.get('overrideName')||''),
+        const planet:Planet={id:Number(world.get('id')),name:String(entity?.get('m_name')||world.get('overrideName')||''),
           type:String(world.get('worldType')||world.get('worldName')||''),icon:String(entity?.get('m_asteroidAnim')||''),
           start:!!world.get('isStartWorld'),discovered:!!world.get('isDiscovered'),visited:!!world.get('isDupeVisited'),
           x:ox,y:oy,width,height,location,sunlight:world.get('sunlight') as number|undefined,radiation:world.get('cosmicRadiation') as number|undefined,
-          traits:list('m_worldTraitIds'),stories:list('m_storyTraitIds'),seasons:list('m_seasonIds'),vents:[]})
+          sunlightTrait:world.get('sunlightFixedTrait') as string|undefined,
+          radiationTrait:world.get('cosmicRadiationFixedTrait') as string|undefined,
+          traits:list('m_worldTraitIds'),stories:list('m_storyTraitIds'),seasons:list('m_seasonIds'),vents:[]}
+        if(climate)registerPlanetClimate(planet,climate)
+        planets.push(planet)
       }
     }
   } catch(e){ error=(e as Error).message }

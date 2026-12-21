@@ -4,7 +4,7 @@ import type { Terrain } from './terrain'
 
 export function useMapEdits(initial:Terrain, initialCycle:number|null) {
   const [{steps,index},dispatch] = useReducer(mapHistory,null,()=>({
-    steps:[{map:initial,cycle:initialCycle ?? undefined,entities:new Map(),geysers:new Map()}],
+    steps:[{map:initial,cycle:initialCycle ?? undefined,entities:new Map(),geysers:new Map(),climate:new Map()}],
     index:0
   }))
   function editCycle(value:string) {
@@ -17,6 +17,7 @@ export function useMapEdits(initial:Terrain, initialCycle:number|null) {
     commit:(map:Terrain)=>dispatch({map}),
     setEntities:(entities:MapSnapshot['entities'])=>dispatch({entities}),
     setGeysers:(geysers:MapSnapshot['geysers'])=>dispatch({geysers}),
+    setClimate:(climate:MapSnapshot['climate'])=>dispatch({climate}),
     undo:index>0 ? ()=>dispatch('undo') : undefined,
     redo:index+1<steps.length ? ()=>dispatch('redo') : undefined
   }

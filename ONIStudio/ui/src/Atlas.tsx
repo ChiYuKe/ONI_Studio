@@ -5,6 +5,9 @@ import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react'
 import {Orbit, Pencil, Waves, X} from 'lucide-react'
 import {GeyserEditor} from './GeyserEditor'
 import {canEditGeyser,prepareGeyser,type GeyserChanges} from './geyserEdit'
+import {climateLevels,climateTrait,climateValue,canEditPlanetClimate,choosePlanetClimate,
+  type ClimateKey,type PlanetClimateChanges} from './climateEdit'
+import {SeedSelect,type SeedSelectOption} from './SeedSelect'
 import palette from './oniPalette.json'
 import type {Cluster,Planet,Location,Geyser} from './cluster'
 import assets from './atlasAssets.json'
@@ -56,7 +59,40 @@ function Traits({label,items}:{label:string,items:string[]}) {
   </div>
 }
 
-type Editor={changes:GeyserChanges,busy:boolean,actions:React.ReactNode,update:(changes:GeyserChanges)=>void}
+type Editor={changes:GeyserChanges,busy:boolean,actions:React.ReactNode,update:(changes:GeyserChanges)=>void,
+  climate:PlanetClimateChanges,updateClimate:(changes:PlanetClimateChanges)=>void}
+
+const climateLabels:Record<ClimateKey,string>={sunlight:'日照强度',radiation:'宇宙辐射'}
+const climateUnit:Record<ClimateKey,string>={sunlight:' lux',radiation:' rad/周期'}
+const climateOptions:Record<ClimateKey,readonly SeedSelectOption[]> = {
+  sunlight:climateLevels.sunlight.map(level=>({id:level.id,label:`${level.label} · ${level.value.toLocaleString('zh-CN')} lux`})),
+  radiation:climateLevels.radiation.map(level=>({id:level.id,label:`${level.label} · ${level.value} rad/周期`}))
+}
+const climateReading=(p:Planet,key:ClimateKey)=>key==='sunlight'?p.sunlight:p.radiation
+const formatClimate=(key:ClimateKey,value:number|undefined)=>
+  value===undefined?'—':(key==='sunlight'?value.toLocaleString('zh-CN'):String(value))+climateUnit[key]
+
+function ClimateMetric({p,kind,editor}:{p:Planet,kind:ClimateKey,editor?:Editor}){
+  const chosen=editor?.climate.get(p)?.[kind]
+  const trait=chosen??climateTrait(p,kind)
+  const value=climateValue(kind,trait)??climateReading(p,kind)
+  const label=climateLabels[kind]
+  if(!editor||!canEditPlanetClimate(p,kind))
+    return <div>{label}<b>{formatClimate(kind,value)}</b></div>
+  // A modded/unrecognised trait is kept visible so the user can replace it with a game level.
+  const options=trait?climateOptions[kind]:
+    [{id:'',label:`${formatClimate(kind,value)} · 当前档位`},...climateOptions[kind]]
+  return <div className="atlas-climate" data-edited={chosen!==undefined}>
+    <span>{label}</span>
+    <SeedSelect label={label} value={trait??''} options={options} disabled={editor.busy}
+      className="atlas-climate-select" onChange={id=>{
+        if(!id)return
+        const next=choosePlanetClimate(editor.climate,p,kind,id)
+        if(next!==editor.climate)editor.updateClimate(next)
+      }}/>
+  </div>
+}
+
 function PlanetDetails({p,editor}:{p:Planet,editor?:Editor}) {
   const [editing,edit]=useState<{original:Geyser,title:string}>()
   const [group,setGroup]=useState('')
@@ -73,8 +109,8 @@ function PlanetDetails({p,editor}:{p:Planet,editor?:Editor}) {
     <div className="atlas-metrics">
       <div>星球尺寸<b>{p.width} × {p.height}</b></div>
       <div>全图原点<b>{p.x}, {p.y}</b></div>
-      <div>日照强度<b>{p.sunlight?.toLocaleString()??'—'} lux</b></div>
-      <div>宇宙辐射<b>{p.radiation??'—'} rad/周期</b></div>
+      <ClimateMetric p={p} kind="sunlight" editor={editor}/>
+      <ClimateMetric p={p} kind="radiation" editor={editor}/>
     </div>
     <Traits label="世界特质" items={p.traits}/>
     <Traits label="故事特质" items={p.stories}/>
@@ -108,7 +144,7 @@ function PlanetDetails({p,editor}:{p:Planet,editor?:Editor}) {
       </table>
       {!vents.length&&<div className="map-empty">未找到该类资源点</div>}
     </div>
-    <small>{editor&&`点击铅笔编辑喷发数据 · 全部星球已修改 ${editor.changes.size} 处 · `}坐标从左下角起算 · 产物与喷出温度取自游戏配置</small>
+    <small>{editor&&`点击铅笔编辑喷发数据，点击日照强度或宇宙辐射切换游戏档位 · 全部星球已修改 ${editor.changes.size} 处喷发数据、${editor.climate.size} 颗星球环境 · `}坐标从左下角起算 · 产物与喷出温度取自游戏配置</small>
     {editing&&editor&&<GeyserEditor {...editing} current={editor.changes.get(editing.original)}
       close={()=>edit(undefined)} apply={input=>{
         const next=new Map(editor.changes)

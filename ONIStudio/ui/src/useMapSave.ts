@@ -25,8 +25,8 @@ async function authorizeOverwrite(handle:FileSystemFileHandle,name:string) {
     throw Error('未获得写入权限')
 }
 
-function encodeMap(source:SaveSource,{map,cycle,entities,geysers}:MapSnapshot,defaults:SaveOptions['defaults']) {
-  return source.encode(map.cells,defaults,map.parameters,{cycle,entities,geysers,buildings:map.buildings})
+function encodeMap(source:SaveSource,{map,cycle,entities,geysers,climate}:MapSnapshot,defaults:SaveOptions['defaults']) {
+  return source.encode(map.cells,defaults,map.parameters,{cycle,entities,geysers,climate,buildings:map.buildings})
 }
 
 export function useMapSave({source,snapshot,defaults,validate,report}:SaveOptions) {

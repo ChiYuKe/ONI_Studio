@@ -8,17 +8,23 @@ import { openSave } from './oniSave'
 import { useMapEdits } from './useMapEdits'
 import { useMapSave, type SaveSource } from './useMapSave'
 import { ElementIcon } from './ElementIcon'
-import { indexCellObjects } from './terrainInspection'
+import { indexCellObjects,selectionTargets } from './terrainInspection'
+import {objectOverlay,overlays,type Overlay} from './terrainOverlay'
 import { TemplateBoard } from './TemplateBoard'
 import { buildTemplate, type Template } from './template'
-import { useMemo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { useMemo, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Pencil, Eraser, PaintBucket, Pipette, Undo2, Redo2, Grid2x2, Minus, Plus, FolderOpen, Save, ImageDown, ChevronDown, Play, Pause, X, Search } from 'lucide-react'
+import { Pencil, Eraser, PaintBucket, Pipette, Undo2, Redo2, Grid2x2, Minus, Plus, FolderOpen, Save, ImageDown,
+  ChevronDown, Play, Pause, X, Search, Layers, Droplet, Wind, Zap, CircuitBoard, Package, PanelsTopLeft, Factory, BrickWall } from 'lucide-react'
 import { fill, stroke, buildPath, type Terrain } from './terrain'
 import { defaults,ids,paletteRows,saveMaterials,phases,fmt,values } from './mapMaterials'
 import { Overview } from './MapOverview'
 import { type Construction,footprint,spec,materialsFor,Blueprint,BuildCategories } from './MapConstruction'
 import { SaveActions } from './MapSaveActions'
+import { useTerrainKeyboardPan } from './useTerrainKeyboardPan'
+import { useTerrainMomentum } from './useTerrainMomentum'
+import { addPanSample, panFlingVelocity, type PanSample } from './terrainPan'
+import { plannedPlacements,tileFoundationCells } from './terrainFoundations'
 import palette from './oniPalette.json'
 import './mapEditor.css'
 
@@ -46,9 +52,9 @@ async function pickFile() {
 const mapTabs = ['概要','地图数据','实体','星球','星图'] as const
 type MapTab = typeof mapTabs[number]
 
-export function MapEditor({active,report,publishMenu,externalSave,onExternalSaveOpened}:{
+export function MapEditor({active,report,publishMenu,activate}:{
   active:boolean,report:(message:string)=>void,publishMenu?:(items:Menus[string])=>void
-  externalSave?:{file:File,id:number}, onExternalSaveOpened?:()=>void
+  activate:()=>void
 }) {
   const [tab,show] = useState<MapTab>('地图数据')
   const [save,load] = useState<Save>()
@@ -69,7 +75,6 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
   const [busy,wait] = useState(false)
   const [dragging,drag] = useState(false)
   const input = useRef<HTMLInputElement>(null)
-  const openedSave = useRef(0)
   async function chooseFile() {
     if (!openPicker) return input.current!.click()
     try {
@@ -119,12 +124,39 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
     setTemplate(undefined)
     report('已重置，可重新打开 .sav 存档或 .yaml 模板')
   }
-  useEffect(() => {
-    if (!active || !externalSave || openedSave.current === externalSave.id) return
-    openedSave.current = externalSave.id
-    onExternalSaveOpened?.()
-    void open(externalSave.file)
-  }, [active, externalSave, onExternalSaveOpened])
+  function openDrop(data:DataTransfer) {
+    drag(false)
+    if (busy) return report('正在打开地图，请稍后再试')
+    const files = data.files
+    if (files.length !== 1) return report('请一次拖入一个 .sav 或 .yaml 文件')
+    const file = files[0]
+    const item = data.items[0] as DataTransferItem & {getAsFileSystemHandle?:()=>Promise<FileSystemHandle|null>}
+    const pending = item?.getAsFileSystemHandle?.()
+    if (pending) void pending.catch(()=>null).then(handle=>open(file,handle?.kind==='file'?handle as FileSystemFileHandle:undefined))
+    else void open(file)
+  }
+  const routeDrop = useEffectEvent((event:DragEvent) => {
+    const data = event.dataTransfer
+    if (!data || !Array.from(data.files).some(file=>/\.(sav|ya?ml)$/i.test(file.name))) return
+    // 让原页面清除拖放高亮，同时用 defaultPrevented 标记文件已接管。
+    event.preventDefault()
+    activate()
+    openDrop(data)
+  })
+  useEffect(()=>{
+    function allowFiles(event:DragEvent) {
+      if (event.dataTransfer?.types.includes('Files')) event.preventDefault()
+    }
+    function drop(event:DragEvent) { routeDrop(event) }
+    window.addEventListener('dragover',allowFiles)
+    window.addEventListener('drop',drop,true)
+    window.addEventListener('drop',allowFiles)
+    return ()=>{
+      window.removeEventListener('dragover',allowFiles)
+      window.removeEventListener('drop',drop,true)
+      window.removeEventListener('drop',allowFiles)
+    }
+  },[])
   useEffect(()=>{
     publishMenu?.([
       {text:'打开存档或模板…', shortcut:'Ctrl+O', action:busy ? undefined : () => void chooseFile()},
@@ -145,16 +177,9 @@ export function MapEditor({active,report,publishMenu,externalSave,onExternalSave
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) drag(false)
     }}
     onDrop={event => {
+      if (event.defaultPrevented) return
       event.preventDefault()
-      drag(false)
-      if (busy) return
-      const files = event.dataTransfer.files
-      if (files.length !== 1) return report('请一次拖入一个 .sav 或 .yaml 文件')
-      const file = files[0]
-      const item = event.dataTransfer.items[0] as DataTransferItem & {getAsFileSystemHandle?:()=>Promise<FileSystemHandle|null>}
-      const pending = item?.getAsFileSystemHandle?.()
-      if (pending) void pending.catch(()=>null).then(handle=>open(file,handle?.kind==='file'?handle as FileSystemFileHandle:undefined))
-      else void open(file)
+      openDrop(event.dataTransfer)
     }}>
     {dragging && <div className="terrain-drop"><FolderOpen/>松开以打开 .sav 存档或 .yaml 模板</div>}
     <div className="terrain-row">
@@ -226,6 +251,7 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
         pan.current = null
         focused.current = null
         point(-1)
+        selectCell(null)
         setTarget(null)
       },300)
     }
@@ -262,8 +288,8 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
       doc.removeEventListener('keydown',dismiss,true)
     }
   },[paletteOpen,target])
-  const {snapshot,commit,undo,redo,editCycle,setEntities,setGeysers} = useMapEdits(save.map,save.info.cycles)
-  const {map,entities,geysers,cycle} = snapshot
+  const {snapshot,commit,undo,redo,editCycle,setEntities,setGeysers,setClimate} = useMapEdits(save.map,save.info.cycles)
+  const {map,entities,geysers,climate,cycle} = snapshot
   const [material,choose] = useState(ids.indexOf(493438017))
   const [tool,chooseTool] = useState<Tool|null>(null)
   const [category,setCategory]=useState('')
@@ -274,9 +300,23 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
   const [element,setElement]=useState(493438017)
   const trail=useRef<number[]>([])
   const [straight,setStraight]=useState(false)
-  function setTool(next:Tool|null){build('');setCategory('');openMenu(false);chooseTool(next)}
+  const [selection,selectCell]=useState<{i:number,slot:number}|null>(null)
+  const [overlay,setOverlay]=useState<Overlay>('all')
+  const availableLayers=useMemo(()=>{
+    const layers=new Set<Overlay>()
+    if(!target)return layers
+    const {objects,walls}=save.readWorld()
+    if(walls.some(Boolean))layers.add('wall')
+    for(const item of [...objects,...plannedPlacements(map.buildings??[],map.width)]){
+      const layer=objectOverlay(item)
+      if(layer)layers.add(layer)
+    }
+    return layers
+  },[target,save,map.buildings,map.width])
+  function setTool(next:Tool|null){selectCell(null);build('');setCategory('');openMenu(false);chooseTool(next)}
   function cancelTool(){setTool(null);trail.current=[];showPalette(false)}
   function chooseCategory(name:string){
+    selectCell(null)
     if(!name){build('');setCategory('');openMenu(false);return}
     if(name!==category){build('');setCategory(name);openMenu(true);return}
     if(!menuOpen){openMenu(true);return}
@@ -300,11 +340,25 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
   const cellObjects=useMemo(()=>target
     ? indexCellObjects(save.readWorld().objects,save.map.width,save.map.height,save.getEntities().items)
     : null,[save,target])
+  const plannedObjects=useMemo(()=>{
+    const buildings=map.buildings??[]
+    const objects=plannedPlacements(buildings,map.width)
+    objects.forEach((o,j)=>{o.element=buildings[j].element})
+    return indexCellObjects(objects,map.width,map.height)
+  },[map.buildings,map.width,map.height])
+  const selectedCell=selection?.i
+  const targets=useMemo(()=>selectedCell===undefined?[]:selectionTargets([
+    ...cellObjects?.get(selectedCell)??[],...plannedObjects.get(selectedCell)??[]
+  ],map.width,map.height).sort((a,b)=>Number(objectOverlay(b.object)===overlay)-Number(objectOverlay(a.object)===overlay)),
+  [cellObjects,plannedObjects,selectedCell,map.width,map.height,overlay])
+  const selected=selection && targets[selection.slot]
   const occupied=useMemo(()=>{
     const cells=new Set<number>()
     for(const item of map.buildings??[]) footprint(item,map.width).cells.forEach(i=>cells.add(i))
     return cells
   },[map.buildings,map.width])
+  const fillBlocked=useMemo(()=>tileFoundationCells(save.readWorld().objects,map.buildings??[],map.width,map.height),
+    [save,map.buildings,map.width,map.height])
   function allowed(item:Construction,checkNew=true){
     const {left,top,w,cells}=footprint(item,map.width)
     return left>=0 && left+w<=map.width && top>=0 && cells.every(i=>
@@ -347,15 +401,30 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
   const drag = useRef<{map:Terrain,last:number,id:number,value:number}|null>(null)
   const size = Math.max(1,Math.min(48,Math.round(fit*zoom)))
 
+  const [animated,setAnimated]=useState(()=>{
+    try{return localStorage.getItem('studio.terrain.mode')==='animated'}catch{return false}
+  })
   const {canvas,viewport,active,textures,setTextures,loading,message,scene,error,playing,setPlaying,speed,setSpeed} =
-    useWorldView(target,save,map,defaults,materials,size,grid)
+    useWorldView(target,save,map,defaults,materials,size,grid,animated)
+  function chooseMode(enabled:boolean){
+    if(animated===enabled)return
+    setAnimated(enabled)
+    if(enabled)setPlaying(true)
+    try{localStorage.setItem('studio.terrain.mode',enabled?'animated':'still')}catch{ /* Session only. */ }
+  }
+  const host = target?.ownerDocument.defaultView
+  useLayoutEffect(()=>{scene?.setOverlay(overlay)},[scene,overlay])
+  const selectionBox=selected && (active?.itemBounds(selected.object)??selected)
+  const momentum = useTerrainMomentum(viewport, host)
+  useTerrainKeyboardPan(viewport, host, true, momentum.stop)
+  useEffect(()=>{ momentum.stop() },[size,momentum.stop])
   useLayoutEffect(()=>{
     if(active)active.preview(previews)
   },[active,building,orientation,straight,hover,map.width,element])
   const previousSize = useRef(size)
   const focused = useRef<HTMLElement|null>(null)
   const anchor = useRef<{x:number,y:number,left:number,top:number}|null>(null)
-  const pan = useRef<{id:number,x:number,y:number,left:number,top:number,right:boolean,moved:boolean}|null>(null)
+  const pan = useRef<{id:number,x:number,y:number,left:number,top:number,right:boolean,moved:boolean,samples:PanSample[]}|null>(null)
   function focusPod() {
     const box=viewport.current, pod=active?.pod
     if (!box || !pod) return
@@ -391,6 +460,7 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
       if (!box || e.shiftKey || !e.deltaY) return
       e.preventDefault()
       if (drag.current || pan.current) return
+      momentum.stop()
       const next=Math.min(48,Math.max(1,size-Math.sign(e.deltaY)*Math.ceil(size/6)))
       if (size===next) return
       const rect=canvas.current!.parentElement!.getBoundingClientRect()
@@ -400,7 +470,7 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
     }
     box.addEventListener('wheel',wheel,{passive:false})
     return ()=>box.removeEventListener('wheel',wheel)
-  },[target,size,fit])
+  },[target,size,fit,momentum.stop])
 
   useLayoutEffect(() => {
     if (!target) return
@@ -435,11 +505,19 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
       if(cursor.current)point(position(cursor.current))
     }
     refresh()
-    box.addEventListener('scroll',refresh)
+    let settled=0
+    function scrolling(){
+      if(!cursor.current)return
+      if(!settled)point(-1)
+      win!.clearTimeout(settled)
+      settled=win!.setTimeout(()=>{settled=0;refresh()},80)
+    }
+    box.addEventListener('scroll',scrolling)
     win.addEventListener('resize',refresh)
     win.addEventListener('blur',clearHover)
     return ()=>{
-      box.removeEventListener('scroll',refresh)
+      win.clearTimeout(settled)
+      box.removeEventListener('scroll',scrolling)
       win.removeEventListener('resize',refresh)
       win.removeEventListener('blur',clearHover)
     }
@@ -447,6 +525,7 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
 
   function start(e:PointerEvent<HTMLCanvasElement>) {
     if (loading) return
+    momentum.stop()
     if (pan.current || drag.current || trail.current.length) return
     if (e.button===1 || e.button===2) {
       const box=viewport.current
@@ -454,11 +533,18 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
       clearHover()
       e.preventDefault()
       e.currentTarget.setPointerCapture(e.pointerId)
-      pan.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop,right:e.button===2,moved:false}
+      pan.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop,
+        right:e.button===2,moved:false,samples:[{x:e.clientX,y:e.clientY,time:e.timeStamp}]}
       return
     }
     const i = position(e)
-    if (i<0 || e.button!==0 || (!building && !tool)) return
+    if (i<0 || e.button!==0) return
+    if(!building && !tool){
+      openMenu(false)
+      const slot=selection?.i===i && targets.length ? (selection.slot+1)%targets.length : 0
+      selectCell(cellObjects?.has(i) || plannedObjects.has(i)?{i,slot}:null)
+      return
+    }
     if(building){
       trail.current=[i]
       setStraight(e.shiftKey)
@@ -478,8 +564,9 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
     const value = tool==='橡皮' ? 0 : material
     const next = {...map,cells:map.cells.slice()}
     if (tool==='填充') {
+      if (fillBlocked[i]) { setTerrainStatus('砖块或建筑地基占据该格，不能作为填充起点'); return }
       if (next.cells[i]===value) return
-      fill(next,i,value)
+      fill(next,i,value,fillBlocked)
       commit(next)
       return
     }
@@ -494,6 +581,7 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
       const dx=e.clientX-origin.x, dy=e.clientY-origin.y
       if(!origin.moved && Math.hypot(dx,dy)<4)return
       origin.moved=true
+      addPanSample(origin.samples,e.clientX,e.clientY,e.timeStamp)
       viewport.current?.scrollTo(origin.left-dx,origin.top-dy)
       return
     }
@@ -527,7 +615,14 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
 
   function finish(e:PointerEvent<HTMLCanvasElement>) {
     trail.current=[]
-    if (pan.current?.id===e.pointerId) pan.current=null
+    const origin=pan.current
+    if (origin?.id===e.pointerId) {
+      pan.current=null
+      if (origin.moved) {
+        const velocity=panFlingVelocity(origin.samples,e.timeStamp)
+        momentum.start(-velocity.x,-velocity.y)
+      }
+    }
     if(cursor.current)point(position(cursor.current))
     const pen = drag.current
     if (!pen || pen.id!==e.pointerId) return
@@ -565,9 +660,12 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
     }} actions={saveButtons}/>
     : <>
     {tab!=='地图数据' ? <Atlas cluster={save.cluster} stars={tab==='星图'} selected={planet} select={choosePlanet}
-      editor={{changes:geysers,busy:exporting,actions:saveButtons,update:next=>{
+      editor={{changes:geysers,busy:exporting,actions:saveButtons,climate,update:next=>{
         setGeysers(next)
         log(`喷发数据：相对原档修改了 ${next.size} 处，请保存后在游戏中加载`)
+      },updateClimate:next=>{
+        setClimate(next)
+        log(`星球环境：相对原档修改了 ${next.size} 颗星球，请保存后在游戏中加载`)
       }}}/> : <Overview save={save} map={map} commit={commit}
       cycle={cycle} changeCycle={editCycle} log={log} actions={<>
     {openButton}
@@ -576,7 +674,6 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
   </>}/>}
   </>
 
-  const host = target?.ownerDocument.defaultView
   useEffect(()=>{
     if(!host)return
     function shift(e:KeyboardEvent){
@@ -592,7 +689,7 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
         return
       }
       if(e.key==='Escape'){cancelTool();return}
-      if(!active)return
+      if(!active || !animated)return
       if(e.code==='Space'){
         if((e.target as Element)?.closest?.('button:not(.terrain-playback button)'))return
         e.preventDefault()
@@ -609,7 +706,7 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
       host.removeEventListener('keydown',shift)
       host.removeEventListener('keyup',shift)
     }
-  },[host,active,rotation])
+  },[host,active,rotation,animated])
   const help = useRef<HTMLDialogElement>(null)
   const [frame,setFrame] = useState({maximized:false,pinned:false})
   useEffect(()=>{
@@ -657,15 +754,19 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
           <button aria-label="撤销" disabled={!undo} onClick={undo}><Undo2/></button>
           <button aria-label="重做" disabled={!redo} onClick={redo}><Redo2/></button>
           <span/>
-          <div className="terrain-playback" role="group" aria-label="动效预览" data-tip={active?'空格播放或暂停 · 1 / 2 / 3 切换速度':'纹理视图加载后可播放动效'}>
+          <div className="terrain-playback terrain-mode" role="group" aria-label="显示模式">
+            <button disabled={!active} aria-pressed={!animated} data-tip="使用原始静态贴图，放大查看细节" onClick={()=>chooseMode(false)}>静帧</button>
+            <button disabled={!active} aria-pressed={animated} data-tip="播放对象和环境动画" onClick={()=>chooseMode(true)}>动画</button>
+          </div>
+          {animated && <div className="terrain-playback" role="group" aria-label="动效预览" data-tip={active?'空格播放或暂停 · 1 / 2 / 3 切换速度':'纹理视图加载后可播放动效'}>
             <button disabled={!active} aria-label={active && playing?'暂停动效':'播放动效'} onClick={()=>setPlaying(!playing)}>
               {active && playing?<><Pause/>暂停</>:<><Play/>播放</>}
             </button>
             {[1,2,3].map(rate=><button key={rate} disabled={!active} aria-pressed={speed===rate && !!active}
               onClick={()=>{setSpeed(rate);setPlaying(true)}}>{rate}×</button>)}
-          </div>
+          </div>}
           <div className="terrain-view-controls" role="group" aria-label="画布视图">
-            <button disabled={!!error} aria-pressed={textures && !error} onClick={()=>setTextures(!textures)}>纹理</button>
+            <button disabled={!!error} aria-pressed={textures && !error} onClick={()=>{setOverlay('all');setTextures(!textures)}}>纹理</button>
             <button aria-label="显示网格" aria-pressed={grid} onClick={() => toggle(!grid)}><Grid2x2/></button>
             <button aria-label="缩小" disabled={size<=1} onClick={() => scale((size-1)/fit)}><Minus/></button>
             <button onClick={() => scale(1)}>适应窗口</button>
@@ -699,11 +800,14 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
           {map.buildings?.map(item=>!active?.hasArtwork(item.tag) && <Blueprint key={item.i} item={item} size={size} width={map.width}/>)}
           {building && size>=5 && <div className="plan-grid" style={{backgroundSize:size+'px '+size+'px'}}/>}
           {tool==='填充' && !building && !loading && hover>=0 && hover<map.cells.length &&
+            !fillBlocked[hover] &&
             map.cells[hover]!==ids.length && map.cells[hover]!==material &&
-            <FillPreview map={map} start={hover} value={material}/>}
+            <FillPreview map={map} start={hover} value={material} blocked={fillBlocked}/>}
           {previews.map(item=><Blueprint key={'ghost'+item.i} item={item} size={size} width={map.width}
             rendered={active?.hasArtwork(item.tag)} preview={blockedPreviews.has(item)?'invalid':'valid'}/>)}
-          {!building && !loading && cellObjects && hover>=0 && hover<map.cells.length &&
+          {selectionBox && <div className="object-selection" style={{left:selectionBox.left*size,top:selectionBox.top*size,
+            width:selectionBox.w*size,height:selectionBox.h*size}}/>}
+          {!building && !loading && cellObjects && hover!==selectedCell && hover>=0 && hover<map.cells.length &&
             <CellInspector save={save} map={map} i={hover} size={size} objects={cellObjects}/>}
           {save.cluster.planets.map((planet,index)=>{
             if (!planet.width || !planet.height) return null
@@ -717,6 +821,20 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
           })}
           </div>
         </div>
+        {active && <div className="terrain-overlays" role="group" aria-label="图层概览">
+          {(Object.keys(overlays) as Overlay[]).map(key=>{
+            const Icon=overlayIcons[key]
+            const [label,color]=overlays[key]
+            return <button key={key} aria-label={label} data-tip={label} aria-pressed={overlay===key} style={{'--layer-color':color} as React.CSSProperties}
+              onClick={()=>{selectCell(null);setOverlay(overlay===key?'all':key)}}>
+              <Icon size={15}/><span>{label}</span>
+            </button>
+          })}
+        </div>}
+        {active && overlay!=='all' && !availableLayers.has(overlay) &&
+          <div className="terrain-overlay-empty" role="status">当前地图没有{overlays[overlay][0]}</div>}
+        {selection && selected && <ObjectDetails save={save} map={map} i={selection.i} targets={targets}
+          slot={selection.slot} change={slot=>selectCell({...selection,slot})} close={()=>selectCell(null)}/>}
         <BuildCategories selected={category} open={menuOpen} select={chooseCategory}
           building={building} element={element} change={id=>{setElement(id);openMenu(false)}}
           place={placeBuilding}/>
@@ -731,7 +849,7 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
         </div>}
         <div className="material-dock" ref={materialDock}>
           <button className="material-trigger" aria-expanded={paletteOpen} aria-label="地形材料"
-            onClick={()=>{search('');showPalette(!paletteOpen)}}>
+            onClick={()=>{selectCell(null);search('');showPalette(!paletteOpen)}}>
             <ElementIcon id={ids[material]} color={materials[material][1]}/>
             <span>地形材料<small>{materials[material][0]}</small></span><ChevronDown size={15}/>
           </button>
@@ -755,12 +873,13 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
         <span className="terrain-cell-readout">{map.width} × {map.height}{hover>=0 && hover<map.cells.length &&
           ` · X ${hover%map.width}  Y ${map.height-1-Math.floor(hover/map.width)} · ${materials[map.cells[hover]][0]}${details(save,hover)}`}</span>
         <span className="terrain-status-message" role="status">{message || status}</span>
-        <span className="terrain-help">{building?'左键建造 · Shift 锁直线 · 右拖平移 · 右击取消':'滚轮缩放 · 右键或中键拖动 · 右击取消'}</span>
+        <span className="terrain-help">{building?'左键建造 · Shift 锁直线 · 右拖/WASD 平移 · 右击取消':'滚轮缩放 · 右键或中键拖动 · WASD/方向键平移 · 右击取消'}</span>
       </div>
     <dialog className="map-overwrite" ref={help} aria-label="地形编辑说明">
       <h2>地形编辑说明</h2>
-      <p>在右侧选择材料，按住左键绘制，按住右键擦除。填充会替换相连的同种材料，取样可吸取画布上的材料。</p>
+      <p>在右侧选择材料，按住左键绘制，按住右键擦除。填充会替换相连的同种材料，并停在砖块、门和种植砖等建筑地基处，不会覆盖这些格子；取样可吸取画布上的材料。</p>
       <p>纹理视图中按空格播放或暂停，按 1、2、3 切换倍速。预览液面、气体和可用的生物待机动作，不推进存档时间或改变物质分布。导出 PNG 使用画面当前帧。</p>
+      <p>WASD 或方向键平滑移动视口，按住 Shift 可加快平移。滚轮缩放，右键或中键拖动也可平移，松开后按甩动速度继续滑行。</p>
       <p>修改与主窗口同步。关闭地形窗口不会自动写入存档，请用「保存副本」或「覆盖保存」写入文件。</p>
       <div className="map-overwrite-actions"><button className="accent" onClick={()=>help.current?.close()}>知道了</button></div>
     </dialog>
@@ -771,19 +890,19 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
 
 const biomes='冰原 水晶洞穴 泥沼 砂岩 腐蚀丛林 岩浆核心 原油区 太空 海洋 铁锈 森林 放射区 沼泽 荒地 火箭内部 金属区 荒芜区 哞星 冰洞 胡萝卜矿区 糖木林 史前花园 猛禽区 史前湿地 海带林 珊瑚礁 深渊 海滩'.split(' ')
 
-function FillPreview({map,start,value}:{map:Terrain,start:number,value:number}){
+function FillPreview({map,start,value,blocked}:{map:Terrain,start:number,value:number,blocked:Uint8Array}){
   const layer=useRef<HTMLCanvasElement>(null)
   const outline=useRef<SVGPathElement>(null)
-  const cache=useRef<{source:number[],width:number,result:number[]}|null>(null)
+  const cache=useRef<{source:number[],width:number,result:number[],blocked:Uint8Array}|null>(null)
   useLayoutEffect(()=>{
     const {cells,width,height}=map
     const previous=cache.current
     // Hovering another cell in the same connected region needs no repaint.
-    if(previous?.source===cells && previous.width===width && previous.result[start]!==cells[start])return
+    if(previous?.source===cells && previous.width===width && previous.blocked===blocked && previous.result[start]!==cells[start])return
     const ctx=layer.current?.getContext('2d')
     if(!ctx)return
     const result=cells.slice()
-    fill({...map,cells:result},start,value)
+    fill({...map,cells:result},start,value,blocked)
     const mask=ctx.createImageData(width,height)
     const edges:string[]=[]
     const outside=(i:number)=>result[i]===cells[i]
@@ -802,8 +921,8 @@ function FillPreview({map,start,value}:{map:Terrain,start:number,value:number}){
     }
     ctx.putImageData(mask,0,0)
     outline.current?.setAttribute('d',edges.join(''))
-    cache.current={source:cells,width,result}
-  },[map,start,value])
+    cache.current={source:cells,width,result,blocked}
+  },[map,start,value,blocked])
   return <>
     <canvas aria-hidden="true" ref={layer} width={map.width} height={map.height}
       style={{inset:0,width:'100%',height:'100%',pointerEvents:'none',imageRendering:'pixelated'}}/>
@@ -872,4 +991,41 @@ function CellInspector({save,map,i,size,objects}:{save:Save,map:Terrain,i:number
       </div>
     </div>
   </>
+}
+
+const overlayIcons={all:Layers,liquid:Droplet,gas:Wind,power:Zap,logic:CircuitBoard,solid:Package,
+  wall:PanelsTopLeft,building:Factory,tile:BrickWall}
+
+function ObjectDetails({save,map,i,targets,slot,change,close}:{
+  save:Save,map:Terrain,i:number,targets:ReturnType<typeof selectionTargets>,slot:number,
+  change:(slot:number)=>void,close:()=>void
+}){
+  const {name,layer,object,w,h}=targets[slot]
+  const material=paletteRows[map.cells[i]]
+  const element=object.element===undefined?undefined:paletteRows[ids.indexOf(object.element)]
+  const [k,kg]=values(save,map,i,save.inspect(i))
+  const {zones,types}=save.readWorld()
+  const biome=zones[i]!==255?biomes[types[i]]:undefined
+  return <aside className="object-details" aria-label="对象详情">
+    <div className="object-heading">
+      <strong>{name}</strong><span>{layer}</span>
+      <button aria-label="关闭对象详情" onClick={close}><X size={16}/></button>
+    </div>
+    {targets.length>1 && <select aria-label="同格对象" value={slot} onChange={e=>change(Number(e.target.value))}>
+      {targets.map((item,j)=><option key={j} value={j}>{j+1} / {targets.length}　{item.name} · {item.layer}</option>)}
+    </select>}
+    <dl>
+      <dt>位置</dt><dd>X {Math.floor(object.x)}　Y {map.height-1-Math.floor(object.row)}</dd>
+      <dt>占地</dt><dd>{w} × {h} 格</dd>
+      {element && <><dt>材质</dt><dd><ElementIcon {...element}/>{element.name}</dd></>}
+      {object.temperature!==undefined && <><dt>温度</dt><dd>{(object.temperature-273.15).toFixed(1)} °C</dd></>}
+      <dt>预制体</dt><dd>{object.tag}</dd>
+    </dl>
+    <div className="cell-coords"><span>所点格环境</span>{biome}</div>
+    <div className="cell-material">
+      {material && <ElementIcon {...material}/>}
+      <b>{material?.name??'未知元素'}</b>
+      <span>{(k-273.15).toFixed(1)} °C　{fmt(kg)} kg</span>
+    </div>
+  </aside>
 }

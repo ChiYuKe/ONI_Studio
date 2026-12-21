@@ -28,14 +28,15 @@ export function resetPainted(previous:Terrain,next:Terrain) {
 export type Terrain = {version:1, width:number, height:number, cells:number[], parameters?:ParametersByCell, buildings?:{tag:string,i:number,element?:number,orientation?:number}[]}
 
 // Mark cells as they enter the queue so even large open regions are visited once.
-export function fill(map:Terrain, start:number, value:number) {
+export function fill(map:Terrain, start:number, value:number, blocked?:Uint8Array|null) {
   const {width,cells} = map
   const old = cells[start]
   if (old === value) return
+  if (blocked?.[start]) return
   const queue = [start]
   cells[start] = value
   function visit(i:number) {
-    if (cells[i] !== old) return
+    if (cells[i] !== old || blocked?.[i]) return
     cells[i] = value
     queue.push(i)
   }

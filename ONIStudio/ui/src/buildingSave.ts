@@ -1,9 +1,8 @@
 import {Reader,type Templates} from './cluster.ts'
-import definitions from './terrainObjects.json' with {type:'json'}
+import {prefabDepth} from './terrainLayers.ts'
 import catalog from './buildMenu.json' with {type:'json'}
 
 const tags=new Set(Object.values(catalog).flat())
-const layers='Backwall Gas GasConduits GasConduitBridges LiquidConduits LiquidConduitBridges SolidConduits SolidConduitContents SolidConduitBridges Wires WireBridges WireBridgesFront LogicWires LogicGates LogicGatesFront InteriorWall GasFront BuildingBack Building BuildingUse BuildingFront TransferArm Ore Creatures Move Front GlassTile Liquid Ground TileMain TileFront FXFront FXFront2'.split(' ')
 const encoder=new TextEncoder()
 function integer(n:number){
   const data=new Uint8Array(4)
@@ -22,8 +21,7 @@ function component(type:string,bytes:Uint8Array){return join(name(type),sized(by
 
 // A new completed prefab uses its own initial state, never a neighbour's inventory or references.
 function record(tag:string,id:number,x:number,y:number,selected?:number,orientation=0){
-  const layer=String(definitions[tag.toLowerCase() as keyof typeof definitions][3])
-  const depth=layers.indexOf(layer)+1 || 19
+  const depth=prefabDepth(tag.toLowerCase())
   const transform=new Uint8Array(41)
   const view=new DataView(transform.buffer)
   const values=[x+.5,y+.01,-depth-.5,0,0,0,1,1,1,1]

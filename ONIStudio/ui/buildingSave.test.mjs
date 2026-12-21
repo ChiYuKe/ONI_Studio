@@ -30,7 +30,8 @@ test('building groups merge, allocate distinct IDs and preserve trailing game da
     for(const n of indices){
       assert.equal(group.float(),items[n].i%10+.5)
       assert.equal(Math.floor(group.float()),9-Math.floor(items[n].i/10))
-      group.take(33)
+      assert.equal(group.float(),tag==='Ladder'?-19.5:-30.5)
+      group.take(29)
       assert.equal(group.int(),3)
       assert.equal(group.string(),'KPrefabID')
       assert.equal(group.block(group.int()).int(),42+n)
@@ -45,6 +46,18 @@ test('building groups merge, allocate distinct IDs and preserve trailing game da
   }
   assert.equal(r.string(),'Game+GameSaveData')
   assert.equal(r.int(),123)
+})
+test('new automation bridges reload above the wires they cross',()=>{
+  const reader=new Reader(addBuildings(sample(),29,29,schema,10,10,[{tag:'LogicWireBridge',i:32}]))
+  reader.take(29+16)
+  assert.equal(reader.string(),'Ladder')
+  reader.int()
+  reader.take(reader.int())
+  assert.equal(reader.string(),'LogicWireBridge')
+  assert.equal(reader.int(),1)
+  const group=reader.block(reader.int())
+  group.take(8)
+  assert.equal(group.float(),-14.5)
 })
 test('unknown save schemas and invalid coordinates reject building writes',()=>{
   const item={tag:'Tile',i:100}

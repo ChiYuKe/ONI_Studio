@@ -138,3 +138,19 @@
 .geyser-preview { background:var(--chrome); padding:10px; line-height:1.7; margin:15px 0; border-radius:7px }
 .geyser-preview [role=alert] { color:#e57260 }
 .geyser-editor .map-overwrite-actions button:first-child { margin-right:auto }
+
+/* Climate values are game fixed-trait levels, not arbitrary numbers. */
+.atlas-climate { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0 }
+.atlas-climate > span { color:var(--muted) }
+.atlas-metrics .atlas-climate-select {
+  width:auto; max-width:100%; height:auto; min-height:22px; padding:0 2px; margin:0 -2px;
+  justify-content:flex-start; gap:4px; font-size:15px; font-weight:500; text-align:left;
+  color:var(--ink); border-radius:4px; background:transparent;
+}
+.atlas-climate-select > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.atlas-climate-select > svg { width:13px; height:13px; flex:none; color:var(--muted) }
+.atlas-climate-select:hover, .atlas-climate-select[aria-expanded=true] { background:var(--selected); color:var(--ink) }
+.atlas-climate-select[aria-expanded=true] > svg { color:var(--accent); transform:rotate(180deg) }
+.atlas-climate[data-edited=true] .atlas-climate-select,
+.atlas-climate[data-edited=true] .atlas-climate-select > svg { color:var(--accent) }
+.atlas-climate .seed-choice:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }

@@ -34,7 +34,8 @@ export async function withStudioPage(run) {
     page.setDefaultTimeout(5000)
     const errors = []
     page.on('pageerror',error=>errors.push(error.message))
-    await page.route('**/*', route => {
+    // The context also covers the terrain editor popup opened from the page.
+    await page.context().route('**/*', route => {
       const url = new URL(route.request().url())
       if (url.origin !== 'https://studio.test') return route.abort()
       return route.fulfill({path:fileURLToPath(new URL('../dist'+url.pathname,import.meta.url))})

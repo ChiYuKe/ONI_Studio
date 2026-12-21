@@ -38,8 +38,9 @@
 .terrain button[aria-pressed=true] svg { color:inherit }
 .terrain-playback { display:flex; align-items:center; padding:2px; gap:2px; border:1px solid var(--line); border-radius:7px; background:var(--panel) }
 .terrain-playback button { height:24px; min-width:32px; padding:0 6px; justify-content:center; border-radius:4px; border-color:transparent; font-variant-numeric:tabular-nums }
-.terrain-playback button:first-child { min-width:64px }
-@media(max-width:1020px){
+.terrain-playback:not(.terrain-mode) button:first-child { min-width:64px }
+.terrain-mode button { min-width:44px }
+@media(max-width:1200px){
   .terrain .terrain-tools { gap:3px; padding-inline:5px }
   .terrain .terrain-tools > button,.terrain .terrain-tools .terrain-view-controls > button { padding-inline:5px }
   .terrain-tools > button:nth-child(5) { margin-left:0 }
@@ -247,14 +248,33 @@ i.element-icon { background:center/contain no-repeat; background-blend-mode:mult
 .terrain-inspector.has-overflow::after { content:"Shift + 滚轮查看更多"; font-size:11px; color:var(--muted); padding-top:5px }
 .cell-layers div { display:grid; grid-template-columns:60px 1fr; padding-top:3px }
 
-.terrain-stage { position:relative; display:flex; flex:1; min-height:0; isolation:isolate }
+.terrain-stage { position:relative; display:flex; flex:1; min-width:0; min-height:0; isolation:isolate; container-type:inline-size }
 
-.build-categories,.plan-dock { position:absolute; left:12px; z-index:6; display:flex; max-width:calc(100% - 28px) }
+.terrain-stage > .terrain-view { position:absolute; inset:0 }
+.terrain-overlays,.terrain-overlay-empty {
+  position:absolute; right:16px; top:10px; z-index:5; display:flex; gap:2px; padding:3px;
+  border:1px solid #ffffff24; border-radius:8px; background:#20252ef5; box-shadow:0 2px 9px #0005;
+  max-width:calc(100% - 28px); overflow-x:auto; scrollbar-width:thin; color:#d7dce6; font-size:12px
+}
+.terrain-board .terrain-overlays button {
+  height:26px; flex:none; padding:0 4px; gap:3px; border-radius:5px; color:inherit; background:transparent
+}
+@container (width < 570px) {
+  .terrain-overlays button[aria-pressed=false] span { display:none }
+}
+.terrain-board .terrain-overlays button:hover { background:#ffffff14 }
+.terrain-board .terrain-overlays button svg { color:var(--layer-color) }
+.terrain-board .terrain-overlays button[aria-pressed=true] {
+  color:var(--layer-color); border-color:var(--layer-color);
+  background:color-mix(in srgb,var(--layer-color) 16%,transparent)
+}
+.terrain-overlay-empty { top:54px; padding:6px 10px; pointer-events:none }
+.plan-dock { position:absolute; left:12px; z-index:6; display:flex; max-width:calc(100% - 28px) }
 .build-categories,.plan-menu,.plan-tip {
   background:var(--chrome,var(--panel)); color:var(--ink,inherit); border:1px solid var(--line,#3e4249);
   border-radius:9px; box-shadow:0 4px 16px #0004;
 }
-.build-categories { bottom:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; gap:2px; padding:4px }
+.build-categories { display:flex; align-self:end; z-index:6; min-width:0; max-width:calc(100vw - 178px); margin:0 12px 14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; gap:2px; padding:4px }
 .terrain-board .build-categories button,.plan-menu button {
   flex:none; flex-direction:column; justify-content:center; gap:4px; padding:4px 2px; height:auto;
   border:1px solid transparent; border-radius:5px; font-size:12px; line-height:16px; color:var(--ink,inherit);
@@ -291,8 +311,7 @@ i.element-icon { background:center/contain no-repeat; background-blend-mode:mult
 .build-object.invalid { background:#f4385477; outline:2px solid #ff5874; opacity:.8 }
 
 .terrain-body.canvas-wide { grid-template-columns:minmax(0,1fr) }
-.canvas-wide .build-categories { max-width:calc(100% - 178px) }
-.material-dock { position:absolute; bottom:14px; right:16px; z-index:7 }
+.material-dock { position:relative; align-self:end; flex:none; margin:0 16px 14px 0; z-index:7 }
 .terrain-board .material-trigger,.material-popup {
   background:var(--chrome,var(--panel)); color:var(--ink,inherit); border:1px solid var(--line,#3e4249);
   border-radius:9px; box-shadow:0 4px 16px #0004;
@@ -307,3 +326,60 @@ i.element-icon { background:center/contain no-repeat; background-blend-mode:mult
 .material-popup .terrain-palette:empty::after { content:"没有匹配的材料"; grid-column:1/-1; color:var(--muted); padding:8px }
 .material-popup .terrain-palette button { min-width:0; border-radius:5px }
 .material-popup .terrain-palette button:hover { background:var(--panel) }
+
+.object-selection {
+  position:absolute; pointer-events:none; z-index:5; container-type:size;
+  filter:drop-shadow(0 1px 1px #171020) drop-shadow(0 0 1px #171020)
+}
+.object-selection::before {
+  content:""; position:absolute; inset:-2px;
+  border:clamp(1px,7cqmin,3px) solid #ffdf78; border-radius:clamp(2px,14cqmin,7px);
+  mask:linear-gradient(#000 0 0) top left,linear-gradient(#000 0 0) top right,
+       linear-gradient(#000 0 0) bottom left,linear-gradient(#000 0 0) bottom right;
+  mask-size:clamp(3px,32cqmin,18px) clamp(3px,32cqmin,18px); mask-repeat:no-repeat
+}
+.object-details {
+  position:absolute; right:16px; bottom:14px; z-index:7; width:min(286px,calc(100% - 28px));
+  max-height:calc(100% - 28px); overflow:auto; scrollbar-width:thin; padding:12px 14px;
+  border:1px solid var(--line); border-radius:9px; color:var(--ink); background:var(--chrome);
+  box-shadow:0 4px 18px #0005; font-size:13px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere
+}
+.object-heading { display:flex; align-items:center; gap:8px }
+.object-heading strong { font-size:16px; flex:1 }
+.object-heading span { color:var(--accent); font-size:12px }
+.terrain-board .object-heading button { width:26px; height:26px; padding:4px }
+@container (width < 630px) {
+  .object-details { bottom:96px; max-height:calc(100% - 110px) }
+}
+@container (width >= 630px) {
+  .terrain-stage:has(.object-details) .build-categories { max-width:calc(100% - 492px) }
+}
+.object-details select {
+  flex:none; width:100%; min-width:0; margin:9px 0 0; padding:7px 10px; color:inherit;
+  background:var(--panel); border:1px solid var(--line); border-radius:6px; font-size:13px;
+  line-height:18px; text-overflow:ellipsis
+}
+.object-details select:hover,.object-details select:focus-visible { border-color:var(--accent) }
+@supports (appearance:base-select) {
+  .object-details select,.object-details select::picker(select) { appearance:base-select }
+  .object-details select:open { border-color:var(--accent) }
+  .object-details select::picker-icon {
+    content:""; width:7px; height:7px; margin:3px 2px 0 8px; flex:none;
+    border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg)
+  }
+  .object-details select:open::picker-icon { transform:translateY(4px) rotate(225deg); color:var(--accent) }
+  .object-details select::picker(select) {
+    width:anchor-size(width); max-height:min(260px,40vh); margin-block:4px; padding:4px; scrollbar-width:thin;
+    border:1px solid var(--line); border-radius:8px; background:var(--chrome); color:var(--ink);
+    box-shadow:0 6px 20px #0006; font:inherit
+  }
+  .object-details option { display:flex; gap:6px; align-items:center; padding:7px 6px; border-radius:4px; white-space:normal; overflow-wrap:anywhere; cursor:pointer }
+  .object-details option::checkmark { order:1; margin-left:auto }
+  .object-details option:hover,.object-details option:focus { background:var(--panel) }
+  .object-details option:checked { background:var(--selected); color:var(--accent) }
+}
+.object-details dl { display:grid; grid-template-columns:60px 1fr; align-items:center; gap:7px; margin:12px 0; padding-bottom:12px; border-bottom:1px solid var(--line) }
+.object-details dt { color:var(--muted) }
+.object-details dd { margin:0; display:flex; align-items:center; gap:6px; min-width:0; user-select:text }
+.object-details dd .element-icon { width:18px; height:18px }
+.object-details .cell-material b { flex:1 }
