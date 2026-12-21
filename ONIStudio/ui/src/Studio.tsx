@@ -1,6 +1,7 @@
 import { MapEditor } from './MapEditor'
+import { ProductionWorkspace } from './production/ProductionWorkspace'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Repeat2, Map as MapIcon, Layers, CirclePlay, Logs, Settings, PanelLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Repeat2, Map as MapIcon, Layers, CirclePlay, Logs, Settings, PanelLeft, ChevronLeft, ChevronRight, Calculator } from 'lucide-react'
 import { native, PreviewMenu, ResizeHandle, Titlebar, type Menus } from './Shell'
 import './workspace.css'
 import { ResourceLibrary, useResourceActions, type ResourceState } from './ResourceLibrary'
@@ -11,7 +12,7 @@ import { Preferences, type McpState, type ThemeMode } from './Preferences'
 import type { StorageState } from './Storage'
 import { Conversion, conversionFields, type ConversionOptions, type Sprite } from './Conversion'
 
-const pages = {转换: Repeat2, 预览: CirclePlay, 资源库: Layers, 地图编辑: MapIcon, 日志: Logs, 设置: Settings}
+const pages = {转换: Repeat2, 预览: CirclePlay, 资源库: Layers, 地图编辑: MapIcon, 生产计算: Calculator, 日志: Logs, 设置: Settings}
 type Page = keyof typeof pages
 
 function Navigation({hidden, page, go}: {hidden: boolean; page: Page; go: (page: Page) => void}) {
@@ -65,6 +66,7 @@ export function Studio({children, maximized, openFile, openResource}: {
   const [history, navigate] = useState<{pages: Page[]; index: number}>({pages:['转换'], index:0})
   const page = history.pages[history.index]
   const [previewMenu, setPreviewMenu] = useState<Menus[string]>([])
+  const [productionMenu, setProductionMenu] = useState<Menus[string]>([])
   const [mapMenu, setMapMenu] = useState<Menus[string]>([])
   const [sidebar, showSidebar] = useState(true)
   const [motion, setMotion] = useMotion()
@@ -85,7 +87,10 @@ export function Studio({children, maximized, openFile, openResource}: {
   const keys = reverse ? ['scml'] : ['png','anim','build']
   const count = keys.filter(key => paths[key]).length
   const output = reverse ? 'reverse' : 'forward'
-  const {log:status, target} = logs.at(-1) ?? {log:'就绪'}
+  const [productionStatus, setProductionStatus] = useState('')
+  const {log:status, target} = page === '生产计算'
+    ? {log:productionStatus || '就绪', target:undefined}
+    : logs.at(-1) ?? {log:'就绪'}
 
   useEffect(() => {
     native?.postMessage(light ? 'light' : appearance.studioFrame ? 'studio-dark' : 'dark')
@@ -167,6 +172,7 @@ export function Studio({children, maximized, openFile, openResource}: {
     ],
     资源库: resources.menu,
     地图编辑: mapMenu,
+    生产计算: productionMenu,
     日志: [{text:'清空日志', action:running || !logs.length ? undefined : () => setLogs([])}],
     设置: [{text:'返回工作台', action:closeSettings}]
   }
@@ -222,6 +228,7 @@ export function Studio({children, maximized, openFile, openResource}: {
       </div>}
       <MapEditor active={page === '地图编辑'} publishMenu={setMapMenu} activate={() => go('地图编辑')}
         report={log => setLogs(previous => [...previous.slice(-999), {log}])}/>
+      <ProductionWorkspace active={page === '生产计算'} publishMenu={setProductionMenu} onStatus={setProductionStatus}/>
       <ResourceLibrary active={page === '资源库'} state={state} send={send} library={resources.library}/>
       {page === '设置' && <Preferences appearance={appearance} storage={state} mcp={state.mcp}
         {...{mode, theme, sidebar, showSidebar, pinned, paths, running, options, change, menus, send, motion, setMotion}}

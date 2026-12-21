@@ -6,7 +6,7 @@
     "dev": "vite",
     "lint": "eslint src browser *.mjs --max-warnings 0",
     "test": "node runTests.mjs",
-    "test:browser": "node live-mcp.test.mjs && node --experimental-strip-types browser/mapSave.test.mjs && node browser/mapPan.test.mjs && node browser/mapFill.test.mjs",
+    "test:browser": "node live-mcp.test.mjs && node --experimental-strip-types browser/mapSave.test.mjs && node browser/mapPan.test.mjs && node browser/mapFill.test.mjs && node browser/productionPage.test.mjs",
     "build": "tsc && node build.mjs"
   },
   "dependencies": {
