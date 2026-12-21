@@ -219,6 +219,7 @@ await withStudioPage(async page=>{
   assert.deepEqual(await read(view),parked,'keys inside the dialog do not pan')
   await dialog.getByRole('button',{name:'知道了'}).click()
   await dialog.waitFor({state:'hidden'})
+  assert.equal(await popup.evaluate(()=>Boolean(document.activeElement?.closest?.('dialog'))),false,'closing help releases focus trapped in the dialog')
   await center(view)
   await panBy(popup,view,'ArrowRight',180,false,1,0)
 

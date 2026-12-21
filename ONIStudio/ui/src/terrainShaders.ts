@@ -613,7 +613,7 @@ uniform sampler2D artifactAtlas;
 uniform sampler2D metalSpec;
 uniform sampler2D metalNormal;
 uniform vec4 metalRect;
-uniform vec4 camera;
+uniform vec4 shineView;
 in vec2 tex;
 flat in float kind;
 void main(){
@@ -659,10 +659,10 @@ void main(){
     vec2 local=(tex-metalRect.xy)/metalRect.zw;
     float mask=texture(metalSpec,local).a;
     vec2 world=vec2(pos.x,-pos.y);
-    vec2 eye=vec2(camera.x+camera.z*.5,-(camera.y+camera.w*.5));
-    vec2 n=texture(metalNormal,world*.5*.15384616+(eye+vec2(camera.w*.5*.1))*.05).xy*2.-1.;
+    vec2 eye=shineView.xy;
+    vec2 n=texture(metalNormal,world*.5*.15384616+(eye+vec2(shineView.w*.5*.1))*.05).xy*2.-1.;
     float angle=(eye.x*2.+eye.y)*.1;
-    vec2 screen=vec2((pos.x-camera.x)/camera.z,(camera.y+camera.w-pos.y)/camera.w);
+    vec2 screen=(world-eye)/shineView.zw+.5;
     vec2 wave=sin(screen)*2.-1.;
     vec2 q=vec2(dot(vec2(cos(angle),sin(angle)),wave),dot(vec2(-sin(angle),cos(angle)),wave));
     c.rgb+=mask*(.25+.75*clamp(dot(q,n),0.,1.));

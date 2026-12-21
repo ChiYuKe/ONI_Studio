@@ -80,7 +80,6 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
     scene?.setAnimated(animated && textures,playing)
     let frame=0,dirty=true,next=0
     let left=0,top=0,right=0,bottom=0
-    let settled=0
     scene?.update(map)
     function draw(now:number){
       frame=0
@@ -135,10 +134,8 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
       if(!frame && !host.closed && !doc.hidden) frame=host.requestAnimationFrame(draw)
     }
     function scroll(){
-      if(scene && textures && !animate){
-        host.clearTimeout(settled)
-        settled=host.setTimeout(schedule,80)
-      }
+      // Reflections follow the viewport even inside the overscan margin.
+      if(scene && textures)return schedule()
       if(!box || dirty)return
       const x=box.scrollLeft,y=box.scrollTop
       if(x<left || x>right || y<top || y>bottom)schedule()
@@ -161,7 +158,6 @@ export function useWorldView(target:HTMLElement|null,source:Source,map:Terrain,d
       observer.disconnect()
       doc.removeEventListener('visibilitychange',visibility)
       box.removeEventListener('scroll',scroll)
-      host.clearTimeout(settled)
       el.removeEventListener('redraw',schedule)
       el.removeEventListener('paint',schedule)
     }

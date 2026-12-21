@@ -881,7 +881,12 @@ function Board({save,tab,openButton,log,visible,notify}:{save:Save,tab:MapTab,vi
       <p>纹理视图中按空格播放或暂停，按 1、2、3 切换倍速。预览液面、气体和可用的生物待机动作，不推进存档时间或改变物质分布。导出 PNG 使用画面当前帧。</p>
       <p>WASD 或方向键平滑移动视口，按住 Shift 可加快平移。滚轮缩放，右键或中键拖动也可平移，松开后按甩动速度继续滑行。</p>
       <p>修改与主窗口同步。关闭地形窗口不会自动写入存档，请用「保存副本」或「覆盖保存」写入文件。</p>
-      <div className="map-overwrite-actions"><button className="accent" onClick={()=>help.current?.close()}>知道了</button></div>
+<div className="map-overwrite-actions"><button className="accent" onClick={()=>{
+  help.current?.close()
+  // The trigger was a transient menu item, so don't leave focus on this button
+  // inside the closed dialog: terrain arrow/WASD panning ignores dialog targets.
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+}}>知道了</button></div>
     </dialog>
 
   </div>,target)}</>

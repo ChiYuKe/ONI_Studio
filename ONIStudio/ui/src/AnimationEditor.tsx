@@ -250,8 +250,14 @@ export function AnimationEditor() {
             else { setDoc({...next,fromMcp:true}); mark(true) }
             report('MCP 已更新动画，按 Ctrl+S 保存。')
           })
-          reply(live.current!.snapshot())
-        } finally { checked.current = null; setOpening(false) }
+        } finally {
+          checked.current = null
+          // Clear the opening guard before announcing the new snapshot. A client may
+          // immediately follow up with a read, so the next liveRequest must not see
+          // this completed open as still busy.
+          flushSync(()=>setOpening(false))
+        }
+        reply(live.current!.snapshot())
       } catch (error) { reply(undefined,error instanceof Error ? error.message : '无法读取实时动画。') }
     }
     native?.addEventListener('message',handle)

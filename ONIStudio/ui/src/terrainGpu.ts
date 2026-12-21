@@ -560,11 +560,14 @@ export function createScene(el:HTMLCanvasElement,source:TerrainSource,defaults:(
         gl!.uniform1f(pass.daylight,skyDaylight(source.cycleSeconds+clock.seconds))
         // Export tiles share one camera in upward-positive world coordinates.
         if(fullMap) gl!.uniform4f(pass.shineView,width/2,height/2,width,height)
-        else gl!.uniform4f(pass.shineView,x+w/2,height-y-h/2,w,h)
+        else gl!.uniform4f(pass.shineView,eyeX,height-eyeY,viewWidth,viewHeight)
         gl!.disable(gl!.BLEND)
         gl!.drawArrays(gl!.TRIANGLE_STRIP,0,4)
         if(!textured) break
       }else if(pass===buildings){
+        // Tile coordinates use the top edge as their vertical origin.
+        if(fullMap)gl!.uniform4f(pass.shineView,width/2,-height/2,width,height)
+        else gl!.uniform4f(pass.shineView,eyeX,-eyeY,viewWidth,viewHeight)
         // Sprites at .5 share the terrain silhouette but retain their own blend order.
         gl!.depthFunc(gl!.LESS)
         gl!.depthMask(false)
