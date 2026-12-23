@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import {
-  AlertTriangle, ArrowRight, Banknote, Box, Bug, Calculator, ChevronDown, ChevronLeft, ChevronRight,
+  AlertTriangle, ArrowRight, Banknote, Factory, LayoutGrid, List, Box, Bug, ChevronLeft, ChevronRight,
   CircleCheck, CircleHelp, Clock3, Crosshair, Flame, Gauge, Info, Leaf, Link2, ListFilter, Minus, PanelLeftClose,
   PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, RefreshCw, Repeat2, Scan, Search, Target, Thermometer,
   Trash2, Unplug, UserRound, Users, Waves, X, Zap,
@@ -10,13 +10,13 @@ import { SeedSelect as StudioSelect } from '../SeedSelect'
 import { arrangeColumns } from './canvasLayout'
 import buildingIconMap from '../buildingIcons.json'
 import { ElementIcon } from '../ElementIcon'
-import { productionCatalog, STATE_LABELS, CATEGORY_LABELS, GAME_MODE_LABELS, type ProductionCatalog } from './catalog'
+import { productionCatalog, STATE_LABELS, CATEGORY_LABELS, type ProductionCatalog } from './catalog'
 import { evaluateRecipe, type RecipeDrive } from './calculate'
 import { evaluateGraph, type GraphEvaluation, type NodeResult } from './graph'
 import { analyzeCycles, applyCycleStartupGate, type CycleAnalysis, type ReturnFlowSummary } from './cycles'
 import { parsePositiveInteger, parseQuantity, formatNumber, formatEnergy, formatPower, formatPercent, formatSeconds, formatQuantity, formatPersonSeconds, formatTemperature, formatInUnit, MASS_RATE_UNITS } from './units'
 import {
-  CYCLE_SECONDS, type CatalogSelection, type DlcId, type EdgeKind, type GameMode, type LoadMode, type PortDef,
+  CYCLE_SECONDS, type CatalogSelection, type EdgeKind, type LoadMode, type PortDef,
   type ProductionEdgeState, type ProductionGraphState, type ProductionNodeState, type RecipeDef, type RecipeEvaluation,
   type ResourceDef, type TimeInterval,
 } from './model'
@@ -24,6 +24,26 @@ import type { Menus } from '../Shell'
 
 const catalog: ProductionCatalog = productionCatalog
 const buildingIcons: Record<string, number> = buildingIconMap
+const catalogSelection: CatalogSelection = { dlcs: productionCatalog.dlcs.map(dlc => dlc.id), gameMode: 'survival' }
+type AddCategory = 'animal' | 'plant' | 'building' | 'material'
+const ADD_CATEGORY_LABELS: Record<AddCategory, string> = { animal: '动物', plant: '植物', building: '建筑', material: '材料' }
+const ADD_CATEGORIES: AddCategory[] = ['animal', 'plant', 'building', 'material']
+const RECIPE_DRAG = 'application/x-oni-production-recipe'
+const CATEGORY_ART = { animal: '哈奇', plant: '米虱木', building: '电解器', material: '水' }
+const categoryRecipes = new Map(ADD_CATEGORIES.map(category =>
+  [category, catalog.recipes.find(recipe => addCategoryOf(recipe) === category && recipe.producerName === CATEGORY_ART[category])] as const))
+const ADD_ICONS = { animal: Bug, plant: Leaf, building: Factory, material: Box }
+
+function addCategoryOf(recipe: RecipeDef): AddCategory {
+  if (recipe.category === 'plant') return 'plant'
+  if (recipe.category === 'critter' || recipe.category === 'duplicant') return 'animal'
+  if (recipe.category === 'material') return 'material'
+  return 'building'
+}
+const ADD_CATEGORY_COUNTS = ADD_CATEGORIES.reduce<Record<AddCategory, number>>((counts, category) => {
+  counts[category] = catalog.recipes.filter(recipe => addCategoryOf(recipe) === category).length
+  return counts
+}, { animal: 0, plant: 0, building: 0, material: 0 })
 
 // Prefer a related supplied sprite for the few U60 buildings/crops that are not
 // present in the current sheet rather than showing the neutral box/leaf placeholder.
@@ -32,9 +52,11 @@ const BUILDING_ICON_ALIAS: Record<string, string> = {
   Clam: 'CrabShell', DewPalm: 'Dinofern', PlanktonCoral: 'KelpPlant',
   SaltySticksPlant: 'GardenFoodPlant', TubeWorm: 'KelpPlant', UrchinPlant: 'KelpPlant',
 }
+const CRITTER_ICON_ALIAS: Record<string, string> = {
+  OilFloater: 'Oilfloater', OilFloaterDecor: 'OilfloaterDecor', OilFloaterHighTemp: 'OilfloaterHighTemp',
+}
+const CRITTER_ICONS_WITHOUT_SPRITE = new Set(['Butterfly', 'Mosquito', 'Chameleon'])
 const resource = (id: string) => catalog.resource(id)
-
-type EntryMode = 'demand' | 'material' | 'building'
 
 type PickerContext =
   | { kind: 'source'; nodeId: string; portId: string }
@@ -68,22 +90,9 @@ function directInputRank(recipe: RecipeDef): number {
   return primary ? 0 : 1
 }
 
-// Rank only routes that can deliver the requested output under current catalog assumptions.
-function recommendedSource(candidates: Candidate[]) {
-  return candidates.flatMap(candidate => {
-    const { preview: { plan, support }, outputPortId, requestAmount } = candidate
-    if (candidate.unavailable || candidate.blocked || !outputPortId || !requestAmount || !support.allocatable) return []
-    const delivered = support.targetDeliveredKg ?? support.outputs[outputPortId]?.kg ?? 0
-    if (delivered < requestAmount * (1 - 1e-9)) return []
-    const mass = Object.values(plan.inputs).reduce((sum, flow) => sum + flow.kg, 0)
-    return [{ candidate, cost: [Number(candidate.recipe.category === 'geyser' || candidate.recipe.category === 'natural'), Number(candidate.recipe.runBehavior !== 'controllable' || candidate.recipe.category === 'transition'), plan.count, plan.laborPersonSeconds, plan.energy.consumedKJ, directInputRank(candidate.recipe), mass] }]
-  }).sort((a, b) => {
-    for (let i = 0; i < a.cost.length; i++) {
-      const delta = a.cost[i] - b.cost[i]
-      if (delta) return delta
-    }
-    return a.candidate.recipe.id.localeCompare(b.candidate.recipe.id)
-  })[0]?.candidate
+function manualNodeFixedCount(recipe: RecipeDef): number | null {
+  return recipe.category === 'geyser' || recipe.category === 'natural' || recipe.category === 'transition' || recipe.category === 'material'
+    || (recipe.category === 'critter' && recipe.runBehavior === 'natural') ? null : 1
 }
 
 interface NodeViewProps {
@@ -110,6 +119,10 @@ function RecipeGlyph({ recipe, size = 34 }: { recipe: RecipeDef; size?: number }
     const target = resource(recipe.inputs[0]?.resourceId ?? '')
     return <span className="prod-glyph element"><ElementIcon id={target.hash} color={target.color}/></span>
   }
+  if (recipe.category === 'material') {
+    const materialResource = recipe.outputs[0]?.resourceId
+    return <span className="prod-glyph element">{materialResource ? <ResourceGlyph resourceId={materialResource}/> : <Box size={size * 0.5}/>}</span>
+  }
   if (recipe.category === 'natural') {
     const sourceResource = recipe.outputs[0]?.resourceId
     return <span className="prod-glyph element">{sourceResource ? <ResourceGlyph resourceId={sourceResource}/> : <Box size={size * 0.5}/>}</span>
@@ -118,12 +131,15 @@ function RecipeGlyph({ recipe, size = 34 }: { recipe: RecipeDef; size?: number }
   // artwork over the generic category glyph.
   if (Number.isInteger(index)) {
     return <span className="prod-glyph building" style={{ width: size, height: size }} aria-hidden>
-      <span className="prod-building-sprite" style={spriteStyle(index, 32)}/>
+      <span className="prod-building-sprite" style={spriteStyle(index, size > 34 ? size - 4 : 32)}/>
     </span>
   }
   if (recipe.producerKind === 'plant') return <span className="prod-glyph plant" style={{ width: size, height: size }}><Leaf size={size * 0.52}/></span>
-  if (recipe.producerKind === 'critter' && iconKey === 'Hatch') return <span className="prod-glyph critter" style={{ width: size, height: size }} aria-hidden><img src="./entity-icons/critters/Hatch.webp" alt="" style={{ width: size * 0.9, height: size * 0.9, objectFit: 'contain' }}/></span>
-  if (recipe.producerKind === 'critter') return <span className="prod-glyph critter" style={{ width: size, height: size }}><Bug size={size * 0.52}/></span>
+  if (recipe.producerKind === 'critter') {
+    const critterIcon = CRITTER_ICON_ALIAS[iconKey] ?? iconKey
+    if (!CRITTER_ICONS_WITHOUT_SPRITE.has(critterIcon)) return <span className="prod-glyph critter" style={{ width: size, height: size }} aria-hidden><img src={`./entity-icons/critters/${critterIcon}.webp`} alt="" style={{ width: size * 0.9, height: size * 0.9, objectFit: 'contain' }}/></span>
+    return <span className="prod-glyph critter" style={{ width: size, height: size }}><Bug size={size * 0.52}/></span>
+  }
   if (recipe.producerKind === 'duplicant') return <span className="prod-glyph duplicant" style={{ width: size, height: size }}><UserRound size={size * 0.54}/></span>
   if (recipe.producerKind === 'geyser') return <span className="prod-glyph geyser" style={{ width: size, height: size }}><Waves size={size * 0.52}/></span>
   return <span className="prod-glyph building" style={{ width: size, height: size }}><Box size={size * 0.5}/></span>
@@ -179,74 +195,6 @@ function ResourceGlyph({ resourceId }: { resourceId: string }) {
   const critter = RESOURCE_CRITTER_ICON[resourceId]
   if (critter) return <span className="prod-resource-glyph"><img className="element-icon" src={`./entity-icons/critters/${critter}.webp`} alt="" draggable={false}/></span>
   return <span className="prod-resource-glyph"><ElementIcon id={item.hash} color={item.color}/></span>
-}
-
-/** Accessible searchable combobox with arrow-key navigation, Enter selection and Esc cancellation. */
-function SearchCombobox({ label, value, placeholder, options, onChange, onPick, disabled }: {
-  label: string
-  value: string
-  placeholder: string
-  options: { key: string; label: string; sub?: string; icon?: ReactNode }[]
-  onChange: (value: string) => boolean // true when uniquely matched
-  onPick: (key: string) => void
-  disabled?: boolean
-}) {
-  const [open, setOpen] = useState(false)
-  const [active, setActive] = useState(0)
-  useEffect(() => { if (!open) setActive(0) }, [open, value])
-  useEffect(() => { if (active >= options.length) setActive(Math.max(0, options.length - 1)) }, [options.length, active])
-  function keyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      if (!open) setOpen(true)
-      else setActive(index => Math.min(options.length - 1, index + 1))
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      if (!open) setOpen(true)
-      else setActive(index => Math.max(0, index - 1))
-    } else if (event.key === 'Enter') {
-      if (event.nativeEvent.isComposing) return
-      const exact = options.filter(option => option.label === value.trim())
-      if (!open && exact.length === 1) {
-        event.preventDefault()
-        onPick(exact[0].key)
-      } else if (open && options.length) {
-        event.preventDefault()
-        const option = options[Math.max(0, Math.min(active, options.length - 1))]
-        onPick(option.key)
-        setOpen(false)
-      }
-    } else if (event.key === 'Escape') {
-      if (open) {
-        event.preventDefault()
-        event.stopPropagation()
-        setOpen(false)
-      }
-    }
-  }
-  return <div className="prod-combobox" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false) }}>
-    <Search aria-hidden size={14}/>
-    <input aria-label={label} role="combobox" aria-expanded={open} aria-autocomplete="list" autoComplete="off"
-      value={value} placeholder={placeholder} disabled={disabled} spellCheck={false}
-      onFocus={event => { event.target.select(); setOpen(true) }}
-      onChange={event => { setOpen(!onChange(event.target.value)); setActive(0) }}
-      onKeyDown={keyDown}/>
-    {open && <div className="prod-combo-list" role="listbox" aria-label={`${label}候选项`}>
-      {options.length === 0 && <div className="prod-combo-empty">没有匹配项</div>}
-      {options.slice(0, 80).map((option, index) => <button type="button" key={option.key} role="option" aria-selected={index === active}
-        className={index === active ? 'active' : ''} onMouseEnter={() => setActive(index)} onMouseDown={event => event.preventDefault()}
-        onClick={() => { onPick(option.key); setOpen(false) }}>
-        {option.icon}{<span><b>{option.label}</b>{option.sub && <small>{option.sub}</small>}</span>}
-      </button>)}
-    </div>}
-  </div>
-}
-
-function Segment({ options, value, onChange, label }: { options: { id: string; label: string; title?: string }[]; value: string; onChange: (id: string) => void; label: string }) {
-  return <div className="prod-segment" role="tablist" aria-label={label}>
-    {options.map(option => <button type="button" key={option.id} role="tab" aria-selected={value === option.id} title={option.title}
-      className={value === option.id ? 'active' : ''} onClick={() => onChange(option.id)}>{option.label}</button>)}
-  </div>
 }
 
 /** Input that commits valid finite values on Enter/blur and keeps invalid drafts out of calculations. */
@@ -728,10 +676,9 @@ function OverviewPanel({ evaluation, formulas, cycles, onLocateNode }: {
   const nodes = Object.values(evaluation.nodes)
   return <div className="prod-overview">
     {nodes.length === 0 ? <div className="prod-empty-inspector">
-      <span className="prod-empty-icon"><Calculator size={28}/></span>
-      <h2>从一条生产链开始</h2>
-      <p>选择「我需要什么」「我有什么」或「我有多少建筑」，填写起点后，从候选方案中加入一个生产者。之后可在节点上逐层<strong>选来源</strong>或<strong>选用途</strong>。</p>
-      <p>点击缺口可继续选择补给；点击产物「连接已有节点」可闭合回流线，循环详情会分别给出启动、稳定收支与停机原因。</p>
+      <h2>从画布上的节点开始</h2>
+      <p>点击画布左下角的「动物」「植物」「建筑」菜单自由选择节点。节点只根据画布上的台数、目标、外部供应和连线计算。</p>
+      <p>在节点端口上继续<strong>选来源</strong>或<strong>选用途</strong>；点击缺口可补给，点击产物「连接已有节点」可闭合回流线。</p>
     </div> : <>
       <div className="prod-overview-heading"><h2>本次计算</h2><span>{nodes.length} 个节点 · {evaluation.edges ? Object.keys(evaluation.edges).length : 0} 条连线</span></div>
       {target && <div className={`prod-target-summary ${target.satisfied ? 'ok' : 'bad'}`}>
@@ -739,7 +686,7 @@ function OverviewPanel({ evaluation, formulas, cycles, onLocateNode }: {
         <div><b>{target.satisfied ? '目标已满足' : '目标尚有缺口'} {formatNumber(target.deliveredKgPerCycle)} / {formatNumber(target.requestedKgPerCycle)} kg/周期</b>
           <small>{target.satisfied ? '按当前已知供给与条件支持的实际交付量。' : `尚缺 ${formatNumber(target.gapKgPerCycle)} kg/周期 ${resource(target.resourceId).name}。`}</small></div>
       </div>}
-      {!target && nodes.length > 0 && <div className="prod-target-summary neutral"><Info size={17}/><div><b>当前没有外部目标，按原料/建筑/连接驱动</b><small>点击任一节点查看计划值、可支持值、条件与依据。</small></div></div>}
+      {!target && nodes.length > 0 && <div className="prod-target-summary neutral"><Info size={17}/><div><b>当前没有生产目标，按节点台数、外部供应与连线计算</b><small>点击任一节点查看计划值、可支持值、条件与依据。</small></div></div>}
       <div className="prod-inspector-section">
         <h3><Gauge size={14}/>汇总与平衡</h3>
         <div className="prod-kv-grid">
@@ -781,38 +728,31 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
   publishMenu: (items: Menus[string]) => void
   onStatus: (status: string) => void
 }) {
-  const [entryMode, setEntryMode] = useState<EntryMode>('demand')
-  const [selection, setSelection] = useState<CatalogSelection>({ dlcs: [], gameMode: 'survival' })
   const [inputVersion, setInputVersion] = useState(1)
   const [graph, setGraph] = useState<ProductionGraphState>({ nodes: [], edges: [], entryTarget: null })
-  const [entryRoots, setEntryRoots] = useState<{ demand: string | null; material: string | null; building: string | null }>({ demand: null, material: null, building: null })
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
   const [picker, setPicker] = useState<PickerContext | null>(null)
   const [replacePrompt, setReplacePrompt] = useState<ReplacePrompt | null>(null)
   const [view, setView] = useState({ x: 60, y: 70, zoom: 0.92 })
-  const [candidatesOpen, setCandidatesOpen] = useState(true)
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [candidatesOpen, setCandidatesOpen] = useState(false)
+  const [directoryView, setDirectoryView] = useState<'grid' | 'list' | null>(null)
+  const [visibleLimit, setVisibleLimit] = useState(72)
+  const pendingDrop = useRef<{ id: string; x: number; y: number } | null>(null)
+  const draggedRecipe = useRef<string | null>(null)
+  const [addCategory, setAddCategory] = useState<AddCategory>('building')
   const [inspectorOpen, setInspectorOpen] = useState(() => window.innerWidth > 1120)
   const [dataError, setDataError] = useState<string | null>(null)
   const [actionMessage, setActionMessage] = useState('')
   const [cycleInputs, setCycleInputs] = useState({ water: '0', dirtyWater: '0', makeup: '', powerW: '', storageKJ: '' })
 
-  // Entry forms. They preserve the player's raw input; normalized values live on graph drives.
-  const [demandQuery, setDemandQuery] = useState('二氧化碳')
-  const [recommendDelay, setRecommendDelay] = useState<number | null>(null)
-  const autoRoot = useRef<ProductionNodeState | null>(null)
-  const [demandResourceId, setDemandResourceId] = useState<string | null>('CarbonDioxide')
-  const [demandAmount, setDemandAmount] = useState('1')
-  const [demandUnit, setDemandUnit] = useState('kg/周期')
-  const [materialQuery, setMaterialQuery] = useState('')
-  const [materialResourceId, setMaterialResourceId] = useState<string | null>(null)
-  const [materialAmount, setMaterialAmount] = useState('1000')
-  const [materialUnit, setMaterialUnit] = useState('kg/周期')
-  const [buildingQuery, setBuildingQuery] = useState('')
-  const [buildingProducerId, setBuildingProducerId] = useState<string | null>(null)
-  const [buildingCount, setBuildingCount] = useState('3')
+  // The canvas is free-form: the node directory is searched only when adding a node.
+  const [candidateQuery, setCandidateQuery] = useState('')
 
+  const showDetails = directoryView ? directoryView === 'list' : Boolean(candidateQuery.trim())
+  const gridView = !picker && !showDetails
+  const directoryRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => { directoryRef.current?.scrollTo(0, 0) }, [candidateQuery, gridView])
   const canvasRef = useRef<HTMLDivElement>(null)
   const worldRef = useRef<HTMLDivElement>(null)
   const sizesRef = useRef<Record<string, { w: number; h: number }>>({})
@@ -826,7 +766,7 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
   const [canvasTick, setCanvasTick] = useState(0)
 
   const lookup = useCallback((id: string) => catalog.resource(id), [])
-  const baseEvaluation = useMemo(() => evaluateGraph(graph, catalog, selection, inputVersion), [graph, selection, inputVersion])
+  const baseEvaluation = useMemo(() => evaluateGraph(graph, catalog, catalogSelection, inputVersion), [graph, inputVersion])
   const cycles = useMemo(() => {
     const hasWaterReturn = graph.edges.some(edge => edge.kind === 'return')
     if (!hasWaterReturn) return { cycles: [], returnFlowsByEdge: {}, notes: [] } as CycleAnalysis
@@ -837,8 +777,8 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
       externalMakeupPerCycleKg: cycleInputs.makeup.trim() === '' ? 0 : num(cycleInputs.makeup),
       ...(powerSpecified ? { power: { externalPowerW: cycleInputs.powerW.trim() === '' ? 0 : num(cycleInputs.powerW), storedKJ: cycleInputs.storageKJ.trim() === '' ? 0 : num(cycleInputs.storageKJ), dischargeW: cycleInputs.storageKJ.trim() === '' ? 0 : Infinity } } : {}),
     }
-    return analyzeCycles(graph, catalog, selection, baseEvaluation, { waterStartup })
-  }, [graph, baseEvaluation, selection, cycleInputs])
+    return analyzeCycles(graph, catalog, catalogSelection, baseEvaluation, { waterStartup })
+  }, [graph, baseEvaluation, cycleInputs])
   // Steady projections stay in the cycle view; until startup resources/power are sufficient,
   // closed-loop equipment exposes zero allocatable output to the rest of the canvas.
   const evaluation = useMemo(() => applyCycleStartupGate(baseEvaluation, cycles), [baseEvaluation, cycles])
@@ -857,16 +797,16 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
   }
   function updateNodeTarget(nodeId: string, target: ProductionNodeState['target']) {
     mutateGraph(previous => {
-      const currentNode = previous.nodes.find(node => node.id === nodeId)
-      const previousTarget = currentNode?.target ?? null
+      const nextNodes = previous.nodes.map(node => node.id === nodeId ? { ...node, target } : node)
+      const previousTarget = previous.nodes.find(node => node.id === nodeId)?.target ?? null
       let entryTarget = previous.entryTarget
       if (target != null) {
-        const replacesEntryTarget = nodeId === entryRoots.demand || !previous.entryTarget || previous.entryTarget.resourceId === target.resourceId
+        const replacesEntryTarget = !previous.entryTarget || previous.entryTarget.resourceId === target.resourceId
         if (replacesEntryTarget) entryTarget = target
-      } else if (previousTarget && previous.entryTarget && previous.entryTarget.resourceId === previousTarget.resourceId) {
-        entryTarget = null
+      } else if (previousTarget && previous.entryTarget && previous.entryTarget.resourceId === previousTarget.resourceId && previous.entryTarget.amountKgPerCycle === previousTarget.amountKgPerCycle) {
+        entryTarget = nextNodes.find(node => node.target)?.target ?? null
       }
-      return { ...previous, entryTarget, nodes: previous.nodes.map(node => node.id === nodeId ? { ...node, target } : node) }
+      return { ...previous, entryTarget, nodes: nextNodes }
     })
     setSelectedNodeId(nodeId)
     setSelectedEdgeId(null)
@@ -888,7 +828,7 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
       const keep = new Set<string>()
       for (const node of nodes) {
         const recipe = catalog.recipe(node.recipeId)
-  const explicitDrive = Boolean(node.target) || node.fixedCount != null || (recipe?.category === 'geyser' || recipe?.category === 'natural')
+        const explicitDrive = node.origin === 'manual' || Boolean(node.target) || node.fixedCount != null || (recipe?.category === 'geyser' || recipe?.category === 'natural')
           || Object.values(node.feeds ?? {}).some(value => value != null && Number.isFinite(value))
           || node.origin === 'building' || node.origin === 'material'
         const drivenByUpstream = node.origin === 'usage' && incoming.has(node.id)
@@ -955,14 +895,24 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
   function completeSelectionNotice(message: string) { setActionMessage(message) }
   useEffect(() => { if (!actionMessage) return; const timer = setTimeout(() => setActionMessage(''), 3600); return () => clearTimeout(timer) }, [actionMessage])
 
-  const apiRef = useRef({ fit: fitView, locate: locateNode, toggleInspector: () => setInspectorOpen(value => !value), toggleCandidates: () => setCandidatesOpen(value => !value) })
-  apiRef.current = { fit: fitView, locate: locateNode, toggleInspector: () => setInspectorOpen(value => !value), toggleCandidates: () => setCandidatesOpen(value => !value) }
+  const openAddNodePanel = () => { setPicker(null); setCandidateQuery(''); setCandidatesOpen(true); setActionMessage('') }
+  const openAddCategory = (category: AddCategory) => {
+    setPicker(null)
+    setCandidateQuery('')
+    setVisibleLimit(72)
+    setAddCategory(category)
+    setCandidatesOpen(true)
+    setActionMessage('')
+  }
+  const apiRef = useRef({ fit: fitView, locate: locateNode, toggleInspector: () => setInspectorOpen(value => !value), toggleCandidates: () => setCandidatesOpen(value => !value), addNode: openAddNodePanel })
+  apiRef.current = { fit: fitView, locate: locateNode, toggleInspector: () => setInspectorOpen(value => !value), toggleCandidates: () => setCandidatesOpen(value => !value), addNode: openAddNodePanel }
   useEffect(() => {
     publishMenu?.([
+      { text: '添加节点', action: () => apiRef.current.addNode() },
       { text: '适配画布', action: () => apiRef.current.fit() },
       { text: '定位选中项', action: () => { const id = selectedNodeId; if (id) apiRef.current.locate(id) } },
       null,
-      { text: '显示/隐藏候选方案', action: () => apiRef.current.toggleCandidates() },
+      { text: '显示/隐藏节点目录', action: () => apiRef.current.toggleCandidates() },
       { text: '显示/隐藏节点详情', action: () => apiRef.current.toggleInspector() },
     ])
   }, [publishMenu, selectedNodeId])
@@ -1010,9 +960,20 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
         y: (rect.top + rect.height / 2 - canvasRect.top - view.y) / zoom,
       }
     })
+    const drop = pendingDrop.current
+    if (drop && sizes[drop.id]) {
+      pendingDrop.current = null
+      // The first node can open the inspector and shrink the canvas before paint.
+      fittedSize.current = { width: canvas.clientWidth, height: canvas.clientHeight }
+      const size = sizes[drop.id]
+      const halfWidth = size.w * zoom / 2
+      const center = Math.max(halfWidth, Math.min(drop.x, canvas.clientWidth - halfWidth))
+      const top = Math.max(0, Math.min(drop.y - 24 * zoom, canvas.clientHeight - size.h * zoom))
+      setView(old => ({ ...old, x: old.x + center - drop.x + (168 - size.w / 2) * zoom, y: old.y + top - drop.y + 24 * zoom }))
+    }
     sizesRef.current = sizes
     setAnchors(nextAnchors)
-  }, [graph, view, selection, candidatesOpen, inspectorOpen, entryMode, picker, selectedNodeId, selectedEdgeId, canvasTick])
+  }, [graph, view, candidatesOpen, inspectorOpen, picker, selectedNodeId, selectedEdgeId, canvasTick])
 
   // Observe canvas resizing so edges stay attached when panels collapse.
   useEffect(() => {
@@ -1133,49 +1094,6 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
     return { x, y }
   }
 
-  const demandParsed = parseQuantity(demandAmount, demandUnit)
-  const materialParsed = parseQuantity(materialAmount, materialUnit)
-  const buildingCountParsed = parsePositiveInteger(buildingCount)
-
-  function updateDemandDrive(raw: string, unit: string, resourceId: string | null) {
-    const id = entryRoots.demand
-    if (resourceId && !picker && (!id || graph.nodes.find(node => node.id === id)?.target?.resourceId !== resourceId || (autoRoot.current && graph.nodes.includes(autoRoot.current) && !graph.edges.some(edge => edge.fromNode === id || edge.toNode === id)))) {
-      setRecommendDelay(220)
-      return
-    }
-    if (!id) return
-    const parsed = parseQuantity(raw, unit)
-    if (!parsed.ok) return
-    updateNode(id, node => {
-      if (!node.target) return node
-      const targetRecipe = catalog.recipe(node.recipeId)
-      const port = targetRecipe?.outputs.find(item => item.id === node.target?.portId || (resourceId && item.resourceId === resourceId)) ?? targetRecipe?.outputs[0]
-      if (!port || (resourceId && port.resourceId !== resourceId)) return node
-      const target = { portId: port.id, resourceId: port.resourceId, amountKgPerCycle: parsed.kgPerCycle, raw: { value: parsed.value, unit: parsed.unit } }
-      return { ...node, target }
-    })
-    mutateGraph(previous => ({ ...previous, entryTarget: (() => {
-      const node = previous.nodes.find(item => item.id === id)
-      if (!node?.target) return previous.entryTarget
-      const targetRecipe = catalog.recipe(node.recipeId)
-      const port = targetRecipe?.outputs.find(item => item.resourceId === resourceId)
-      if (!port) return previous.entryTarget
-      return { portId: port.id, resourceId: port.resourceId, amountKgPerCycle: parsed.kgPerCycle, raw: { value: parsed.value, unit: parsed.unit } }
-    })() }))
-  }
-  function updateMaterialDrive(raw: string, unit: string, resourceId: string | null) {
-    const id = entryRoots.material
-    if (!id) return
-    const parsed = parseQuantity(raw, unit)
-    if (!parsed.ok) return
-    updateNode(id, node => {
-      const recipe = catalog.recipe(node.recipeId)
-      const port = recipe?.inputs.find(item => item.resourceId === resourceId) ?? recipe?.inputs.find(item => node.feeds?.[item.id] != null)
-      if (!port) return node
-      return { ...node, feeds: { ...node.feeds, [port.id]: parsed.kgPerCycle } }
-    })
-  }
-
   // ----- candidate derivation ------------------------------------------------
   let candidateTitle = ''
   let candidateSubtitle = ''
@@ -1205,7 +1123,7 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
           const all = catalog.sourcesOf(item.id)
           for (const sourceRecipe of all) {
             const outPort = sourceRecipe.outputs.find(output => output.resourceId === item.id) ?? sourceRecipe.outputs[0]
-            const availability = catalog.isAvailable(sourceRecipe, selection)
+            const availability = catalog.isAvailable(sourceRecipe, catalogSelection)
             const preview = evaluateRecipe(sourceRecipe, {
               target: { portId: outPort.id, resourceId: outPort.resourceId, amountKgPerCycle: requestAmount },
               mode: sourceRecipe.defaultMode ?? 'onDemand',
@@ -1231,7 +1149,7 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
         if (available > 1e-7 && upstreamResult.evaluation.support.allocatable) {
           for (const useRecipe of catalog.usesOf(item.id)) {
             const inPort = useRecipe.inputs.find(input => input.resourceId === item.id) ?? useRecipe.inputs[0]
-            const availability = catalog.isAvailable(useRecipe, selection)
+            const availability = catalog.isAvailable(useRecipe, catalogSelection)
             const preview = evaluateRecipe(useRecipe, { supply: { portId: inPort.id, resourceId: inPort.resourceId, amountKgPerCycle: available }, feeds: { [inPort.id]: available }, mode: 'onDemand' }, lookup)
             candidates.push({ recipe: useRecipe, inputPortId: inPort.id, requestAmount: available, preview,
               unavailable: availability.available ? undefined : `需要${availability.missingDlcs.map(id => catalog.dlc(id)?.name ?? id).join('、')}` })
@@ -1260,49 +1178,31 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
           }
         }
       }
-    } else if (entryMode === 'demand') {
-      candidateTitle = '需求反推 · 可选来源'
-      const item = demandResourceId ? resource(demandResourceId) : null
-      candidateSubtitle = item && demandParsed.ok ? `${item.name}（${STATE_LABELS[item.state]}） · ${formatNumber(demandParsed.kgPerCycle)} kg/周期 · 含副产物来源` : '选择目标物质并填写数量与时间单位'
-      if (item && demandParsed.ok) {
-        const all = catalog.sourcesOf(item.id)
-        for (const sourceRecipe of all) {
-          const outPort = sourceRecipe.outputs.find(output => output.resourceId === item.id) ?? sourceRecipe.outputs[0]
-          const availability = catalog.isAvailable(sourceRecipe, selection)
-          const preview = evaluateRecipe(sourceRecipe, { target: { portId: outPort.id, resourceId: outPort.resourceId, amountKgPerCycle: demandParsed.kgPerCycle }, mode: sourceRecipe.defaultMode ?? 'onDemand' }, lookup)
-          candidates.push({ recipe: sourceRecipe, outputPortId: outPort.id, requestAmount: demandParsed.kgPerCycle, preview,
-            unavailable: availability.available ? undefined : `需要${availability.missingDlcs.map(id => catalog.dlc(id)?.name ?? id).join('、')}` })
+    } else {
+      const categoryLabel = ADD_CATEGORY_LABELS[addCategory]
+      candidateTitle = `添加${categoryLabel}`
+      candidateSubtitle = addCategory === 'animal'
+        ? '选择小动物、复制人与相关配方；计算只使用画布上的节点和连线。'
+        : addCategory === 'plant'
+          ? '选择人工种植或野生植物；计算只使用画布上的节点和连线。'
+          : addCategory === 'material'
+            ? '选择材料作为外部来源；填写实际平均供应速率后参与计算。'
+            : '选择建筑、配方、自然来源或元素变化；计算只使用画布上的节点和连线。'
+      const needle = candidateQuery.trim().toLocaleLowerCase()
+      for (const recipe of catalog.recipes) {
+        if (addCategoryOf(recipe) !== addCategory) continue
+        if (needle) {
+          const haystack = [
+            recipe.producerName, recipe.variant ?? '', recipe.name, recipe.producerId, CATEGORY_LABELS[recipe.category],
+            ...recipe.inputs.map(port => resource(port.resourceId).name),
+            ...recipe.outputs.map(port => resource(port.resourceId).name),
+          ].join(' ').toLocaleLowerCase()
+          if (!haystack.includes(needle)) continue
         }
-      }
-    } else if (entryMode === 'material') {
-      candidateTitle = '原料正推 · 可选用途'
-      const item = materialResourceId ? resource(materialResourceId) : null
-      candidateSubtitle = item && materialParsed.ok ? `${item.name}（${STATE_LABELS[item.state]}） · ${formatNumber(materialParsed.kgPerCycle)} kg/周期 · 列出能消耗它的方案` : '选择可用原料并填写数量与时间单位'
-      if (item && materialParsed.ok) {
-        const all = catalog.usesOf(item.id)
-        for (const useRecipe of all) {
-          const inPort = useRecipe.inputs.find(input => input.resourceId === item.id) ?? useRecipe.inputs[0]
-          const availability = catalog.isAvailable(useRecipe, selection)
-          const preview = evaluateRecipe(useRecipe, { supply: { portId: inPort.id, resourceId: inPort.resourceId, amountKgPerCycle: materialParsed.kgPerCycle }, feeds: { [inPort.id]: materialParsed.kgPerCycle }, mode: useRecipe.defaultMode ?? 'onDemand' }, lookup)
-          candidates.push({ recipe: useRecipe, inputPortId: inPort.id, requestAmount: materialParsed.kgPerCycle, preview,
-            unavailable: availability.available ? undefined : `需要${availability.missingDlcs.map(id => catalog.dlc(id)?.name ?? id).join('、')}` })
-        }
-      }
-    } else if (entryMode === 'building') {
-      candidateTitle = '建筑正推 · 选择建筑与配方'
-      if (!buildingCountParsed.ok) candidateError = buildingCountParsed.error
-      else {
-        const group = buildingProducerId ? catalog.producerNames(selection).find(item => item.producerId === buildingProducerId) : null
-        const available = group ? group.recipes : (buildingQuery.trim() ? catalog.recipesForProducer(buildingQuery, selection).filter(recipe => recipe.producerKind === 'building') : [])
-        const all = group ? group.recipes : (buildingQuery.trim() ? catalog.recipesForProducer(buildingQuery) : [])
-        candidateSubtitle = group ? `${group.name} · ${buildingCountParsed.value} ${group.recipes[0]?.unit ?? '台'} · 默认按需，仅台数为满负荷理论预览` : '输入建筑名搜索，多配方建筑可在候选卡中选择具体配方'
-        for (const recipe of all) {
-          const availability = catalog.isAvailable(recipe, selection)
-          const preview = evaluateRecipe(recipe, { fixedCount: buildingCountParsed.value, mode: 'onDemand', feeds: {} }, lookup)
-          candidates.push({ recipe, preview,
-            unavailable: availability.available ? undefined : `需要${availability.missingDlcs.map(id => catalog.dlc(id)?.name ?? id).join('、')}` })
-        }
-        void available
+        const availability = catalog.isAvailable(recipe, catalogSelection)
+        const preview = evaluateRecipe(recipe, { fixedCount: manualNodeFixedCount(recipe), mode: recipe.defaultMode ?? 'onDemand' }, lookup)
+        candidates.push({ recipe, preview,
+          unavailable: availability.available ? undefined : `需要${availability.missingDlcs.map(id => catalog.dlc(id)?.name ?? id).join('、')}` })
       }
     }
   } catch (error) {
@@ -1310,150 +1210,59 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
   }
 
   // Keep only stable ordering; selected DLC unavailable entries remain visible as disabled cards for explanation.
-  const categoryOrder: Record<RecipeDef['category'], number> = { continuous: 0, batch: 1, cooling: 2, plant: 3, critter: 4, duplicant: 5, natural: 6, geyser: 7, transition: 8 }
+  const categoryOrder: Record<RecipeDef['category'], number> = { continuous: 0, batch: 1, cooling: 2, plant: 3, critter: 4, duplicant: 5, natural: 6, geyser: 7, transition: 8, material: 9 }
   candidates.sort((a, b) => Number(Boolean(a.unavailable)) - Number(Boolean(b.unavailable))
     || categoryOrder[a.recipe.category] - categoryOrder[b.recipe.category]
     || directInputRank(a.recipe) - directInputRank(b.recipe)
     || a.recipe.name.localeCompare(b.recipe.name, 'zh-CN') || (a.recipe.variant ?? '').localeCompare(b.recipe.variant ?? '', 'zh-CN'))
   const availableCount = candidates.filter(item => !item.unavailable).length
-  const sampleDisabled = candidates.find(item => item.unavailable)
 
   function createNode(recipe: RecipeDef, x: number, y: number, partial: Partial<ProductionNodeState>): ProductionNodeState {
     const mode: LoadMode = recipe.runBehavior === 'controllable' ? (recipe.defaultMode === 'natural' ? 'onDemand' : recipe.defaultMode ?? 'onDemand') : (recipe.defaultMode ?? 'natural')
     return { id: newId('node'), recipeId: recipe.id, origin: partial.origin ?? 'demand', x, y, mode, ...partial }
   }
 
-  function appendNode(node: ProductionNodeState, extraEdges: ProductionEdgeState[] = [], rootKind?: keyof typeof entryRoots, entryTarget?: ProductionGraphState['entryTarget']) {
+  function appendNode(node: ProductionNodeState, extraEdges: ProductionEdgeState[] = [], autoFit = true) {
     mutateGraph(previous => ({
+      ...previous,
       nodes: [...previous.nodes, node],
       edges: [...previous.edges, ...extraEdges],
-      entryTarget: entryTarget !== undefined ? entryTarget : previous.entryTarget,
     }))
     setCandidatesOpen(false)
-    setSettingsOpen(false)
-    if (rootKind) setEntryRoots(previous => ({ ...previous, [rootKind]: node.id }))
     setSelectedNodeId(node.id)
     setSelectedEdgeId(null)
     setPicker(null)
     bumpVersion()
-    setTimeout(fitView, 0)
+    if (autoFit) setTimeout(fitView, 0)
   }
 
-  function replaceRootWithPrompt(rootKind: 'demand' | 'material', oldRootId: string, newRoot: ProductionNodeState, newEdge?: ProductionEdgeState) {
-    const oldRoot = graph.nodes.find(node => node.id === oldRootId)
-    const oldRecipe = oldRoot ? catalog.recipe(oldRoot.recipeId) : null
-    const newRecipe = catalog.recipe(newRoot.recipeId)
-    if (!oldRoot || !oldRecipe || !newRecipe) return
-    // Collect connections that would become incompatible; only those tied to the replaced root are removed.
-    const tiedEdges = graph.edges.filter(edge => edge.toNode === oldRoot.id || edge.fromNode === oldRoot.id)
-    const oldSuppliers = graph.nodes.filter(node => tiedEdges.some(edge => edge.kind === 'source' && edge.fromNode === node.id && edge.toNode === oldRoot.id))
-    const removedLabels = [`${oldRecipe.producerName}（旧方案）及 ${tiedEdges.length} 条相连管线`]
-    const prunePreview = pruneOrphans({ ...graph, nodes: graph.nodes.filter(node => node.id !== oldRootId), edges: graph.edges.filter(edge => edge.toNode !== oldRootId && edge.fromNode !== oldRootId) })
-    const removedIds = new Set(graph.nodes.map(node => node.id).filter(id => id !== oldRootId && !prunePreview.nodes.some(node => node.id === id)))
-    for (const node of oldSuppliers.filter(item => removedIds.has(item.id))) removedLabels.push(`${describeNodeSource(evaluation, node)} 的独有上游分支（无其他下游用途）`)
-    const preserved = graph.nodes.filter(node => node.id !== oldRootId && !removedIds.has(node.id)).map(node => describeNodeSource(evaluation, node)).filter((value, index, arr) => arr.indexOf(value) === index)
-    setReplacePrompt({
-      title: '更换当前起点方案？',
-      message: `将用「${newRecipe.producerName}${newRecipe.variant ? ` · ${newRecipe.variant}` : ''}」替换旧起点。旧的连接若与新方案不兼容会被移除；仍有其他下游用途的共享分支会保留。取消不会改变原图。`,
-      removed: removedLabels, preserved,
-      apply: () => {
-        mutateGraph(previous => {
-          let next: ProductionGraphState = {
-            ...previous,
-            nodes: previous.nodes.filter(node => node.id !== oldRootId && !removedIds.has(node.id)),
-            edges: previous.edges.filter(edge => edge.toNode !== oldRootId && edge.fromNode !== oldRootId && !removedIds.has(edge.fromNode) && !removedIds.has(edge.toNode)),
-            entryTarget: rootKind === 'demand' ? (newRoot.target ?? null) : previous.entryTarget,
-          }
-          next = { ...next, nodes: [...next.nodes, newRoot], edges: [...next.edges, ...(newEdge ? [newEdge] : [])] }
-          return next
-        })
-        setEntryRoots(previous => ({ ...previous, [rootKind]: newRoot.id }))
-        setSelectedNodeId(newRoot.id); setSelectedEdgeId(null); setReplacePrompt(null); setPicker(null); setCandidatesOpen(false); bumpVersion()
-        setTimeout(fitView, 0)
-      },
+  function addManualNode(candidate: Candidate, drop?: { x: number; y: number }) {
+    const recipe = candidate.recipe
+    const canvas = canvasRef.current
+    const rect = canvas?.getBoundingClientRect()
+    const zoom = viewRef.current.zoom
+    const desiredX = rect?.width ? (rect.width / 2 - viewRef.current.x) / zoom - 168 : 120
+    const desiredY = rect?.height ? (rect.height / 2 - viewRef.current.y) / zoom - 130 : 140
+    const position = drop ?? placeNear(desiredX, desiredY, graph.nodes)
+    const node = createNode(recipe, position.x, position.y, { origin: recipe.category === 'material' ? 'material' : 'manual', fixedCount: manualNodeFixedCount(recipe), feeds: {} })
+    if (drop) pendingDrop.current = { id: node.id, x: viewRef.current.x + (drop.x + 168) * zoom, y: viewRef.current.y + (drop.y + 24) * zoom }
+    appendNode(node, [], !drop)
+    completeSelectionNotice(`已添加 ${recipe.producerName}${recipe.variant ? ` · ${recipe.variant}` : ''}。可在右侧设置目标、台数或外部供应，或直接连接端口。`)
+  }
+  function dropRecipe(event: React.DragEvent<HTMLDivElement>) {
+    const id = draggedRecipe.current
+    if (!id || picker || event.dataTransfer.getData(RECIPE_DRAG) !== id) return
+    event.preventDefault()
+    draggedRecipe.current = null
+    const candidate = candidates.find(item => item.recipe.id === id)
+    if (!candidate || candidate.unavailable) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const { x, y, zoom } = viewRef.current
+    // Anchor the new node by its header so the grab point remains visible.
+    addManualNode(candidate, {
+      x: Math.round((event.clientX - rect.left - x) / zoom - 168),
+      y: Math.round((event.clientY - rect.top - y) / zoom - 24),
     })
-  }
-
-  const recommendation = entryMode === 'demand' && !picker ? recommendedSource(candidates) : undefined
-  const applyRecommendation = useRef<() => void>(() => {})
-  useLayoutEffect(() => {
-    applyRecommendation.current = () => {
-      setRecommendDelay(null)
-      if (recommendation && !replacePrompt) addDemandRoot(recommendation, true)
-      else if (!recommendation) setCandidatesOpen(true)
-    }
-  })
-  // Wait for typing to settle. Explicit list selections and Enter commit immediately.
-  useEffect(() => {
-    if (recommendDelay === null) return
-    if (!active || entryMode !== 'demand' || picker) {
-      setRecommendDelay(null)
-      return
-    }
-    const timer = window.setTimeout(() => applyRecommendation.current(), recommendDelay)
-    return () => window.clearTimeout(timer)
-  }, [recommendDelay, demandQuery, demandAmount, demandUnit, active, entryMode, picker, candidatesOpen])
-
-  function addDemandRoot(candidate: Candidate, automatic = false) {
-    const recipe = candidate.recipe
-    const parsed = demandParsed
-    if (!parsed.ok || !demandResourceId) return
-    const outPort = recipe.outputs.find(port => port.id === candidate.outputPortId) ?? recipe.outputs.find(port => port.resourceId === demandResourceId) ?? recipe.outputs[0]
-    const target = { portId: outPort.id, resourceId: outPort.resourceId, amountKgPerCycle: parsed.kgPerCycle, raw: { value: parsed.value, unit: parsed.unit } }
-    const existing = entryRoots.demand ? graph.nodes.find(node => node.id === entryRoots.demand) : null
-    // Immutable node identity distinguishes an untouched suggestion from edited work.
-    if (existing && existing === autoRoot.current && !graph.edges.some(edge => edge.fromNode === existing.id || edge.toNode === existing.id)) {
-      const replacement = createNode(recipe, existing.x, existing.y, { origin: 'demand', target })
-      replacement.id = existing.id
-      autoRoot.current = automatic ? replacement : null
-      mutateGraph(previous => ({ ...previous, entryTarget: target, nodes: previous.nodes.map(item => item.id === existing.id ? replacement : item) }))
-      setSelectedNodeId(existing.id)
-      setSelectedEdgeId(null)
-      setCandidatesOpen(false)
-      setSettingsOpen(false)
-      bumpVersion()
-      setTimeout(fitView, 0)
-      return
-    }
-    if (existing && existing.recipeId === recipe.id) {
-      setCandidatesOpen(false)
-      updateNodeTarget(existing.id, target)
-      setPicker(null)
-      completeSelectionNotice('已更新当前方案的起点数量，原连接保留。')
-      return
-    }
-    const position = placeNear(600, 150, graph.nodes)
-    const node = createNode(recipe, position.x, position.y, { origin: 'demand', target })
-    if (existing) replaceRootWithPrompt('demand', existing.id, node)
-    else {
-      autoRoot.current = automatic ? node : null
-      appendNode(node, [], 'demand', target)
-    }
-  }
-  function addMaterialRoot(candidate: Candidate) {
-    const recipe = candidate.recipe
-    const parsed = materialParsed
-    if (!parsed.ok || !materialResourceId) return
-    const inPort = recipe.inputs.find(port => port.id === candidate.inputPortId) ?? recipe.inputs.find(port => port.resourceId === materialResourceId) ?? recipe.inputs[0]
-    const feeds = { [inPort.id]: parsed.kgPerCycle }
-    const existing = entryRoots.material ? graph.nodes.find(node => node.id === entryRoots.material) : null
-    if (existing && existing.recipeId === recipe.id) {
-      updateNode(existing.id, node => ({ ...node, feeds: { ...node.feeds, [inPort.id]: parsed.kgPerCycle } }))
-      setPicker(null)
-      completeSelectionNotice('已更新原料起点数量，原配方与连接保留。')
-      return
-    }
-    const position = placeNear(80, 150, graph.nodes)
-    const node = createNode(recipe, position.x, position.y, { origin: 'material', feeds })
-    if (existing) replaceRootWithPrompt('material', existing.id, node)
-    else appendNode(node, [], 'material')
-  }
-  function addBuildingRoot(candidate: Candidate) {
-    if (!buildingCountParsed.ok) return
-    const recipe = candidate.recipe
-    const position = placeNear(120, 160, graph.nodes)
-    const node = createNode(recipe, position.x, position.y, { origin: 'building', fixedCount: buildingCountParsed.value, feeds: {} })
-    appendNode(node, [], 'building')
   }
   function addSourceForPicker(candidate: Candidate, context: PickerContext) {
     if (context.kind !== 'source' && context.kind !== 'shortage') return
@@ -1530,24 +1339,18 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
     completeSelectionNotice('已断开连接，保留节点与其余分支。')
   }
   function deleteNode(nodeId: string) {
-    setRecommendDelay(null)
-    const node = graph.nodes.find(item => item.id === nodeId)
     mutateGraph(previous => pruneOrphans({ ...previous, nodes: previous.nodes.filter(item => item.id !== nodeId), edges: previous.edges.filter(edge => edge.fromNode !== nodeId && edge.toNode !== nodeId) }))
     setSelectedNodeId(null); setSelectedEdgeId(null)
-    setCandidatesOpen(true)
-    if (node) for (const kind of ['demand', 'material', 'building'] as const) setEntryRoots(previous => previous[kind] === nodeId ? { ...previous, [kind]: null } : previous)
     bumpVersion()
+    completeSelectionNotice('已从画布移除该节点。')
   }
   function handleCandidateClick(candidate: Candidate) {
     if (candidate.unavailable || actionLock.current) return
-    setRecommendDelay(null)
     actionLock.current = true
     setTimeout(() => { actionLock.current = false }, 0)
     if (picker?.kind === 'source' || picker?.kind === 'shortage') addSourceForPicker(candidate, picker)
     else if (picker?.kind === 'usage') addUsageForPicker(candidate, picker)
-    else if (entryMode === 'demand') addDemandRoot(candidate)
-    else if (entryMode === 'material') addMaterialRoot(candidate)
-    else if (entryMode === 'building') addBuildingRoot(candidate)
+    else addManualNode(candidate)
   }
   function addExternalSupplement() {
     if (!showExternalSupplement) return
@@ -1576,27 +1379,7 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
     }
   }
 
-  const toggleDlc = (id: DlcId) => {
-    setSelection(previous => ({ ...previous, dlcs: previous.dlcs.includes(id) ? previous.dlcs.filter(item => item !== id) : [...previous.dlcs, id] }))
-    bumpVersion()
-  }
-
   // ----- derived UI helpers ---------------------------------------------------
-  function exactResource(query: string) {
-    const matches = catalog.searchResources(query).filter(item => item.name === query.trim())
-    return matches.length === 1 ? matches[0].id : null
-  }
-  const resourceOptions = (query: string) => catalog.searchResources(query).slice(0, 80).map(item => ({
-    key: item.id, label: item.name, sub: `${STATE_LABELS[item.state]} · ${item.altNames?.slice(0, 3).join(' / ') || item.id}`,
-    icon: <ResourceGlyph resourceId={item.id}/>,
-  }))
-  const buildingGroups = catalog.producerNames(selection)
-  const buildingOptions = buildingGroups.filter(group => {
-    const needle = buildingQuery.trim().toLocaleLowerCase()
-    if (!needle) return true
-    return [group.name, group.producerId].some(text => text.toLocaleLowerCase().includes(needle))
-  }).slice(0, 80).map(group => ({ key: group.producerId, label: group.name, sub: `${group.recipes.length} 种可用配方 · ${group.recipes[0]?.unit ?? '台'}`, icon: <RecipeGlyph recipe={group.recipes[0]} size={28}/> }))
-
   function incomingMapFor(node: ProductionNodeState): Map<string, { label: string; kind: EdgeKind; flow?: ReturnFlowSummary; suppliers?: string[] }> {
     const map = new Map<string, { label: string; kind: EdgeKind; flow?: ReturnFlowSummary; suppliers?: string[] }>()
     for (const edge of graph.edges) {
@@ -1625,6 +1408,13 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
     const preview = candidate.preview
     const plan = preview.plan
     const details: string[] = []
+    if (candidate.recipe.category === 'critter' && candidate.recipe.outputs.length === 0) {
+      return { metrics: '非产出型动物', flows: '主要提供光照、装饰或环境效果', details: ['无固定物质产出'] }
+    }
+    if (candidate.recipe.category === 'material') {
+      const outputs = candidate.recipe.outputs.map(port => resource(port.resourceId).name).join(' + ')
+      return { metrics: '填写材料平均供应速率', flows: `产出 ${outputs}`, details: ['在节点详情填写 kg/s 后换算为 kg/周期', '材料来源不绑定具体生产配方'] }
+    }
     if (preview.status === 'missing-parameter') details.push(preview.reasons[0] ?? '参数不足')
     if (preview.reasons.length && preview.status !== 'missing-parameter') details.push(...preview.reasons.slice(0, 2))
     if (preview.status === 'constrained') {
@@ -1641,89 +1431,67 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
     return { metrics, flows: `投入 ${inputText} → 产出 ${outputText}`, details }
   }
 
-  const recommendedActive = recommendation && graph.nodes.some(node => node.id === entryRoots.demand && node.recipeId === recommendation.recipe.id && node.target?.resourceId === demandResourceId)
   const pickerTitleForNode = picker && 'nodeId' in picker ? graph.nodes.find(node => node.id === picker.nodeId) : null
+  const CategoryIcon = ADD_ICONS[addCategory]
+  const panelVisible = candidatesOpen || (inspectorOpen && graph.nodes.length > 0)
 
   return <div className={`production-workspace${active ? ' active' : ''}`} hidden={!active} aria-label="生产链计算">
     <div className="prod-toolbar">
       <div className="prod-toolbar-main">
         <div className="prod-title-block">
-          <span className="prod-title-icon"><Calculator size={18}/></span>
           <div><b>生产计算</b><small>U60 · {catalog.meta.periodSeconds} 秒/周期</small></div>
         </div>
-        <Segment label="生产计算入口" value={entryMode} onChange={mode => { setCandidatesOpen(true); setEntryMode(mode as EntryMode); setPicker(null) }}
-          options={[{ id: 'demand', label: '我需要什么' }, { id: 'material', label: '我有什么' }, { id: 'building', label: '我有多少建筑' }]}/>
-        <div className="prod-entry-form" onInput={event => {
-          if ((event.target as HTMLElement).getAttribute('role') === 'combobox') {
-            setPicker(null)
-            setCandidatesOpen(true)
-          }
-        }}>
-          {entryMode === 'demand' && <>
-            <SearchCombobox label="目标物质" value={demandQuery} placeholder="搜索目标物质，如 二氧化碳" options={resourceOptions(demandQuery)}
-              onChange={value => { setDemandQuery(value); const id = exactResource(value); setDemandResourceId(id); setRecommendDelay(id ? 320 : null); return id !== null }}
-              onPick={key => { setCandidatesOpen(true); setPicker(null); const item = resource(key); setDemandResourceId(key); setRecommendDelay(0); setDemandQuery(item.name) }}/>
-            <label className="prod-amount-field"><span className="sr-only">目标数量</span>
-              <input aria-label="目标数量" type="text" inputMode="decimal" value={demandAmount} onChange={event => { setDemandAmount(event.target.value); updateDemandDrive(event.target.value, demandUnit, demandResourceId) }}/>
-            </label>
-            <StudioSelect label="目标单位" value={demandUnit} options={MASS_RATE_UNITS} onChange={value => { setDemandUnit(value); updateDemandDrive(demandAmount, value, demandResourceId) }}/>
-            {demandResourceId && <span className="prod-selected-chip">{recommendedActive ? <span title="按当前配方估算，优先满足需求的可控生产设备，相变和自然来源次之，示例喷口排最后。再依次优先设备少、人工少、耗电低、投入质量少">推荐路线</span> : STATE_LABELS[resource(demandResourceId).state]}</span>}
-            {demandAmount !== '' && !demandParsed.ok && <small className="prod-field-error">{demandParsed.error}</small>}
-          </>}
-          {entryMode === 'material' && <>
-            <SearchCombobox label="可用原料" value={materialQuery} placeholder="搜索我有的原料，如 原油、煤炭" options={resourceOptions(materialQuery)}
-              onChange={value => { setMaterialQuery(value); const id = exactResource(value); setMaterialResourceId(id); return id !== null }}
-              onPick={key => { setCandidatesOpen(true); setPicker(null); const item = resource(key); setMaterialResourceId(key); setMaterialQuery(item.name) }}/>
-            <label className="prod-amount-field"><span className="sr-only">原料数量</span>
-              <input aria-label="原料数量" type="text" inputMode="decimal" value={materialAmount} onChange={event => { setMaterialAmount(event.target.value); updateMaterialDrive(event.target.value, materialUnit, materialResourceId) }}/>
-            </label>
-            <StudioSelect label="原料单位" value={materialUnit} options={MASS_RATE_UNITS} onChange={value => { setMaterialUnit(value); updateMaterialDrive(materialAmount, value, materialResourceId) }}/>
-            {materialResourceId && <span className="prod-selected-chip">{STATE_LABELS[resource(materialResourceId).state]}</span>}
-            {materialAmount !== '' && !materialParsed.ok && <small className="prod-field-error">{materialParsed.error}</small>}
-          </>}
-          {entryMode === 'building' && <>
-            <SearchCombobox label="建筑搜索" value={buildingQuery} placeholder="搜索建筑名，如 煤炭发电机、炼油厂" options={buildingOptions}
-              onChange={value => { setBuildingQuery(value); const id = buildingGroups.find(group => group.name === value.trim())?.producerId ?? null; setBuildingProducerId(id); return id !== null }}
-              onPick={key => { setCandidatesOpen(true); setPicker(null); const group = buildingGroups.find(item => item.producerId === key); if (group) { setBuildingProducerId(key); setBuildingQuery(group.name) } }}/>
-            <label className="prod-amount-field"><span className="sr-only">建筑台数</span>
-              <input aria-label="建筑台数" type="text" inputMode="numeric" value={buildingCount}
-                onChange={event => {
-                  setBuildingCount(event.target.value)
-                  const parsed = parsePositiveInteger(event.target.value)
-                  const rootId = entryRoots.building
-                  if (rootId && parsed.ok) updateNode(rootId, node => ({ ...node, fixedCount: parsed.value }))
-                }}/>
-            </label>
-            <span className="prod-unit-label">台</span>
-            {buildingCount !== '' && !buildingCountParsed.ok && <small className="prod-field-error">{buildingCountParsed.error}</small>}
-          </>}
+        <div className="prod-toolbar-legend" aria-label="连线图例">
+          <span><span className="prod-legend-dot target"/>目标/用途</span>
+          <span><span className="prod-legend-dot source"/>来源/投入</span>
+          <span><span className="prod-legend-dot return"/>回流</span>
         </div>
-        {graph.nodes.length > 0 && <button type="button" className="prod-tool-button" aria-expanded={candidatesOpen}
-          onClick={() => { setRecommendDelay(null); setPicker(null); setCandidatesOpen(!candidatesOpen) }}>{candidatesOpen ? '收起方案' : '查看方案'}</button>}
-        <button type="button" aria-expanded={settingsOpen} className="prod-tool-button" onClick={() => setSettingsOpen(!settingsOpen)}>
-          计算设置<ChevronDown size={13}/>
-        </button>
-        {settingsOpen && <div className="prod-toolbar-secondary">
-          <label className="prod-mode-select"><span>游戏模式</span>
-            <StudioSelect label="游戏模式" value={selection.gameMode}
-              options={Object.entries(GAME_MODE_LABELS).map(([id, label]) => ({ id, label }))}
-              onChange={value => { setSelection(previous => ({ ...previous, gameMode: value as GameMode })); bumpVersion() }}/>
-          </label>
-          <div className="prod-dlc-list" role="group" aria-label="启用内容包">
-            <span className="prod-dlc-caption">内容包</span>
-            {catalog.dlcs.filter(dlc => dlc.id !== '').map(dlc => <button type="button" key={dlc.id} aria-pressed={selection.dlcs.includes(dlc.id)} title={dlc.note ?? dlc.name}
-              className={selection.dlcs.includes(dlc.id) ? 'active' : ''} onClick={() => toggleDlc(dlc.id)}>{dlc.short ?? dlc.name}</button>)}
+        <div className="prod-toolbar-right">
+          <div className="prod-view-tools" role="group" aria-label="画布工具">
+            <button type="button" className="prod-icon-button" aria-label="缩小" title="缩小画布" onClick={() => zoomBy(0.86)}><Minus size={15}/></button>
+            <span className="prod-zoom-readout" aria-label="当前缩放比例">{Math.round(view.zoom * 100)}%</span>
+            <button type="button" className="prod-icon-button" aria-label="放大" title="放大画布" onClick={() => zoomBy(1.16)}><Plus size={15}/></button>
+            <button type="button" className="prod-tool-button" onClick={arrangeGraph} disabled={!graph.nodes.length}>整理布局</button>
+            <button type="button" className="prod-tool-button" onClick={() => {
+              const focus = panelVisible
+              setCandidatesOpen(!focus)
+              setInspectorOpen(!focus)
+              requestAnimationFrame(() => fitView())
+            }}>{panelVisible ? '专注画布' : '展开面板'}</button>
+            <button type="button" className="prod-tool-button" onClick={fitView}><Scan size={14}/>适配画布</button>
+            <button type="button" className="prod-icon-button" aria-label={candidatesOpen ? '隐藏节点目录' : '显示节点目录'} title={candidatesOpen ? '收起节点目录' : '展开节点目录'} onClick={() => setCandidatesOpen(value => !value)}>{candidatesOpen ? <PanelLeftClose size={15}/> : <PanelLeftOpen size={15}/>}</button>
+            <button type="button" className="prod-icon-button" aria-label={inspectorOpen ? '隐藏详情' : '显示详情'} title={inspectorOpen ? '收起节点详情' : '展开节点详情'} onClick={() => setInspectorOpen(value => !value)}>{inspectorOpen ? <PanelRightClose size={15}/> : <PanelRightOpen size={15}/>}</button>
           </div>
-
-        </div>}
+        </div>
       </div>
     </div>
 
-    <div className={`prod-body${graph.nodes.length ? '' : ' starting'}${candidatesOpen ? '' : ' candidates-closed'}${inspectorOpen ? '' : ' inspector-closed'}`}>
-      {(candidatesOpen || !graph.nodes.length) && <div className="prod-candidates" aria-label="候选方案">
+    <div className={`prod-body${candidatesOpen ? '' : ' candidates-closed'}${inspectorOpen ? '' : ' inspector-closed'}`}>
+      <div className="prod-stage">
+      {candidatesOpen && <div ref={directoryRef} key={picker ? picker.kind : addCategory} className={picker ? 'prod-candidates' : 'prod-candidates directory'} data-category={addCategory} aria-label="候选方案">
         <div className="prod-candidates-head">
-          <div><h2>{candidateTitle || '候选方案'}</h2><p>{candidateSubtitle}</p></div>
-          {picker && <button type="button" className="prod-icon-button" aria-label="取消选择" title="取消并保留原图（Esc）" onClick={() => { setPicker(null); setCandidatesOpen(false); setActionMessage('') }}><X size={15}/></button>}
+          <div className="prod-candidates-title-row">
+            {!picker && <CategoryIcon size={20} aria-hidden/>}
+            <div><h2>{candidateTitle || '节点目录'}</h2>{picker ? <p>{candidateSubtitle}</p> : <span className="prod-candidate-count">{availableCount} 个可用方案{addCategory === 'material' && ' · 外部来源'}</span>}</div>
+            <div className="prod-candidates-actions">
+              {!picker && <div className="prod-view-switch" role="group" aria-label="目录视图">
+                {(['grid', 'list'] as const).map(mode => {
+                  const label = mode === 'grid' ? '图标网格' : '配方列表'
+                  return <button type="button" key={mode} className="prod-detail-toggle" title={label} aria-label={label}
+                    aria-pressed={mode === 'grid' ? gridView : showDetails}
+                    onClick={() => setDirectoryView(mode)}>{mode === 'grid' ? <LayoutGrid size={15}/> : <List size={16}/>}</button>
+                })}
+              </div>}
+              <button type="button" className="prod-icon-button" aria-label="收起候选浮窗" title="收起到画布（保留当前选择）" onClick={() => setCandidatesOpen(false)}><ChevronLeft size={15}/></button>
+              {picker && <button type="button" className="prod-icon-button" aria-label="取消选择" title="取消并保留原图（Esc）" onClick={() => { setPicker(null); setCandidatesOpen(false); setActionMessage('') }}><X size={15}/></button>}
+            </div>
+          </div>
+          {!picker && <div className="prod-candidate-search" role="search">
+            <Search size={14} aria-hidden/>
+            <input aria-label="搜索要添加的节点" type="search" placeholder={addCategory === 'animal' ? '搜索动物或产物' : addCategory === 'plant' ? '搜索植物或产物' : addCategory === 'material' ? '搜索材料名称、ID 或物态' : '搜索建筑、配方或产物'} value={candidateQuery} onChange={event => { setCandidateQuery(event.target.value); setVisibleLimit(72) }} autoComplete="off" spellCheck={false}/>
+            {candidateQuery && <button type="button" aria-label="清空节点搜索" title="清空搜索" onClick={() => setCandidateQuery('')}><X size={13}/></button>}
+          </div>}
+          {!picker && <small className="prod-directory-units">{gridView ? '点击添加，或拖到画布指定位置' : addCategory === 'material' ? '添加后填写平均供应速率（kg/s）' : '理论投入与产出（kg/周期）'}</small>}
         </div>
         {candidateError && <div className="prod-candidate-state error"><AlertTriangle size={15}/><span>{candidateError}</span></div>}
         {picker && <div className="prod-picker-banner"><ListFilter size={13}/><span>{picker.kind === 'shortage' ? '点击缺口补给：只计算剩余缺口，不改动其他节点模式。' : picker.kind === 'usage' ? '只加入一个下游用途；保留其他分支。' : picker.kind === 'return' ? '只对同资源、同物态、可接收的输入连线。' : '只增加当前选中方案的一层生产者。'}</span></div>}
@@ -1744,42 +1512,58 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
           </button>)}
         </div>}
         {!candidateError && picker?.kind !== 'return' && <>
-          {candidates.length > 0 && <div className="prod-candidate-count"><span>{availableCount} 个可用方案</span>{sampleDisabled && availableCount === 0 && <em>部分/全部需要启用内容包</em>}</div>}
+          {picker && candidates.length > 0 && <div className="prod-candidate-count"><span>{availableCount} 个可用方案</span></div>}
           {candidates.length === 0 && <div className="prod-candidate-state">
             <CircleHelp size={17}/>
-            <div><b>{picker ? '没有匹配方案' : entryMode === 'demand' ? (demandResourceId && demandParsed.ok ? '没有已收录方案能产出该物质' : '请选择目标物质并填写有效数量') : entryMode === 'material' ? (materialResourceId && materialParsed.ok ? '没有已收录方案能消耗该原料' : '请选择可用原料并填写有效数量') : '输入建筑名搜索生产建筑'}</b>
-              <small>{picker?.kind === 'usage' && candidateSubtitle.includes('理论预览') ? '理论预览不占用库存，也不能向下游分配。' : '可调整资源物态或启用相应内容包；已收录配方与数量均来自 U60 目录。'}</small></div>
+            <div><b>{picker ? '没有匹配方案' : candidateQuery.trim() ? '没有匹配的节点' : '目录中没有可添加的节点'}</b>
+              <small>{picker?.kind === 'usage' && candidateSubtitle.includes('理论预览') ? '理论预览不占用库存，也不能向下游分配。' : candidateQuery.trim() ? '换个建筑名、产物名或关键词试试；目录中的配方都可加入画布。' : '目录中没有可添加的配方，请稍后重试。'}</small></div>
           </div>}
-          {candidates.slice(0, 70).map((candidate, index) => {
+          <div className={gridView ? 'prod-recipe-grid' : 'prod-recipe-list'}>
+          {candidates.slice(0, picker ? 70 : visibleLimit).map((candidate, index) => {
             const recipe = candidate.recipe
             const summary = candidateSummary(candidate)
             const disabled = Boolean(candidate.unavailable)
             return <button type="button" key={`${recipe.id}-${index}`} className={`prod-candidate${disabled ? ' unavailable' : ''}`} disabled={disabled}
               aria-label={`${disabled ? '不可用：' : '加入画布：'}${recipe.producerName}${recipe.variant ? ` · ${recipe.variant}` : ''}`}
+              title={gridView ? [recipe.producerName, recipe.variant, summary.metrics, summary.flows, candidate.unavailable].filter(Boolean).join('\n') : undefined}
+              draggable={!picker && !disabled}
+              onDragStart={event => {
+                if (picker || disabled) { event.preventDefault(); return }
+                draggedRecipe.current = recipe.id
+                event.dataTransfer.effectAllowed = 'copy'
+                event.dataTransfer.setData(RECIPE_DRAG, recipe.id)
+              }}
+              onDragEnd={() => { draggedRecipe.current = null }}
               onClick={() => handleCandidateClick(candidate)}>
-              <span className="prod-candidate-icon"><RecipeGlyph recipe={recipe}/></span>
+              <span className="prod-candidate-icon"><RecipeGlyph recipe={recipe} size={picker ? 34 : gridView ? 60 : 44}/></span>
               <span className="prod-candidate-copy">
-                <span className="prod-candidate-name"><b>{recipe.producerName}</b>{recipe.variant && <em>{recipe.variant}</em>}<i className={`prod-kind-tag ${recipe.category}`}>{CATEGORY_LABELS[recipe.category]}</i></span>
+                <span className="prod-candidate-name"><b>{recipe.producerName}</b>{recipe.variant && (!gridView || addCategory === 'building' || addCategory === 'plant') && <em>{recipe.variant}</em>}{(picker || showDetails) && <i className={`prod-kind-tag ${recipe.category}`}>{CATEGORY_LABELS[recipe.category]}</i>}</span>
                 <small className="prod-candidate-dlc">{recipe.requiredDlc?.length ? recipe.requiredDlc.map(id => catalog.dlc(id)?.name ?? id).join(' + ') : '本体'}{recipe.conditions?.some(item => item.kind === 'pressure') ? ' · 需人工/环境' : ''}</small>
+                {!gridView && <>
                 <span className="prod-candidate-metrics">{summary.metrics}</span>
-                <span className="prod-candidate-flows">{summary.flows}</span>
+                <span className="prod-candidate-flows">{summary.flows.replace(/^投入 无投入 → /, '')}</span>
                 {summary.details.slice(0, 2).map((line, i) => <small className="prod-candidate-detail" key={i}>{line}</small>)}
+                </>}
                 {disabled && <small className="prod-candidate-unavailable">{candidate.unavailable}</small>}
               </span>
-              {!disabled && <span className="prod-candidate-add"><Plus size={15}/></span>}
+              {!disabled && !gridView && <span className="prod-candidate-add"><Plus size={15}/></span>}
             </button>
           })}
-          {candidates.length > 70 && <p className="prod-muted center">仅显示前 70 项，请输入更精确的关键词。</p>}
+          </div>
+          {!picker && candidates.length > visibleLimit && <button type="button" className="prod-more" onClick={() => setVisibleLimit(limit => limit + 72)}>显示更多（剩余 {candidates.length - visibleLimit} 项）</button>}
+          {picker && candidates.length > 70 && <p className="prod-muted center">仅显示前 70 项，请输入更精确的关键词。</p>}
         </>}
-        {entryMode === 'demand' && !picker && candidates.length > 0 && <div className="prod-candidate-foot">选中后才加入当前方案；取消或不确认不会改动画布。</div>}
       </div>}
-
-      <div className="prod-stage">
-        <div className={`prod-canvas${picker?.kind === 'return' ? ' connecting' : ''}`} ref={canvasRef} onPointerDown={startPan} aria-label="生产链画布">
+        <div className={`prod-canvas${picker?.kind === 'return' ? ' connecting' : ''}`} ref={canvasRef} onPointerDown={startPan}
+          onDragOver={event => {
+            if (draggedRecipe.current && event.dataTransfer.types.includes(RECIPE_DRAG)) {
+              event.preventDefault()
+              event.dataTransfer.dropEffect = 'copy'
+            }
+          }} onDrop={dropRecipe} aria-label="生产链画布">
           {graph.nodes.length === 0 && <div className="prod-empty-canvas">
-            <span className="prod-empty-mark"><Calculator size={30}/></span>
-            <h1>{candidatesOpen ? '选择方案，开始计算' : '展开方案，开始计算'}</h1>
-            <p>选择一个生产者，查看投入与产出。</p>
+            <h1>自由搭建生产链</h1>
+            <p>从左下角「动物」「植物」「建筑」「材料」菜单选择节点，再按需要连接上下游。计算只使用画布上的节点、台数、目标、外部供应与连线。</p>
 
           </div>}
           <div className="prod-world" data-overview={view.zoom < 0.7} onDoubleClick={event => {
@@ -1824,23 +1608,17 @@ export function ProductionWorkspace({ active, publishMenu, onStatus }: {
           </div>}
           {actionMessage && <div className="prod-toast" role="status"><Info size={14}/>{actionMessage}</div>}
         </div>
-        <div className="prod-canvas-footer" role="group" aria-label="画布工具">
-          <span><span className="prod-legend-dot target"/>目标/用途</span><span><span className="prod-legend-dot source"/>来源/投入</span><span><span className="prod-legend-dot return"/>回流</span>
-          <div className="prod-view-tools">
-            <button type="button" className="prod-icon-button" aria-label="缩小" title="缩小画布" onClick={() => zoomBy(0.86)}><Minus size={15}/></button>
-            <span className="prod-zoom-readout" aria-label="当前缩放比例">{Math.round(view.zoom * 100)}%</span>
-            <button type="button" className="prod-icon-button" aria-label="放大" title="放大画布" onClick={() => zoomBy(1.16)}><Plus size={15}/></button>
-            <button type="button" className="prod-tool-button" onClick={arrangeGraph} disabled={!graph.nodes.length}>整理布局</button>
-            <button type="button" className="prod-tool-button" onClick={() => {
-              const focus = candidatesOpen || inspectorOpen
-              setCandidatesOpen(!focus)
-              setInspectorOpen(!focus)
-              requestAnimationFrame(() => fitView())
-            }}>{candidatesOpen || inspectorOpen ? '专注画布' : '展开面板'}</button>
-            <button type="button" className="prod-tool-button" onClick={fitView}><Scan size={14}/>适配画布</button>
-            <button type="button" className="prod-icon-button" aria-label={candidatesOpen ? '隐藏方案' : '显示方案'} title={candidatesOpen ? '折叠候选方案' : '展开候选方案'} onClick={() => setCandidatesOpen(value => !value)}>{candidatesOpen ? <PanelLeftClose size={15}/> : <PanelLeftOpen size={15}/>}</button>
-            <button type="button" className="prod-icon-button" aria-label={inspectorOpen ? '隐藏详情' : '显示详情'} title={inspectorOpen ? '收起节点详情' : '展开节点详情'} onClick={() => setInspectorOpen(value => !value)}>{inspectorOpen ? <PanelRightClose size={15}/> : <PanelRightOpen size={15}/>}</button>
-          </div>
+        <div className="prod-add-menus" role="group" aria-label="添加节点菜单">
+          {ADD_CATEGORIES.map(category => {
+            const label = ADD_CATEGORY_LABELS[category]
+            const Icon = ADD_ICONS[category]
+            const art = categoryRecipes.get(category)
+            const active = candidatesOpen && !picker && addCategory === category
+            return <button type="button" key={category} data-category={category} className={`prod-add-menu-button${active ? ' active' : ''}`}
+              aria-pressed={active} title={`${label}（${ADD_CATEGORY_COUNTS[category]} 项）`} onClick={() => openAddCategory(category)}>
+              <span aria-hidden>{art ? <RecipeGlyph recipe={art} size={40}/> : <Icon size={30}/>}</span>{label}
+            </button>
+          })}
         </div>
       </div>
 
@@ -1893,19 +1671,24 @@ function NodeEditor({ node, result, updateNode, updateTarget, onDelete, onClose,
       {switchable ? <div className="prod-mode-toggle large" role="group" aria-label="节点负荷模式">
         <button type="button" aria-pressed={evaluation.mode === 'onDemand'} onClick={() => onMode('onDemand')}>按需运行</button>
         <button type="button" aria-pressed={evaluation.mode === 'fullLoad'} onClick={() => onMode('fullLoad')}>整台满负荷</button>
-  </div> : <span className="prod-natural-note"><Info size={13}/>{recipe.category === 'natural' ? '自然来源 · 需按实际地块填写平均采集速率' : recipe.runBehavior === 'continuous' ? '连续运行' : recipe.producerKind === 'geyser' ? '自然喷发' : '自然过程，由环境条件决定'}</span>}
+  </div> : <span className="prod-natural-note"><Info size={13}/>{recipe.category === 'natural' ? '自然来源 · 需按实际地块填写平均采集速率' : recipe.category === 'material' ? '材料来源 · 需填写实际平均供应速率' : recipe.category === 'critter' ? (recipe.outputs.length ? '按成体数量自动换算' : '非产出型动物 · 无固定物质产出') : recipe.runBehavior === 'continuous' ? '连续运行' : recipe.producerKind === 'geyser' ? '自然喷发' : '自然过程，由环境条件决定'}</span>}
       <div className="prod-editor-count">
-        <label className="prod-field compact"><span>{recipe.producerKind === 'building' || recipe.producerKind === 'process' ? '固定台数' : '起始数量'}</span>
+        <label className="prod-field compact"><span>{recipe.producerKind === 'building' || recipe.producerKind === 'process' ? '固定台数' : recipe.producerKind === 'critter' ? '成体数量' : '起始数量'}</span>
           <span className="prod-input-wrap"><input aria-label="节点数量" type="text" inputMode="numeric" value={node.fixedCount ?? ''} placeholder={String(plan.count || '按需')}
-            onChange={event => { const parsed = parsePositiveInteger(event.target.value); if (parsed.ok) updateNode({ fixedCount: parsed.value }) }}/><em>{recipe.unit}</em></span></label>
+            onChange={event => {
+              const text = event.target.value.trim()
+              if (!text) { updateNode({ fixedCount: null }); return }
+              const parsed = parsePositiveInteger(text)
+              if (parsed.ok) updateNode({ fixedCount: parsed.value })
+            }}/><em>{recipe.unit}</em></span></label>
       </div>
     </div>
-  {(recipe.category === 'geyser' || recipe.category === 'natural') && <div className="prod-inspector-section">
-    <h3>{recipe.category === 'geyser' ? <><Waves size={14}/>喷口实例参数</> : <><Gauge size={14}/>自然来源平均速率</>}</h3>
-    <CommitNumberField label="长期平均速率 kg/s" value={node.averageRate ?? recipe.defaultAverageRate ?? null} onCommit={value => updateNode({ averageRate: value })} placeholder="例如 0.1" suffix="kg/s"/>
-    <p className="prod-hint">{recipe.category === 'geyser' ? '示例默认 0.1 kg/s 只用于核对 60 kg/周期；请按实际喷口改写。该平均值已折减休眠/活跃，不再重复折减。' : '该资源没有固定产率的制造配方；请填写实际地块/采集的平均 kg/s。总数有限或生态再生时请按可持续采集量填写，未填写保持待补参数。'}</p>
+  {(recipe.category === 'geyser' || recipe.category === 'natural' || recipe.category === 'material' || (recipe.category === 'critter' && recipe.runBehavior === 'natural' && recipe.outputs.length > 0)) && <div className="prod-inspector-section">
+    <h3>{recipe.category === 'geyser' ? <><Waves size={14}/>喷口实例参数</> : recipe.category === 'critter' ? <><Gauge size={14}/>养殖平均获取速率</> : recipe.category === 'material' ? <><Gauge size={14}/>材料平均供应速率</> : <><Gauge size={14}/>自然来源平均速率</>}</h3>
+    <CommitNumberField label={recipe.category === 'critter' ? '养殖平均获取速率 kg/s' : recipe.category === 'material' ? '材料平均供应速率 kg/s' : '长期平均速率 kg/s'} value={node.averageRate ?? recipe.defaultAverageRate ?? null} onCommit={value => updateNode({ averageRate: value })} placeholder="例如 0.1" suffix="kg/s"/>
+    <p className="prod-hint">{recipe.category === 'geyser' ? '示例默认 0.1 kg/s 只用于核对 60 kg/周期；请按实际喷口改写。该平均值已折减休眠/活跃，不再重复折减。' : recipe.category === 'critter' ? '请填写实际养殖规模下该产物的长期平均获取量（kg/s），例如按周期均摊的排泄、剪毛或出栏收集量；未填写保持待补参数。' : recipe.category === 'material' ? '请填写该材料的实际长期平均供应量（kg/s），例如外部输入、库存均摊或采集量；未填写保持待补参数。' : '该资源没有固定产率的制造配方；请填写实际地块/采集的平均 kg/s。总数有限或生态再生时请按可持续采集量填写，未填写保持待补参数。'}</p>
     </div>}
-    <details className="prod-inspector-details" key={node.id} open={node.origin === 'building'}>
+    <details className="prod-inspector-details" key={node.id} open={node.origin === 'manual' || node.origin === 'building'}>
       <summary><Target size={14}/>调整生产目标</summary>
       <TargetEditor node={node} recipe={recipe} onSet={updateTarget} onClear={() => updateTarget(null)}/>
     </details>
@@ -1929,8 +1712,7 @@ function NodeEditor({ node, result, updateNode, updateTarget, onDelete, onClose,
           {actualFeed != null && incoming > 1e-9 && <small className="prod-feed-total">合计可用 {formatNumber(actualFeed)} kg/周期</small>}
         </div>
       })}</div>
-      {node.origin === 'material' && <p className="prod-hint">原料正推以带数值的输入作为起点；留空其他投入则按「待提供 / 条件满足」估算并明确标注。</p>}
-      {node.target == null && node.origin === 'building' && <p className="prod-hint">默认保持「按需」：只填台数时显示所有设备满负荷的理论值；在上方填写目标或给输入指定外部供应后，自动转为实际负荷计算。</p>}
+      {node.target == null && node.origin === 'manual' && <p className="prod-hint">默认先按 1 台/株显示满负荷理论值；填写生产目标或外部供应、或连接上下游后会按实际驱动计算。清空「固定台数/起始数量」可让目标或供给自动决定数量。</p>}
     </div>}
     {theoretical && <div className="prod-inspector-alert info"><Info size={14}/><span>当前为满负荷理论预览：不占用库存，也不向下游分配。清除驱动后可回到此状态。</span></div>}
     <div className="prod-inspector-section prod-metrics-section">

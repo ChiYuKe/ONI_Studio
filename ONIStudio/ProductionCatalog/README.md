@@ -1,65 +1,96 @@
-# ProductionCatalog · 《缺氧》生产链目录（U60-766861）
+# ProductionCatalog · 《缺氧》生产链目录
 
-本目录维护「生产计算」页面使用的版本化规则数据。运行时由前端引用 [`../ui/src/production/catalog.generated.ts`](../ui/src/production/catalog.generated.ts)，**不会读取本机游戏源码、安装目录或 Steam 资源**。
+本目录负责**版本化生产数据的校验、组装与发布**；游戏规则本身位于 [`../ui/src/production/data`](../ui/src/production/data)，计算代码位于 [`../ui/src/production`](../ui/src/production)。运行时只加载已组装的数据包，不读取本机游戏源码、安装目录或 Steam 资源。
 
-## 文件
+## 架构
+
+```text
+ui/src/production/data/
+├── registry.json                 当前启用版本
+└── U60-766861/
+    ├── manifest.json             数据契约与模块索引
+    ├── meta.json / dlcs.json / resources.json / audit-notes.json
+    ├── recipes/<category>.json   按类别拆分的规则数据
+    ├── catalog.json              构建器生成：运行时合并数据
+    └── integrity.json            构建器生成：模块 SHA-256
+            │
+            ▼  build-production-catalog.mjs（只校验、组装、写绑定，不含规则）
+ui/src/production/catalog.generated.ts  →  仅导入当前版本的 catalog.json
+ui/src/production/catalog.ts            →  通用索引
+ui/src/production/calculate.ts 等       →  通用计算引擎
+```
+
+### 文件
 
 | 文件 | 用途 |
 | --- | --- |
-| `build-production-catalog.mjs` | 生成器：读取仓库内 `SeedCatalog` / `SeedData` 快照与可选的 U60 反编译参考，输出目录、原始清点和覆盖审计。 |
-| `catalog.U60-766861.json` | 规范 JSON，包含元数据、8 个 DLC 条目、333 个资源定义与 606 条规则（其中 36 种建筑/对象带有以 `source:` 开头的源码自动提取规则，共 93 条；另有手工核对的树木、核心建筑、服装制造机/纺织机、食物脱水机/充水机、淋浴间转换、食物压制器/配药桌/工作台/焊接台补漏与高级制造规则、30 种作物的 61 条收获规则、63 条自然/生态来源关系）。 |
+| `build-production-catalog.mjs` | 通用构建器：读取 `registry.json` 指定版本，校验数据契约、ID 唯一性、资源/DLC 引用、数量声明与来源闭包，再生成运行时目录、类型绑定、发布用 JSON 与覆盖审计。 |
+| `schema/catalog-package.schema.json` | 数据包清单 JSON Schema（schemaVersion 2）。 |
+| `schema/catalog.schema.json` | 组装后目录 JSON Schema，供 IDE、外部工具或未来校验器使用。 |
+| `catalog.U60-766861.json` | 当前版本的组装后目录快照（生成物），与运行时 `catalog.json` 相同，便于工具和审计读取。 |
 | `raw-inventory.U60-766861.json` | 对 U60 `Assembly-CSharp/*Config.cs` 的原始清点（仅文件名、类名、DLC 标识与组件信号，不含游戏源码）。 |
-| 覆盖审计 | 生成器输出的按包/规则覆盖报告保存在本地 `docs/PRODUCTION_CATALOG_AUDIT.md`，不随公开仓库发布。 |
+| `tools/extract-u60.mjs` | 旧 U60 源码提取/迁移工具。只在准备新版本数据包时参考，需要本地 `SeedCatalog`/`SeedData` 快照与反编译参考（不随公开仓库发布）；其内置条目**不是**运行时数据源，不要在提取器里直接改规则。 |
+| 覆盖审计 | 构建器输出的按包/规则报告保存在本地 `docs/PRODUCTION_CATALOG_AUDIT.md`，不随公开仓库发布。 |
 
-## 重建
-
-> 公开仓库不包含 `ONIStudio/SeedCatalog`、`ONIStudio/SeedData` 快照与 U60 反编译参考，这些输入只在本地维护；运行时只读取已生成的 `../ui/src/production/catalog.generated.ts`，无需这些输入。重建目录需在本地补齐上述输入。
+## 构建
 
 在仓库根目录运行：
 
 ```powershell
-node ONIStudio/ProductionCatalog/build-production-catalog.mjs --source "<U60反编译根目录，包含 Assembly-CSharp 与 Assembly-CSharp-firstpass>"
+# 只校验当前 activeVersion
+node ONIStudio/ProductionCatalog/build-production-catalog.mjs --check
+
+# 校验并生成
+node ONIStudio/ProductionCatalog/build-production-catalog.mjs
+
+# 指定版本
+node ONIStudio/ProductionCatalog/build-production-catalog.mjs --version U60-766861
 ```
 
-例如本机 U60 只读参考的根目录传给 `--source` 即可。传入后会重新扫描 `Assembly-CSharp` 的建筑配置，提取 `ElementConverter`、`EnergyGenerator` 与固定常量 `ComplexRecipe`，并与人工核对条目合并。省略 `--source` 只重建人工核对条目和内置喷口映射，不含源码自动提取的转换器/发电/制造建筑，不应把它当作完整目录发布。生成器只读取参考文件；不会运行《缺氧》进程、不会下载资源，也不会把参考目录写入生成产物。
+构建器不读取游戏源码，也不需要 `--source`。完整数据位于 `ui/src/production/data/U60-766861/`，包含 333 个资源、985 条规则、8 个 DLC 定义：
 
-脚本执行以下校验与操作：
+- 连续建筑 39、批次 153、冷却 1、植物 67、小动物 60、复制人 1、间歇泉 29、自然来源 50、元素相变 252、材料外部来源 333。
+- 材料菜单为每个资源提供一个 `material:<resourceId>` 外部来源节点；它只表示用户可自行提供的材料，不绑定具体设备或配方，填写实际平均供应速率 kg/s 后参与计算。
+- 全部 60 种 U60 成体动物及变种；哈奇保留固定岩石食谱、排泄与出肉均摊；其余 59 种按成体数量自动换算每只动物的长期平均产出，12 种非产出型动物明确标记无固定物质产出。
+- 被任何规则消耗的资源必须至少有一条产出规则；构建器会直接拒绝不满足来源闭包的包。
+- 生成物：`ui/src/production/data/<version>/catalog.json`、`integrity.json`、`ui/src/production/catalog.generated.ts`、`catalog.<version>.json` 与覆盖审计。`catalog.json`、`integrity.json`、`catalog.generated.ts` 不应手改。
 
-1. 从 `ONIStudio/SeedCatalog/seed-elements.json` 建立元素资源 ID、中文名、英文名、物态与 SimHash；从 `ui/src/oniPalette.json` 取颜色。未出现在元素快照里的蛋壳、蟹壳、数据磁盘、堆肥原料、研究数据、织物、自充电电池显式登记；其他物品 prefab 从本地化 `.po` 的 `.NAME` 项补中文名，并保留稳定 ID。`BuildingWood` 是 U60 材料标签而非物品，不能伪造同名资源；它对应的真实元素是 `WoodLog`（木材），并兼容同样带标签的 `FabricatedWood` 与 `PalmWood`。
-2. 从 `ONIStudio/SeedData/elements/*.yaml` 读取比热、低/高温相变阈值与次生产物比例，生成玩家手动选择的相变步骤。相变只给出阈值与比例，没有固定吞吐量。
-3. 核心连续建筑、植物、小动物、复制人由生成器中的可追溯条目定义；另对 U60 建筑源码自动提取三类规则：单设备 `ElementConverter` 的额定输入/输出与耗电，`EnergyGenerator` 的燃料/排气/额定发电与排热，`ComplexRecipe` 固定常量批次配方的每批投入/产出/基础工时与设备功率。自动提取条目的 ID 以 `source:` 开头，保留来源配置文件名，无法可靠解析的动态循环或含运行时常量的配方不会被猜测。金属精炼器、玻璃熔炉、窑炉、分子熔炉、化学精炼器、碎石机动态分支按源码逐项转写并记录精确 `source`/`basis`。
-4. 从 `SeedCatalog/seed-geysers.json` 与 U60 `GeyserGenericConfig.cs` 的类型到 `SimHashes` 映射生成喷口规则。液态 CO₂ 只产 `LiquidCarbonDioxide`，不会进入气态 CO₂ 的来源索引。
-5. 写出 `ui/src/production/catalog.generated.ts`、规范 JSON、原始清点与覆盖审计。生成前会检查每条规则引用的资源 ID 都存在，缺失时直接失败，不用零值填充。
+## 数据更新流程
 
-植物由 `ForestTreeConfig.cs` / `ForestTreeBranchConfig.cs`（乔木树，人工种植消耗污染水 70 kg/周期与泥土 10 kg/周期）、`SpaceTreeConfig.cs` / `SpaceTreeBranchConfig.cs`（DLC2 糖心树）等源码中的收获质量、2700 秒枝周期、最大枝数和灌溉/施肥速率计算。木材燃烧器、乙醇蒸馏器和营火按 U60 `BuildingWood` 标签生成 `WoodLog` 标准路线，并为 `FabricatedWood`、`PalmWood` 生成相同数值的燃料替代变体。
-普通作物从 U60 配置中的 `Crop.CropVal`（产物、生长秒数、每次收获质量）及 `ExtendPlantToIrrigated` / `ExtendPlantToFertilizable` 的 `ConsumeInfo` 自动生成人工与野生（四分之一速率、无灌溉/施肥）规则，涵盖冰霜小麦、水草、毛刺花、夜幕菇、小吃芽等；数组变量形式的 `ConsumeInfo[]` 亦可解析。分支 prefab（如 ForestTreeBranch、SpaceTreeBranch）不当作独立种植作物；没有固定 `CropVal` 的植物不计入自动结果。哈奇规则将 `Hatch` 100 周期寿命与掉落 `Meat` 2 kg 均摊成 0.02 kg/周期旁产物，不宣称已模拟繁殖或全部肉类来源。
+1. 复制上一版本数据目录到新版本目录，保留稳定 ID；修改新版本的 `meta.json`、`manifest.json` 和对应 `recipes/*.json`。
+2. 在 `ui/src/production/data/registry.json` 登记新版本并切换 `activeVersion`。
+3. 运行 `--check` 与构建，修复所有校验错误后再提交。
+4. 运行 `node --experimental-strip-types --test ONIStudio/ui/production.test.mjs`、`npm.cmd --prefix ONIStudio/ui test`、`node --experimental-strip-types --test ONIStudio/ui/browser/productionPage.test.mjs`，并按需重新部署界面。
+5. 若 schema 结构需要变化，递增 `schemaVersion` 并提供迁移器；不要把新版本字段静默塞进旧包。
 
-生成结束前会做来源闭包检查：被任何配方消耗的资源必须至少有一条产出规则。对没有固定产率配方的世界元素（44 条 `natural:*`）和生态/动物/废弃物产物（19 条 `ecological:*`，含磨损服装、磨损氧气面罩与蛋类等，全部为显式说明、无通用兜底）保留 `category: natural` 的来源关系；它们与间歇泉共用“必须填写实例长期平均 kg/s”的参数行为，不注入虚构产率，不按需无限供给。`BasicRefinedMetals`、`BuildingWood` 这类 U60 标签不是独立物品：前者解析为 Iron，后者解析为 WoodLog（并为另两个标签成员生成燃料替代）。`WormSuperFruit` 由虫果芽照料变体固定生产 1 kg/周期，不再列为生态占位。服装制造机 6 条配方的基础工时均 40 秒、480 W、需操作员，输出气压服/喷气服/铅服及其磨损修补路线。当前 333 个资源全部有中文显示名；`GarbageElectrobank` 移动电源废料、`GoldBellyCrown` 皇犸兔头冠与 `MissileLongRange` 宇宙内爆破弹保留英文原名作搜索别名。
+详细数据约定见 [`ui/src/production/data/README.md`](../ui/src/production/data/README.md)。
 
-## 版本更新原则
+## 数据来源与范围说明
 
-- 当前锁定 **U60-766861**，周期固定 600 秒。DLC 顺序和标识来自 U60 `DlcManager.cs`（本体 + `EXPANSION1_ID` + `DLC2_ID`–`DLC5_ID` + `COSMETIC1_ID`/`COSMETIC2_ID`），不要假定 DLC5 永远是最后一个包。
-- 若换用更新的游戏版本，先更新 `ONIStudio/SeedCatalog` / `SeedData` 快照，再传入同版本反编译参考重建并对比新旧原始清点；不要把不同版本的数据混用后宣称已全量覆盖。
-- 外观内容包 `COSMETIC1_ID`、`COSMETIC2_ID` 在 U60 没有独立生产规则，审计中明确登记为 0，而不是编造配方。
-- 覆盖报告只把已收录且可计算的规则计为已实现。自动提取对多选一材料/燃料取首个候选（窑炉等另有代表性的煤炭/泥炭条目），动态材料列表、复制人/动物专属制造、自动化/火箭/太空设施与全量模组仍不完整；这些保留原始清点，不冒充全量覆盖。
+- 资源与规则依据 U60-766861 的 `SeedCatalog`、`SeedData` 和本地只读反编译参考整理；这些快照与参考只在本地维护，不随公开仓库发布，构建器本身只读取仓库内的 `ui/src/production/data/`。旧提取器保留了源码提取流程：从 `Assembly-CSharp` 建筑配置提取 `ElementConverter`、`EnergyGenerator` 与固定常量 `ComplexRecipe`；源码提取仅用于准备候选数据，不参与运行时。
+- 自动提取对多选一材料/燃料取首个候选；动态材料列表、自动化/火箭/太空设施与全量模组仍不完整，不冒充全量覆盖。原始清点保存在 `raw-inventory.U60-766861.json`。
+- 植物规则来自 U60 `Crop.CropVal`、生长秒数、收获质量与灌溉/施肥速率；分支 prefab 不当作独立作物。人工种植与野生（四分之一速率、无灌溉/施肥）分别生成。
+- 动物规则按主要产物建模：排泄、剪毛、乳汁、出栏等；用户只需填写成体数量，程序按 U60 常量换算成 kg/周期；不模拟繁殖、幼体成长、饲喂与剪毛状态机。非产出型动物不虚构物质产出。
+- 自然来源（无固定产率的世界元素）与生态/废弃物来源与间歇泉共用“必须填写实例长期平均 kg/s”的参数行为，不注入虚构产率。当前 333 个资源全部有中文显示名。
+- 外观内容包 `COSMETIC1_ID`、`COSMETIC2_ID` 在 U60 没有独立生产规则，审计中登记为 0。
 
 ## 运行时模块
 
 | 模块 | 职责 |
 | --- | --- |
-| `production/model.ts` | 资源、配方、图节点、连线、视图与计算结果的数据契约；不依赖 React/DOM。 |
-| `production/units.ts` | 质量流量单位统一、合法性校验、无舍入数值与显示格式化。 |
-| `production/catalog.ts` | 加载生成目录，提供来源/用途/建筑三套索引、DLC 过滤与搜索。 |
-| `production/calculate.ts` | 连续、批次、植物、小动物、复制人、喷口、相变与冷却的独立复算。 |
-| `production/flow.ts` | 输出账本与按权重分配；始终满足 `产量 = 目标交付 + 下游分配 + 余量`。 |
-| `production/graph.ts` | 从用户原始输入重算整图，处理需求反推、用途正推、补给、停供与按节点负荷。 |
-| `production/startup.ts`、`production/cycles.ts` | SCC 循环识别、稳定回流收支、启动库存/设备门槛/供电检查与断线恢复。 |
-| `production/power.ts`、`production/thermal.ts`、`production/schedule.ts`、`production/conditions.ts` | 并发电功率与储能、热转移与冷却去向、时段交集与工时、气压滞回/环境条件。 |
-| `production/ProductionWorkspace.tsx`、`production.css` | 画布界面，接入 Studio 的侧栏、导航历史、主题、标题栏和状态栏。 |
+| `production/model.ts` | 资源、配方、清单、注册表、图节点、连线与结果的数据契约；不依赖 React/DOM。 |
+| `production/units.ts` | 质量流量单位统一、合法性校验与显示格式化。 |
+| `production/catalog.ts` | 加载生成目录，提供来源/用途/建筑索引、DLC 过滤与搜索。 |
+| `production/calculate.ts` | 连续、批次、植物、小动物、复制人、喷口、相变与冷却的通用复算。 |
+| `production/flow.ts`、`graph.ts` | 流量分配、需求反推、用途正推、补给与整图重算。 |
+| `production/startup.ts`、`cycles.ts` | SCC 循环识别、稳定回流收支、启动库存/设备门槛/供电检查。 |
+| `production/power.ts`、`thermal.ts`、`schedule.ts`、`conditions.ts` | 并发电功率与储能、热转移、时段交集、环境条件。 |
+| `production/ProductionWorkspace.tsx`、`production.css` | 画布界面。 |
 
 ## 验证入口
 
+- 数据校验：`node ONIStudio/ProductionCatalog/build-production-catalog.mjs --check`
 - 目录与计算单测：`node --experimental-strip-types --test ONIStudio/ui/production.test.mjs`
 - 全套前端单测：`npm.cmd --prefix ONIStudio/ui test`
-- 无头界面：`node ONIStudio/ui/browser/productionPage.test.mjs`
+- 无头界面：`node --experimental-strip-types --test ONIStudio/ui/browser/productionPage.test.mjs`
 - 交付记录与命令结果保存在本地 `docs/PRODUCTION_CANVAS.md`，不随公开仓库发布。

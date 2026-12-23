@@ -1,0 +1,5320 @@
+[
+  {
+    "id": "BasicBooster",
+    "name": "保健品",
+    "altNames": [
+      "BasicBooster"
+    ],
+    "state": "Solid",
+    "hash": 2200000266,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "IntermediateBooster",
+    "name": "保健品",
+    "altNames": [
+      "IntermediateBooster"
+    ],
+    "state": "Solid",
+    "hash": 2200000307,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Warm_Vest",
+    "name": "保暖外套",
+    "altNames": [
+      "Warm Vest"
+    ],
+    "state": "Special",
+    "hash": 2100000048,
+    "color": "#b27a57"
+  },
+  {
+    "id": "SmokedVegetables",
+    "name": "爆米花",
+    "altNames": [
+      "SmokedVegetables"
+    ],
+    "state": "Solid",
+    "hash": 2200000321,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "MissileBasic",
+    "name": "爆破弹",
+    "altNames": [
+      "MissileBasic"
+    ],
+    "state": "Solid",
+    "hash": 2200000314,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "ShellfishMeat",
+    "name": "贝肉",
+    "altNames": [
+      "Shellfish Meat"
+    ],
+    "state": "Solid",
+    "hash": 2100000013,
+    "color": "#d3a198"
+  },
+  {
+    "id": "Ice",
+    "name": "冰",
+    "altNames": [
+      "Ice"
+    ],
+    "state": "Solid",
+    "hash": 873952427,
+    "color": "#a6c5c6",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.05,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 272.5,
+    "highTempTarget": "Water",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Burger",
+    "name": "冰霜汉堡",
+    "altNames": [
+      "Burger"
+    ],
+    "state": "Solid",
+    "hash": 2200000306,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "ColdWheatBread",
+    "name": "冰霜面包",
+    "altNames": [
+      "ColdWheatBread"
+    ],
+    "state": "Solid",
+    "hash": 2200000279,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "ColdWheatSeed",
+    "name": "冰霜小麦粒",
+    "altNames": [
+      "冰霜小麦",
+      "Sleet Wheat Grain",
+      "Cold Wheat Seed"
+    ],
+    "state": "Solid",
+    "hash": 2100000010,
+    "color": "#d9e4c7"
+  },
+  {
+    "id": "Propane",
+    "name": "丙烷",
+    "altNames": [
+      "Propane",
+      "Propane Gas"
+    ],
+    "state": "Gas",
+    "hash": -1858722091,
+    "color": "#275eff",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 2.4,
+    "lowTempK": 231,
+    "lowTempTarget": "LiquidPropane",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Glass",
+    "name": "玻璃",
+    "altNames": [
+      "Glass"
+    ],
+    "state": "Solid",
+    "hash": 623986332,
+    "color": "#b8d9d3",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.84,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1700,
+    "highTempTarget": "MoltenGlass",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SuperCoolant",
+    "name": "超级冷却剂",
+    "altNames": [
+      "Super",
+      "Super Coolant"
+    ],
+    "state": "Liquid",
+    "hash": -123825053,
+    "color": "#37ad93",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 8.44,
+    "lowTempK": 2,
+    "lowTempTarget": "SolidSuperCoolant",
+    "highTempK": 710,
+    "highTempTarget": "SuperCoolantGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SedimentaryRock",
+    "name": "沉积岩",
+    "altNames": [
+      "Sedimentary Rock"
+    ],
+    "state": "Solid",
+    "hash": 183408504,
+    "color": "#8d806e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1200,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "WormSuperFruit",
+    "name": "虫果",
+    "altNames": [
+      "WormSuperFruit"
+    ],
+    "state": "Solid",
+    "hash": 2200000283,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "WormSuperFood",
+    "name": "虫果果酱",
+    "altNames": [
+      "WormSuperFood"
+    ],
+    "state": "Solid",
+    "hash": 2200000284,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "HardSkinBerry",
+    "name": "刺壳果",
+    "altNames": [
+      "HardSkinBerry"
+    ],
+    "state": "Solid",
+    "hash": 2200000285,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "CookedPikeapple",
+    "name": "刺壳果烤串",
+    "altNames": [
+      "CookedPikeapple"
+    ],
+    "state": "Solid",
+    "hash": 2200000286,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "EggShell",
+    "name": "蛋壳",
+    "altNames": [
+      "Egg Shell"
+    ],
+    "state": "Solid",
+    "hash": 2100000001,
+    "color": "#e7d3a4"
+  },
+  {
+    "id": "Pancakes",
+    "name": "蛋奶酥煎饼",
+    "altNames": [
+      "Pancakes"
+    ],
+    "state": "Solid",
+    "hash": 2200000272,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "TempConductorSolid",
+    "name": "导热质",
+    "altNames": [
+      "Thermium"
+    ],
+    "state": "Solid",
+    "hash": 1559722904,
+    "color": "#a4a9aa",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.622,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 2950,
+    "highTempTarget": "MoltenNiobium",
+    "highTempOre": "Tungsten",
+    "highTempOreRatio": 0.95
+  },
+  {
+    "id": "Tallow",
+    "name": "动物油脂",
+    "altNames": [
+      "Tallow"
+    ],
+    "state": "Solid",
+    "hash": -1624652107,
+    "color": "#d1b34d",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.19,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 353.15,
+    "highTempTarget": "RefinedLipid",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Tofu",
+    "name": "豆腐",
+    "altNames": [
+      "Tofu"
+    ],
+    "state": "Solid",
+    "hash": 2200000301,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Compostable",
+    "name": "堆肥原料",
+    "altNames": [
+      "可堆肥物",
+      "Compostable"
+    ],
+    "state": "Solid",
+    "hash": 2100000005,
+    "color": "#8d7554"
+  },
+  {
+    "id": "Corium",
+    "name": "堆芯熔融物",
+    "altNames": [
+      "Corium"
+    ],
+    "state": "Solid",
+    "hash": -220644613,
+    "color": "#8a8a8a",
+    "dlc": "EXPANSION1_ID",
+    "icon": "solid",
+    "specificHeat": 7.44,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 900,
+    "highTempTarget": "Fallout",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "CarbonDioxide",
+    "name": "二氧化碳",
+    "altNames": [
+      "Carbon Dioxide",
+      "CO2",
+      "气态二氧化碳"
+    ],
+    "state": "Gas",
+    "hash": 1960575215,
+    "color": "#1e1e1e",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.846,
+    "lowTempK": 225,
+    "lowTempTarget": "LiquidCarbonDioxide",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Galena",
+    "name": "方铅矿",
+    "altNames": [
+      "Galena"
+    ],
+    "state": "Solid",
+    "hash": 2071292326,
+    "color": "#697073",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.21,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": null,
+    "highTempTarget": "MoltenLead",
+    "highTempOre": "Sulfur # flashes to SulfurGas immediately",
+    "highTempOreRatio": 0.13
+  },
+  {
+    "id": "FetchDrone",
+    "name": "飞寻机",
+    "altNames": [
+      "Fetch Drone"
+    ],
+    "state": "Special",
+    "hash": 2100000041,
+    "color": "#9eb6c4"
+  },
+  {
+    "id": "Fertilizer",
+    "name": "肥料",
+    "altNames": [
+      "Fertilizer"
+    ],
+    "state": "Solid",
+    "hash": -1396791454,
+    "color": "#8a795b",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.83,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 398.15,
+    "highTempTarget": "Dirt",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SiltStone",
+    "name": "粉砂岩",
+    "altNames": [
+      "Siltstone"
+    ],
+    "state": "Solid",
+    "hash": -328791769,
+    "color": "#978777",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.9,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1200,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Regolith",
+    "name": "浮土",
+    "altNames": [
+      "Regolith"
+    ],
+    "state": "Solid",
+    "hash": 1362238252,
+    "color": "#9e856b",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "BasicRadPill",
+    "name": "辐射恢复",
+    "altNames": [
+      "BasicRadPill"
+    ],
+    "state": "Solid",
+    "hash": 2200000268,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "COMPOSITION",
+    "name": "复合物",
+    "altNames": [
+      "Composition"
+    ],
+    "state": "Vacuum",
+    "hash": -1021084918,
+    "color": "#000000",
+    "dlc": "",
+    "icon": "vacuum",
+    "specificHeat": 0,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 0,
+    "highTempTarget": "Void",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Fullerene",
+    "name": "富勒烯",
+    "altNames": [
+      "Fullerene"
+    ],
+    "state": "Solid",
+    "hash": 245514112,
+    "color": "#596164",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.95,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 4200,
+    "highTempTarget": "MoltenCarbon",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Pemmican",
+    "name": "干肉饼",
+    "altNames": [
+      "Pemmican"
+    ],
+    "state": "Solid",
+    "hash": 2200000311,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "DehydratedSurfAndTurf",
+    "name": "干燥的海陆双拼",
+    "altNames": [
+      "Dehydrated Surf and Turf"
+    ],
+    "state": "Solid",
+    "hash": 2100000027,
+    "color": "#965b4c"
+  },
+  {
+    "id": "DehydratedBerryPie",
+    "name": "干燥的混合浆果派",
+    "altNames": [
+      "Dehydrated Berry Pie"
+    ],
+    "state": "Solid",
+    "hash": 2100000033,
+    "color": "#9e5360"
+  },
+  {
+    "id": "DehydratedSpiceBread",
+    "name": "干燥的火椒面包",
+    "altNames": [
+      "Dehydrated Spice Bread"
+    ],
+    "state": "Solid",
+    "hash": 2100000028,
+    "color": "#ba774a"
+  },
+  {
+    "id": "DehydratedSalsa",
+    "name": "干燥的浆果酿",
+    "altNames": [
+      "Dehydrated Salsa"
+    ],
+    "state": "Solid",
+    "hash": 2100000025,
+    "color": "#b46151"
+  },
+  {
+    "id": "DehydratedCurry",
+    "name": "干燥的咖喱豆",
+    "altNames": [
+      "Dehydrated Curry"
+    ],
+    "state": "Solid",
+    "hash": 2100000030,
+    "color": "#b3953f"
+  },
+  {
+    "id": "DehydratedSpicyTofu",
+    "name": "干燥的麻婆豆腐",
+    "altNames": [
+      "Dehydrated Spicy Tofu"
+    ],
+    "state": "Solid",
+    "hash": 2100000031,
+    "color": "#b35f42"
+  },
+  {
+    "id": "DehydratedMushroomWrap",
+    "name": "干燥的蘑菇卷",
+    "altNames": [
+      "Dehydrated Mushroom Wrap"
+    ],
+    "state": "Solid",
+    "hash": 2100000026,
+    "color": "#8d7853"
+  },
+  {
+    "id": "DehydratedQuiche",
+    "name": "干燥的蘑菇乳蛋饼",
+    "altNames": [
+      "Dehydrated Quiche"
+    ],
+    "state": "Solid",
+    "hash": 2100000029,
+    "color": "#c2a35d"
+  },
+  {
+    "id": "DehydratedFoodPackage",
+    "name": "干燥口粮",
+    "altNames": [
+      "Dehydrated Food Package"
+    ],
+    "state": "Solid",
+    "hash": 2100000032,
+    "color": "#a5a081"
+  },
+  {
+    "id": "Steel",
+    "name": "钢",
+    "altNames": [
+      "Steel"
+    ],
+    "state": "Solid",
+    "hash": -899253461,
+    "color": "#727d83",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.49,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 2700,
+    "highTempTarget": "MoltenSteel",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SourGas",
+    "name": "高硫天然气",
+    "altNames": [
+      "Sour",
+      "Sour Gas"
+    ],
+    "state": "Gas",
+    "hash": -927923200,
+    "color": "#76245d",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 1.898,
+    "lowTempK": 111.65,
+    "lowTempTarget": "LiquidMethane",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SuperInsulator",
+    "name": "隔热质",
+    "altNames": [
+      "Insulite"
+    ],
+    "state": "Solid",
+    "hash": -1713958528,
+    "color": "#756e66",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 5.57,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 3895,
+    "highTempTarget": "MoltenTungsten",
+    "highTempOre": "SourGas",
+    "highTempOreRatio": 0.15
+  },
+  {
+    "id": "Mercury",
+    "name": "汞",
+    "altNames": [
+      "Mercury"
+    ],
+    "state": "Liquid",
+    "hash": 1732126099,
+    "color": "#698bb4",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.14,
+    "lowTempK": 234.3,
+    "lowTempTarget": "SolidMercury",
+    "highTempK": 629.9,
+    "highTempTarget": "MercuryGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MercuryGas",
+    "name": "汞蒸气",
+    "altNames": [
+      "Mercury",
+      "Mercury Gas"
+    ],
+    "state": "Gas",
+    "hash": -839856666,
+    "color": "#517fb4",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.14,
+    "lowTempK": 629.9,
+    "lowTempTarget": "Mercury",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Cobalt",
+    "name": "钴",
+    "altNames": [
+      "Cobalt"
+    ],
+    "state": "Solid",
+    "hash": 108179667,
+    "color": "#718b9a",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.42,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1768,
+    "highTempTarget": "MoltenCobalt",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Cobaltite",
+    "name": "钴矿",
+    "altNames": [
+      "Cobalt Ore"
+    ],
+    "state": "Solid",
+    "hash": -1411918265,
+    "color": "#708c98",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.42,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1768,
+    "highTempTarget": "MoltenCobalt",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidPropane",
+    "name": "固态丙烷",
+    "altNames": [
+      "Solid Propane"
+    ],
+    "state": "Solid",
+    "hash": 166493482,
+    "color": "#adb2ad",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.4,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 85,
+    "highTempTarget": "LiquidPropane",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidSuperCoolant",
+    "name": "固态超级冷却剂",
+    "altNames": [
+      "Solid Super Coolant"
+    ],
+    "state": "Solid",
+    "hash": -389019570,
+    "color": "#8caeb7",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 8.44,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 2,
+    "highTempTarget": "SuperCoolant",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidCarbonDioxide",
+    "name": "固态二氧化碳",
+    "altNames": [
+      "Solid Carbon Dioxide"
+    ],
+    "state": "Solid",
+    "hash": 83003332,
+    "color": "#acb6b7",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.846,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 216.6,
+    "highTempTarget": "LiquidCarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidMercury",
+    "name": "固态汞",
+    "altNames": [
+      "Mercury"
+    ],
+    "state": "Solid",
+    "hash": -537625624,
+    "color": "#85898e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.14,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 234.3,
+    "highTempTarget": "Mercury",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidSyngas",
+    "name": "固态合成气",
+    "altNames": [
+      "Solid Synthesis Gas"
+    ],
+    "state": "Solid",
+    "hash": -690658692,
+    "color": "#78817d",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.4,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 14,
+    "highTempTarget": "MoltenSyngas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidNuclearWaste",
+    "name": "固态核废料",
+    "altNames": [
+      "Solid Nuclear Waste"
+    ],
+    "state": "Solid",
+    "hash": -497625153,
+    "color": "#91dd5b",
+    "dlc": "EXPANSION1_ID",
+    "icon": "solid",
+    "specificHeat": 7.44,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 300,
+    "highTempTarget": "NuclearWaste",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidMethane",
+    "name": "固态甲烷",
+    "altNames": [
+      "Solid Methane"
+    ],
+    "state": "Solid",
+    "hash": 1183979137,
+    "color": "#a8a7a1",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.191,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 90.55,
+    "highTempTarget": "LiquidMethane",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidChlorine",
+    "name": "固态氯",
+    "altNames": [
+      "Solid Chlorine"
+    ],
+    "state": "Solid",
+    "hash": -690060127,
+    "color": "#a3ad79",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.48,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 172.17,
+    "highTempTarget": "Chlorine",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidHydrogen",
+    "name": "固态氢",
+    "altNames": [
+      "Solid Hydrogen"
+    ],
+    "state": "Solid",
+    "hash": -858172533,
+    "color": "#bfd0d4",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.4,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 14,
+    "highTempTarget": "LiquidHydrogen",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidNaphtha",
+    "name": "固态石脑油",
+    "altNames": [
+      "Solid Naphtha"
+    ],
+    "state": "Solid",
+    "hash": -1112594153,
+    "color": "#5d5045",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.191,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 223,
+    "highTempTarget": "Naphtha",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidPetroleum",
+    "name": "固态石油",
+    "altNames": [
+      "Solid Petroleum"
+    ],
+    "state": "Solid",
+    "hash": -473261502,
+    "color": "#514846",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.76,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 216,
+    "highTempTarget": "Petroleum",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidResin",
+    "name": "固态树液",
+    "altNames": [
+      "Solid Sap"
+    ],
+    "state": "Solid",
+    "hash": 1376267226,
+    "color": "#a8795e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.3,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 293.15,
+    "highTempTarget": "Resin",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "NaturalSolidResin",
+    "name": "固态树脂",
+    "altNames": [
+      "Solid Resin"
+    ],
+    "state": "Solid",
+    "hash": 1254083875,
+    "color": "#a8795e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.3,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 293.15,
+    "highTempTarget": "NaturalResin",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidOxygen",
+    "name": "固态氧",
+    "altNames": [
+      "Solid Oxygen"
+    ],
+    "state": "Solid",
+    "hash": 973502379,
+    "color": "#8baabd",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.01,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 54.36,
+    "highTempTarget": "LiquidOxygen",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidEthanol",
+    "name": "固态乙醇",
+    "altNames": [
+      "Solid Ethanol"
+    ],
+    "state": "Solid",
+    "hash": 1937241528,
+    "color": "#c2d1d0",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.46,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 159.1,
+    "highTempTarget": "Ethanol",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidCrudeOil",
+    "name": "固态原油",
+    "altNames": [
+      "Solid Crude Oil"
+    ],
+    "state": "Solid",
+    "hash": -1224086026,
+    "color": "#4d4841",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.69,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 233,
+    "highTempTarget": "CrudeOil",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidViscoGel",
+    "name": "固态粘性凝胶",
+    "altNames": [
+      "Solid Visco-Gel"
+    ],
+    "state": "Solid",
+    "hash": -1495120499,
+    "color": "#8eb7b4",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.55,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 242.5,
+    "highTempTarget": "ViscoGel",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Gunk",
+    "name": "固态粘渣油",
+    "altNames": [
+      "Solid Gunk"
+    ],
+    "state": "Solid",
+    "hash": -230085045,
+    "color": "#6b4b77",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 265,
+    "highTempTarget": "LiquidGunk",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "FriesCarrot",
+    "name": "果薯条",
+    "altNames": [
+      "FriesCarrot"
+    ],
+    "state": "Solid",
+    "hash": 2200000290,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "SurfAndTurf",
+    "name": "海陆双拼",
+    "altNames": [
+      "SurfAndTurf"
+    ],
+    "state": "Solid",
+    "hash": 2200000299,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Lettuce",
+    "name": "海生菜",
+    "altNames": [
+      "Lettuce"
+    ],
+    "state": "Solid",
+    "hash": 2100000016,
+    "color": "#82b85c"
+  },
+  {
+    "id": "Nori",
+    "name": "海苔",
+    "altNames": [
+      "Nori"
+    ],
+    "state": "Solid",
+    "hash": 2200000324,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Helium",
+    "name": "氦气",
+    "altNames": [
+      "Helium"
+    ],
+    "state": "Gas",
+    "hash": -1554872654,
+    "color": "#ce2c2c",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.14,
+    "lowTempK": 4.22,
+    "lowTempTarget": "LiquidHelium",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "GardenFoodPlantFood",
+    "name": "汗甜玉米",
+    "altNames": [
+      "GardenFoodPlantFood"
+    ],
+    "state": "Solid",
+    "hash": 2200000320,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Syngas",
+    "name": "合成气",
+    "altNames": [
+      "Synthesis",
+      "Synthesis Gas"
+    ],
+    "state": "Gas",
+    "hash": 1102028305,
+    "color": "#ff7045",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 2.4,
+    "lowTempK": 21,
+    "lowTempTarget": "MoltenSyngas",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Fallout",
+    "name": "核尘埃",
+    "altNames": [
+      "Nuclear Fallout"
+    ],
+    "state": "Gas",
+    "hash": 1000463219,
+    "color": "#8a8a8a",
+    "dlc": "EXPANSION1_ID",
+    "icon": "gas",
+    "specificHeat": 0.265,
+    "lowTempK": 340,
+    "lowTempTarget": "NuclearWaste",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Wolframite",
+    "name": "黑钨矿",
+    "altNames": [
+      "Wolframite"
+    ],
+    "state": "Solid",
+    "hash": -1208854194,
+    "color": "#6b7373",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.134,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 3200,
+    "highTempTarget": "MoltenTungsten",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Obsidian",
+    "name": "黑曜石",
+    "altNames": [
+      "Obsidian"
+    ],
+    "state": "Solid",
+    "hash": -474151749,
+    "color": "#343d43",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 3000,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "ButterflyFood",
+    "name": "烘烤拟种",
+    "altNames": [
+      "ButterflyFood"
+    ],
+    "state": "Solid",
+    "hash": 2200000288,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Brick",
+    "name": "红砖",
+    "altNames": [
+      "Brick"
+    ],
+    "state": "Solid",
+    "hash": -325269471,
+    "color": "#9f7764",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.84,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Amber",
+    "name": "琥珀",
+    "altNames": [
+      "Amber"
+    ],
+    "state": "Solid",
+    "hash": -1130501789,
+    "color": "#bd8450",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.3,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 368.15,
+    "highTempTarget": "NaturalResin",
+    "highTempOre": "Fossil",
+    "highTempOreRatio": 0.2
+  },
+  {
+    "id": "Granite",
+    "name": "花岗岩",
+    "altNames": [
+      "Granite"
+    ],
+    "state": "Solid",
+    "hash": -105943486,
+    "color": "#777b79",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.79,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 942,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SugarWater",
+    "name": "花蜜",
+    "altNames": [
+      "Nectar"
+    ],
+    "state": "Liquid",
+    "hash": 878488353,
+    "color": "#e5e2b3",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 4.1,
+    "lowTempK": 190.65,
+    "lowTempTarget": "Ice",
+    "highTempK": 433.15,
+    "highTempTarget": "Steam",
+    "highTempOre": "Sucrose",
+    "highTempOreRatio": 0.77
+  },
+  {
+    "id": "Fossil",
+    "name": "化石",
+    "altNames": [
+      "Fossil"
+    ],
+    "state": "Solid",
+    "hash": 1757792140,
+    "color": "#9b8e77",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.91,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1612,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "GoldBellyCrown",
+    "name": "皇犸兔头冠",
+    "altNames": [
+      "Gold Belly Crown"
+    ],
+    "state": "Solid",
+    "hash": 2100000053,
+    "color": "#d4af37"
+  },
+  {
+    "id": "Yellowcake",
+    "name": "黄饼",
+    "altNames": [
+      "Yellowcake"
+    ],
+    "state": "Solid",
+    "hash": -1624413844,
+    "color": "#8a8a8a",
+    "dlc": "EXPANSION1_ID",
+    "icon": "solid",
+    "specificHeat": 1,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1132,
+    "highTempTarget": "MoltenUranium",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "FoolsGold",
+    "name": "黄铁矿",
+    "altNames": [
+      "Pyrite"
+    ],
+    "state": "Solid",
+    "hash": 2059777261,
+    "color": "#b59658",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.386,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1357,
+    "highTempTarget": "MoltenIron",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "BerryPie",
+    "name": "混合浆果派",
+    "altNames": [
+      "BerryPie"
+    ],
+    "state": "Solid",
+    "hash": 2200000330,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "IgneousRock",
+    "name": "火成岩",
+    "altNames": [
+      "Igneous Rock"
+    ],
+    "state": "Solid",
+    "hash": -355957251,
+    "color": "#72736e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SpiceNut",
+    "name": "火椒粒",
+    "altNames": [
+      "SpiceNut"
+    ],
+    "state": "Solid",
+    "hash": 2200000296,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "SpiceBread",
+    "name": "火椒面包",
+    "altNames": [
+      "SpiceBread"
+    ],
+    "state": "Solid",
+    "hash": 2200000300,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "IntermediateRadPill",
+    "name": "加速辐射恢复",
+    "altNames": [
+      "IntermediateRadPill"
+    ],
+    "state": "Solid",
+    "hash": 2200000308,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "CookedEgg",
+    "name": "煎蛋卷",
+    "altNames": [
+      "CookedEgg"
+    ],
+    "state": "Solid",
+    "hash": 2200000280,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "FriedMushroom",
+    "name": "煎蘑菇",
+    "altNames": [
+      "FriedMushroom"
+    ],
+    "state": "Solid",
+    "hash": 2200000271,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "FriedMushBar",
+    "name": "煎泥膏",
+    "altNames": [
+      "FriedMushBar"
+    ],
+    "state": "Solid",
+    "hash": 2200000270,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Slabs",
+    "name": "建筑板材",
+    "altNames": [
+      "Building Slab"
+    ],
+    "state": "Solid",
+    "hash": 1412740729,
+    "color": "#85837b",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.52,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Salsa",
+    "name": "浆果酿",
+    "altNames": [
+      "Salsa"
+    ],
+    "state": "Solid",
+    "hash": 2200000297,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "FabricatedWood",
+    "name": "胶合板",
+    "altNames": [
+      "Plywood"
+    ],
+    "state": "Solid",
+    "hash": 663200452,
+    "color": "#9a7655",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.3,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": null,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Latex",
+    "name": "胶乳",
+    "altNames": [
+      "Latex"
+    ],
+    "state": "Liquid",
+    "hash": -2108601198,
+    "color": "#b1e1e4",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 2.01,
+    "lowTempK": 272.5,
+    "lowTempTarget": "DirtyIce",
+    "highTempK": 372.5,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Gold",
+    "name": "金",
+    "altNames": [
+      "Gold"
+    ],
+    "state": "Solid",
+    "hash": -279785280,
+    "color": "#d6ad4f",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.129,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1337,
+    "highTempTarget": "MoltenGold",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "GoldAmalgam",
+    "name": "金汞齐",
+    "altNames": [
+      "Gold Amalgam"
+    ],
+    "state": "Solid",
+    "hash": 361868060,
+    "color": "#c9a95e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.15,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1337,
+    "highTempTarget": "MoltenGold",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "DisposableElectrobank_RawMetal",
+    "name": "金属移动电源",
+    "altNames": [
+      "Metal Disposable Electrobank"
+    ],
+    "state": "Special",
+    "hash": 2100000047,
+    "color": "#8b9a9e"
+  },
+  {
+    "id": "StableSnow",
+    "name": "紧压雪",
+    "altNames": [
+      "Packed Snow"
+    ],
+    "state": "Solid",
+    "hash": 1542131326,
+    "color": "#c9d7d6",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.05,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 272.5,
+    "highTempTarget": "Water",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Phosphorus",
+    "name": "精炼磷",
+    "altNames": [
+      "Refined Phosphorus"
+    ],
+    "state": "Solid",
+    "hash": -220394187,
+    "color": "#d1c36b",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.7697,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 317.3,
+    "highTempTarget": "LiquidPhosphorus",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "RefinedCarbon",
+    "name": "精炼碳",
+    "altNames": [
+      "Refined Carbon"
+    ],
+    "state": "Solid",
+    "hash": -902240476,
+    "color": "#454b4e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.74,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 4600,
+    "highTempTarget": "MoltenCarbon",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "FernFood",
+    "name": "巨蕨谷粒",
+    "altNames": [
+      "FernFood"
+    ],
+    "state": "Solid",
+    "hash": 2200000332,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "SlimeMold",
+    "name": "菌泥",
+    "altNames": [
+      "Slime"
+    ],
+    "state": "Solid",
+    "hash": -1153056158,
+    "color": "#839370",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 398.15,
+    "highTempTarget": "Dirt",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Curry",
+    "name": "咖喱豆",
+    "altNames": [
+      "Curry"
+    ],
+    "state": "Solid",
+    "hash": 2200000304,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Antihistamine",
+    "name": "抗敏药",
+    "altNames": [
+      "Antihistamine"
+    ],
+    "state": "Solid",
+    "hash": 2100000036,
+    "color": "#e0c84f"
+  },
+  {
+    "id": "WormBasicFood",
+    "name": "烤虫果仁",
+    "altNames": [
+      "WormBasicFood"
+    ],
+    "state": "Solid",
+    "hash": 2200000282,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "CookedFish",
+    "name": "烤海鲜",
+    "altNames": [
+      "CookedFish"
+    ],
+    "state": "Solid",
+    "hash": 2200000274,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "CookedMeat",
+    "name": "烤肉串",
+    "altNames": [
+      "CookedMeat"
+    ],
+    "state": "Solid",
+    "hash": 2200000273,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Coquina",
+    "name": "壳灰岩",
+    "altNames": [
+      "Coquina"
+    ],
+    "state": "Solid",
+    "hash": -487705524,
+    "color": "#aea18a",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.8,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1200,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "DeepFriedShellfish",
+    "name": "壳肉天妇罗",
+    "altNames": [
+      "DeepFriedShellfish"
+    ],
+    "state": "Solid",
+    "hash": 2200000294,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Ginger",
+    "name": "可食用植物",
+    "altNames": [
+      "Ginger"
+    ],
+    "state": "Solid",
+    "hash": 2200000303,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "EmptyElectrobank",
+    "name": "空的复用移动电源",
+    "altNames": [
+      "Empty Electrobank"
+    ],
+    "state": "Solid",
+    "hash": 2100000040,
+    "color": "#7b8d8c"
+  },
+  {
+    "id": "Radium",
+    "name": "镭",
+    "altNames": [
+      "Radium"
+    ],
+    "state": "Solid",
+    "hash": -47820500,
+    "color": "#8a8a8a",
+    "dlc": "EXPANSION1_ID",
+    "icon": "solid",
+    "specificHeat": 1,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1233,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Bitumen",
+    "name": "沥青",
+    "altNames": [
+      "Bitumen"
+    ],
+    "state": "Solid",
+    "hash": 1433229102,
+    "color": "#4c4642",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.76,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 812,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Phosphorite",
+    "name": "磷矿",
+    "altNames": [
+      "Phosphorite"
+    ],
+    "state": "Solid",
+    "hash": -877427037,
+    "color": "#9d9a6e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.15,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 517,
+    "highTempTarget": "LiquidPhosphorus",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "PhosphateNodules",
+    "name": "磷酸盐结晶",
+    "altNames": [
+      "Phosphate Nodules"
+    ],
+    "state": "Solid",
+    "hash": -1901832310,
+    "color": "#a28d65",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.15,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 700,
+    "highTempTarget": "LiquidPhosphorus",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Sulfur",
+    "name": "硫",
+    "altNames": [
+      "Sulfur"
+    ],
+    "state": "Solid",
+    "hash": -729385479,
+    "color": "#c0a64f",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.7,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 388.35,
+    "highTempTarget": "LiquidSulfur",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SulfurGas",
+    "name": "硫蒸气",
+    "altNames": [
+      "Sulfur",
+      "Sulfur Gas"
+    ],
+    "state": "Gas",
+    "hash": -2120504832,
+    "color": "#ffff00",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.7,
+    "lowTempK": 610.15,
+    "lowTempTarget": "LiquidSulfur",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "DewDrip",
+    "name": "露珠",
+    "altNames": [
+      "DewDrip"
+    ],
+    "state": "Solid",
+    "hash": 2200000312,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Aluminum",
+    "name": "铝",
+    "altNames": [
+      "Aluminum"
+    ],
+    "state": "Solid",
+    "hash": 2108244480,
+    "color": "#afb9b8",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.91,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 933.45,
+    "highTempTarget": "MoltenAluminum",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "AluminumOre",
+    "name": "铝矿",
+    "altNames": [
+      "Aluminum Ore"
+    ],
+    "state": "Solid",
+    "hash": 167973730,
+    "color": "#9faeb1",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.91,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1357,
+    "highTempTarget": "MoltenAluminum",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "ChlorineGas",
+    "name": "氯气",
+    "altNames": [
+      "Chlorine Gas"
+    ],
+    "state": "Gas",
+    "hash": -1324664829,
+    "color": "#95db5c",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.48,
+    "lowTempK": 238.55,
+    "lowTempTarget": "Chlorine",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "FishMilk",
+    "name": "卵浆",
+    "altNames": [
+      "Ovolene"
+    ],
+    "state": "Liquid",
+    "hash": 1646675187,
+    "color": "#602454",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 4.1,
+    "lowTempK": 256.65,
+    "lowTempTarget": "FishMilkIce",
+    "highTempK": 353.15,
+    "highTempTarget": "Steam",
+    "highTempOre": "MilkFat",
+    "highTempOreRatio": 0.1
+  },
+  {
+    "id": "SpicyTofu",
+    "name": "麻婆豆腐",
+    "altNames": [
+      "SpicyTofu"
+    ],
+    "state": "Solid",
+    "hash": 2200000302,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "PrickleFruit",
+    "name": "毛刺浆果",
+    "altNames": [
+      "PrickleFruit"
+    ],
+    "state": "Solid",
+    "hash": 2200000275,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Edamame",
+    "name": "毛豆",
+    "altNames": [
+      "Edamame"
+    ],
+    "state": "Solid",
+    "hash": 2200000323,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Carbon",
+    "name": "煤炭",
+    "altNames": [
+      "Coal",
+      "煤"
+    ],
+    "state": "Solid",
+    "hash": 947100397,
+    "color": "#4e5050",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.71,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 550,
+    "highTempTarget": "RefinedCarbon",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MaficRock",
+    "name": "镁铁质岩",
+    "altNames": [
+      "Mafic Rock"
+    ],
+    "state": "Solid",
+    "hash": 1282846257,
+    "color": "#70736b",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "DreamJournal",
+    "name": "梦境日志",
+    "altNames": [
+      "DreamJournal"
+    ],
+    "state": "Solid",
+    "hash": 2200000265,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "BasicPlantFood",
+    "name": "米虱",
+    "altNames": [
+      "BasicPlantFood"
+    ],
+    "state": "Solid",
+    "hash": 2200000309,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "BasicPlantBar",
+    "name": "米虱糕",
+    "altNames": [
+      "BasicPlantBar"
+    ],
+    "state": "Solid",
+    "hash": 2200000310,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Worn_Jet_Suit",
+    "name": "磨损的喷气服",
+    "altNames": [
+      "Worn Jet Suit"
+    ],
+    "state": "Special",
+    "hash": 2100000022,
+    "color": "#7896a8"
+  },
+  {
+    "id": "Worn_Atmo_Suit",
+    "name": "磨损的气压服",
+    "altNames": [
+      "Worn Atmo Suit"
+    ],
+    "state": "Special",
+    "hash": 2100000020,
+    "color": "#bd8b61"
+  },
+  {
+    "id": "Worn_Lead_Suit",
+    "name": "磨损的铅服",
+    "altNames": [
+      "Worn Lead Suit"
+    ],
+    "state": "Special",
+    "hash": 2100000024,
+    "color": "#83817f"
+  },
+  {
+    "id": "Worn_Oxygen_Mask",
+    "name": "磨损的氧气面罩",
+    "altNames": [
+      "Worn Oxygen Mask"
+    ],
+    "state": "Special",
+    "hash": 2100000043,
+    "color": "#7c9399"
+  },
+  {
+    "id": "Mushroom",
+    "name": "蘑菇",
+    "altNames": [
+      "Mushroom"
+    ],
+    "state": "Solid",
+    "hash": 2100000017,
+    "color": "#c8a6a0"
+  },
+  {
+    "id": "MushroomWrap",
+    "name": "蘑菇卷",
+    "altNames": [
+      "MushroomWrap"
+    ],
+    "state": "Solid",
+    "hash": 2200000298,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Quiche",
+    "name": "蘑菇乳蛋饼",
+    "altNames": [
+      "Quiche"
+    ],
+    "state": "Solid",
+    "hash": 2200000305,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "WoodLog",
+    "name": "木材",
+    "altNames": [
+      "Wood",
+      "建筑木料",
+      "Lumber",
+      "木料",
+      "BuildingWood"
+    ],
+    "state": "Solid",
+    "hash": 16214647,
+    "color": "#927052",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.3,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": null,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SmokedDinosaurMeat",
+    "name": "嫩肋排",
+    "altNames": [
+      "SmokedDinosaurMeat"
+    ],
+    "state": "Solid",
+    "hash": 2200000318,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Mud",
+    "name": "泥巴",
+    "altNames": [
+      "Mud"
+    ],
+    "state": "Solid",
+    "hash": 908179228,
+    "color": "#7c6d59",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.83,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 372.84,
+    "highTempTarget": "Steam",
+    "highTempOre": "Dirt",
+    "highTempOreRatio": 0.4
+  },
+  {
+    "id": "Peat",
+    "name": "泥炭",
+    "altNames": [
+      "Peat"
+    ],
+    "state": "Solid",
+    "hash": -1927771704,
+    "color": "#62594e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.71,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 500,
+    "highTempTarget": "Carbon",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Dirt",
+    "name": "泥土",
+    "altNames": [
+      "Dirt"
+    ],
+    "state": "Solid",
+    "hash": 1624244999,
+    "color": "#8e7661",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.48,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 600,
+    "highTempTarget": "Sand",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Niobium",
+    "name": "铌",
+    "altNames": [
+      "Niobium"
+    ],
+    "state": "Solid",
+    "hash": -1779895821,
+    "color": "#827f83",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.265,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 2750,
+    "highTempTarget": "MoltenNiobium",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Butterfly",
+    "name": "拟蛾",
+    "altNames": [
+      "Butterfly"
+    ],
+    "state": "Solid",
+    "hash": 2200000331,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "ButterflyPlantSeed",
+    "name": "拟种",
+    "altNames": [
+      "ButterflyPlantSeed"
+    ],
+    "state": "Solid",
+    "hash": 2200000287,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Nickel",
+    "name": "镍",
+    "altNames": [
+      "Nickel"
+    ],
+    "state": "Solid",
+    "hash": -1774383478,
+    "color": "#8f9999",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.44,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1728,
+    "highTempTarget": "MoltenNickel",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "NickelOre",
+    "name": "镍矿",
+    "altNames": [
+      "Nickel Ore"
+    ],
+    "state": "Solid",
+    "hash": 1387581016,
+    "color": "#8c8880",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.45,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1728,
+    "highTempTarget": "MoltenNickel",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "FishMilkIce",
+    "name": "凝冻卵浆",
+    "altNames": [
+      "Frozen Ovolene"
+    ],
+    "state": "Solid",
+    "hash": 1205622264,
+    "color": "#d6e2dc",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 3.4,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 256.65,
+    "highTempTarget": "FishMilk",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MilkIce",
+    "name": "凝冻咸乳",
+    "altNames": [
+      "Frozen Brackene"
+    ],
+    "state": "Solid",
+    "hash": -1767622480,
+    "color": "#d6e2dc",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 3.4,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 256.65,
+    "highTempTarget": "Milk",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "FrozenInk",
+    "name": "凝冻鱿鱼墨汁",
+    "altNames": [
+      "Frozen Squid Ink"
+    ],
+    "state": "Solid",
+    "hash": 641221190,
+    "color": "#4e6468",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 252.5,
+    "highTempTarget": "Ink",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SolidMucus",
+    "name": "凝冻粘蛋白",
+    "altNames": [
+      "Frozen Mucin"
+    ],
+    "state": "Solid",
+    "hash": -553490514,
+    "color": "#78836d",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 3.05,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": null,
+    "highTempTarget": "Mucus",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "FrozenPhytoOil",
+    "name": "凝冻植物润滑油",
+    "altNames": [
+      "Frozen Phyto Oil"
+    ],
+    "state": "Solid",
+    "hash": -226111914,
+    "color": "#7f875d",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.9,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 240,
+    "highTempTarget": "PhytoOil",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "EnrichedUranium",
+    "name": "浓缩铀",
+    "altNames": [
+      "Enriched Uranium"
+    ],
+    "state": "Solid",
+    "hash": -348942381,
+    "color": "#8a8a8a",
+    "dlc": "EXPANSION1_ID",
+    "icon": "solid",
+    "specificHeat": 1,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1132,
+    "highTempTarget": "MoltenUranium",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "BrineIce",
+    "name": "浓盐冰",
+    "altNames": [
+      "Brine Ice"
+    ],
+    "state": "Solid",
+    "hash": -1561279013,
+    "color": "#9eafb0",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 3.4,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 256.65,
+    "highTempTarget": "Brine",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Brine",
+    "name": "浓盐水",
+    "altNames": [
+      "Brine"
+    ],
+    "state": "Liquid",
+    "hash": -324547888,
+    "color": "#ffffff",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 3.4,
+    "lowTempK": 250.65,
+    "lowTempTarget": "BrineIce",
+    "highTempK": 375.9,
+    "highTempTarget": "Steam",
+    "highTempOre": "Salt",
+    "highTempOreRatio": 0.3
+  },
+  {
+    "id": "Jet_Suit",
+    "name": "喷气服",
+    "altNames": [
+      "Jet Suit"
+    ],
+    "state": "Special",
+    "hash": 2100000021,
+    "color": "#6ab0d9"
+  },
+  {
+    "id": "BleachStone",
+    "name": "漂白石",
+    "altNames": [
+      "Bleach Stone"
+    ],
+    "state": "Solid",
+    "hash": -839728230,
+    "color": "#a8b49a",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.5,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 942,
+    "highTempTarget": "Chlorine",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "WormBasicFruit",
+    "name": "贫瘠虫果",
+    "altNames": [
+      "WormBasicFruit"
+    ],
+    "state": "Solid",
+    "hash": 2200000281,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "DepletedUranium",
+    "name": "贫铀",
+    "altNames": [
+      "Depleted Uranium"
+    ],
+    "state": "Solid",
+    "hash": 1064294988,
+    "color": "#8a8a8a",
+    "dlc": "EXPANSION1_ID",
+    "icon": "solid",
+    "specificHeat": 1,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 406,
+    "highTempTarget": "MoltenUranium",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Aerogel",
+    "name": "气凝胶",
+    "altNames": [
+      "Aerogel"
+    ],
+    "state": "Solid",
+    "hash": -2070223827,
+    "color": "#9aa8a8",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 10000,
+    "highTempTarget": "Katairite",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SuperCoolantGas",
+    "name": "气态超级冷却剂",
+    "altNames": [
+      "Super",
+      "Super Coolant Gas"
+    ],
+    "state": "Gas",
+    "hash": -3376362,
+    "color": "#37ad93",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 8.44,
+    "lowTempK": 710,
+    "lowTempTarget": "SuperCoolant",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SteelGas",
+    "name": "气态钢",
+    "altNames": [
+      "Steel",
+      "Steel Gas"
+    ],
+    "state": "Gas",
+    "hash": -1406916018,
+    "color": "#382119",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.49,
+    "lowTempK": 4100,
+    "lowTempTarget": "MoltenSteel",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "CobaltGas",
+    "name": "气态钴",
+    "altNames": [
+      "Cobalt",
+      "Cobalt Gas"
+    ],
+    "state": "Gas",
+    "hash": -1429687642,
+    "color": "#0021ec",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.42,
+    "lowTempK": 3200,
+    "lowTempTarget": "MoltenCobalt",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "GoldGas",
+    "name": "气态金",
+    "altNames": [
+      "Gold",
+      "Gold Gas"
+    ],
+    "state": "Gas",
+    "hash": -805366663,
+    "color": "#d9a711",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.1291,
+    "lowTempK": 3129,
+    "lowTempTarget": "MoltenGold",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "PhosphorusGas",
+    "name": "气态磷",
+    "altNames": [
+      "Phosphorus",
+      "Phosphorus Gas"
+    ],
+    "state": "Gas",
+    "hash": 1887387588,
+    "color": "#c83d80",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.7697,
+    "lowTempK": 553.6,
+    "lowTempTarget": "LiquidPhosphorus",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "AluminumGas",
+    "name": "气态铝",
+    "altNames": [
+      "Aluminum",
+      "Aluminum Gas"
+    ],
+    "state": "Gas",
+    "hash": 100766521,
+    "color": "#ffffff",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.91,
+    "lowTempK": 2743.15,
+    "lowTempTarget": "MoltenAluminum",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "NiobiumGas",
+    "name": "气态铌",
+    "altNames": [
+      "Niobium",
+      "Niobium Gas"
+    ],
+    "state": "Gas",
+    "hash": -1616033402,
+    "color": "#34825b",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.265,
+    "lowTempK": 5017,
+    "lowTempTarget": "MoltenNiobium",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "NickelGas",
+    "name": "气态镍",
+    "altNames": [
+      "Nickel",
+      "Nickel Gas"
+    ],
+    "state": "Gas",
+    "hash": 1320373807,
+    "color": "#bfd9cc",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.44,
+    "lowTempK": 3003,
+    "lowTempTarget": "MoltenNickel",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LeadGas",
+    "name": "气态铅",
+    "altNames": [
+      "Lead",
+      "Lead Gas"
+    ],
+    "state": "Gas",
+    "hash": 905042813,
+    "color": "#d9a711",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.128,
+    "lowTempK": 2022.15,
+    "lowTempTarget": "MoltenLead",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "CarbonGas",
+    "name": "气态碳",
+    "altNames": [
+      "Carbon",
+      "Carbon Gas"
+    ],
+    "state": "Gas",
+    "hash": -314016756,
+    "color": "#130c27",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.71,
+    "lowTempK": 5100,
+    "lowTempTarget": "MoltenCarbon",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "IronGas",
+    "name": "气态铁",
+    "altNames": [
+      "Iron",
+      "Iron Gas"
+    ],
+    "state": "Gas",
+    "hash": 1541626289,
+    "color": "#7a493e",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.449,
+    "lowTempK": 3023,
+    "lowTempTarget": "MoltenIron",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "CopperGas",
+    "name": "气态铜",
+    "altNames": [
+      "Copper",
+      "Copper Gas"
+    ],
+    "state": "Gas",
+    "hash": 1966552544,
+    "color": "#db5428",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.386,
+    "lowTempK": 2834,
+    "lowTempTarget": "MoltenCopper",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "TungstenGas",
+    "name": "气态钨",
+    "altNames": [
+      "Tungsten",
+      "Tungsten Gas"
+    ],
+    "state": "Gas",
+    "hash": 431998133,
+    "color": "#382119",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.134,
+    "lowTempK": 6203,
+    "lowTempTarget": "MoltenTungsten",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "ZincGas",
+    "name": "气态锌",
+    "altNames": [
+      "Zinc",
+      "Zinc Gas"
+    ],
+    "state": "Gas",
+    "hash": -1988727339,
+    "color": "#1eaaaa",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.388,
+    "lowTempK": 1180,
+    "lowTempTarget": "MoltenZinc",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "RockGas",
+    "name": "气态岩",
+    "altNames": [
+      "Rock",
+      "Rock Gas"
+    ],
+    "state": "Gas",
+    "hash": -432557516,
+    "color": "#8c7f7e",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 1,
+    "lowTempK": 2630,
+    "lowTempTarget": "Magma",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SaltGas",
+    "name": "气态盐",
+    "altNames": [
+      "Salt",
+      "Salt Gas"
+    ],
+    "state": "Gas",
+    "hash": -1946026749,
+    "color": "#ffc49b",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.88,
+    "lowTempK": 1738,
+    "lowTempTarget": "MoltenSalt",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "IridiumGas",
+    "name": "气态铱",
+    "altNames": [
+      "Iridium",
+      "Iridium Gas"
+    ],
+    "state": "Gas",
+    "hash": 1859051228,
+    "color": "#b0a0ba",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 0.131,
+    "lowTempK": 4403,
+    "lowTempTarget": "MoltenIridium",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "EthanolGas",
+    "name": "气态乙醇",
+    "altNames": [
+      "Ethanol Gas"
+    ],
+    "state": "Gas",
+    "hash": -756961258,
+    "color": "#00ffca",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 2.148,
+    "lowTempK": 351.5,
+    "lowTempTarget": "Ethanol",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Atmo_Suit",
+    "name": "气压服",
+    "altNames": [
+      "Atmo Suit"
+    ],
+    "state": "Special",
+    "hash": 2100000019,
+    "color": "#f0a04b"
+  },
+  {
+    "id": "Lead",
+    "name": "铅",
+    "altNames": [
+      "Lead"
+    ],
+    "state": "Solid",
+    "hash": -755153220,
+    "color": "#5e6670",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.128,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 600.65,
+    "highTempTarget": "MoltenLead",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Lead_Suit",
+    "name": "铅服",
+    "altNames": [
+      "Lead Suit"
+    ],
+    "state": "Special",
+    "hash": 2100000023,
+    "color": "#7d858f"
+  },
+  {
+    "id": "Hydrogen",
+    "name": "氢气",
+    "altNames": [
+      "Hydrogen Gas"
+    ],
+    "state": "Gas",
+    "hash": -1046145888,
+    "color": "#e9638d",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 2.4,
+    "lowTempK": 21,
+    "lowTempTarget": "LiquidHydrogen",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "IceBellyPoop",
+    "name": "绒犸兔碎糜",
+    "altNames": [
+      "IceBellyPoop"
+    ],
+    "state": "Solid",
+    "hash": 2200000315,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "MoltenGlass",
+    "name": "熔融玻璃",
+    "altNames": [
+      "Molten",
+      "Molten Glass"
+    ],
+    "state": "Liquid",
+    "hash": -1312713527,
+    "color": "#b6fffa",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.2,
+    "lowTempK": 1400,
+    "lowTempTarget": "Glass",
+    "highTempK": 2630,
+    "highTempTarget": "RockGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenSteel",
+    "name": "熔融钢",
+    "altNames": [
+      "Molten",
+      "Molten Steel"
+    ],
+    "state": "Liquid",
+    "hash": 1459013976,
+    "color": "#a11048",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.386,
+    "lowTempK": 1357,
+    "lowTempTarget": "Steel",
+    "highTempK": 4100,
+    "highTempTarget": "SteelGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenCobalt",
+    "name": "熔融钴",
+    "altNames": [
+      "Molten",
+      "Molten Cobalt"
+    ],
+    "state": "Liquid",
+    "hash": -333255194,
+    "color": "#001dce",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.42,
+    "lowTempK": 1768,
+    "lowTempTarget": "Cobalt",
+    "highTempK": 3200,
+    "highTempTarget": "CobaltGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenSyngas",
+    "name": "熔融合成气",
+    "altNames": [
+      "Molten",
+      "Molten Synthesis Gas"
+    ],
+    "state": "Liquid",
+    "hash": 660593444,
+    "color": "#ff7045",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 2.4,
+    "lowTempK": 14,
+    "lowTempTarget": "SolidSyngas",
+    "highTempK": 21,
+    "highTempTarget": "Syngas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenGold",
+    "name": "熔融金",
+    "altNames": [
+      "Molten",
+      "Molten Gold"
+    ],
+    "state": "Liquid",
+    "hash": -1083496621,
+    "color": "#ff6500",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.1291,
+    "lowTempK": 1337,
+    "lowTempTarget": "Gold",
+    "highTempK": 3129,
+    "highTempTarget": "GoldGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenAluminum",
+    "name": "熔融铝",
+    "altNames": [
+      "Mercury",
+      "Molten Aluminum"
+    ],
+    "state": "Liquid",
+    "hash": -1637472877,
+    "color": "#698bb4",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.91,
+    "lowTempK": 933.45,
+    "lowTempTarget": "Aluminum",
+    "highTempK": 2743.15,
+    "highTempTarget": "AluminumGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenNiobium",
+    "name": "熔融铌",
+    "altNames": [
+      "Molten",
+      "Molten Niobium"
+    ],
+    "state": "Liquid",
+    "hash": 1499134368,
+    "color": "#34825b",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.265,
+    "lowTempK": 2750,
+    "lowTempTarget": "Niobium",
+    "highTempK": 5017,
+    "highTempTarget": "NiobiumGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenNickel",
+    "name": "熔融镍",
+    "altNames": [
+      "Molten",
+      "Molten Nickel"
+    ],
+    "state": "Liquid",
+    "hash": 2079148957,
+    "color": "#bfd9cc",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.44,
+    "lowTempK": 1728,
+    "lowTempTarget": "Nickel",
+    "highTempK": 3003,
+    "highTempTarget": "NickelGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenLead",
+    "name": "熔融铅",
+    "altNames": [
+      "Molten",
+      "Molten Lead"
+    ],
+    "state": "Liquid",
+    "hash": -1558864561,
+    "color": "#fab214",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.128,
+    "lowTempK": 600.65,
+    "lowTempTarget": "Lead",
+    "highTempK": 2022.15,
+    "highTempTarget": "LeadGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenCarbon",
+    "name": "熔融碳",
+    "altNames": [
+      "Liquid",
+      "Liquid Carbon"
+    ],
+    "state": "Liquid",
+    "hash": 505665536,
+    "color": "#372228",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.71,
+    "lowTempK": 3825,
+    "lowTempTarget": "RefinedCarbon",
+    "highTempK": 5100,
+    "highTempTarget": "CarbonGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenIron",
+    "name": "熔融铁",
+    "altNames": [
+      "Molten",
+      "Molten Iron"
+    ],
+    "state": "Liquid",
+    "hash": 502659099,
+    "color": "#541d09",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.449,
+    "lowTempK": 1808,
+    "lowTempTarget": "Iron",
+    "highTempK": 3023,
+    "highTempTarget": "IronGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenCopper",
+    "name": "熔融铜",
+    "altNames": [
+      "Molten",
+      "Molten Copper"
+    ],
+    "state": "Liquid",
+    "hash": 2128494380,
+    "color": "#e0390e",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.386,
+    "lowTempK": 1357,
+    "lowTempTarget": "Copper",
+    "highTempK": 2834,
+    "highTempTarget": "CopperGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenTungsten",
+    "name": "熔融钨",
+    "altNames": [
+      "Molten",
+      "Molten Tungsten"
+    ],
+    "state": "Liquid",
+    "hash": -509585641,
+    "color": "#c02c29",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.134,
+    "lowTempK": 3695,
+    "lowTempTarget": "Tungsten",
+    "highTempK": 6203,
+    "highTempTarget": "TungstenGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenZinc",
+    "name": "熔融锌",
+    "altNames": [
+      "Molten",
+      "Molten Zinc"
+    ],
+    "state": "Liquid",
+    "hash": 813320439,
+    "color": "#1eaaaa",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.388,
+    "lowTempK": 692.88,
+    "lowTempTarget": "Zinc",
+    "highTempK": 1180,
+    "highTempTarget": "ZincGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenSalt",
+    "name": "熔融盐",
+    "altNames": [
+      "Molten",
+      "Molten Salt"
+    ],
+    "state": "Liquid",
+    "hash": -422045879,
+    "color": "#ff0021",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.7,
+    "lowTempK": 1073,
+    "lowTempTarget": "Salt",
+    "highTempK": 1738,
+    "highTempTarget": "SaltGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenIridium",
+    "name": "熔融铱",
+    "altNames": [
+      "Molten",
+      "Molten Iridium"
+    ],
+    "state": "Liquid",
+    "hash": -1214831670,
+    "color": "#cc788e",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.131,
+    "lowTempK": 2719,
+    "lowTempTarget": "Iridium",
+    "highTempK": 4403,
+    "highTempTarget": "IridiumGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenUranium",
+    "name": "熔融铀",
+    "altNames": [
+      "Liquid Uranium"
+    ],
+    "state": "Liquid",
+    "hash": 1937473860,
+    "color": "#8a8a8a",
+    "dlc": "EXPANSION1_ID",
+    "icon": "liquid",
+    "specificHeat": 1.69,
+    "lowTempK": 406,
+    "lowTempTarget": "DepletedUranium",
+    "highTempK": 4405,
+    "highTempTarget": "RockGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MoltenSucrose",
+    "name": "熔融蔗糖",
+    "altNames": [
+      "Liquid",
+      "Liquid Sucrose"
+    ],
+    "state": "Liquid",
+    "hash": 1318135165,
+    "color": "#876824",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 1.255,
+    "lowTempK": 459,
+    "lowTempTarget": "Sucrose",
+    "highTempK": 503.15,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Meat",
+    "name": "肉",
+    "altNames": [
+      "Meat"
+    ],
+    "state": "Solid",
+    "hash": 2100000011,
+    "color": "#c47a72"
+  },
+  {
+    "id": "MushBar",
+    "name": "软泥膏",
+    "altNames": [
+      "MushBar"
+    ],
+    "state": "Solid",
+    "hash": 2200000269,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Sand",
+    "name": "沙子",
+    "altNames": [
+      "Sand",
+      "过滤介质",
+      "Filtration Medium",
+      "Filter"
+    ],
+    "state": "Solid",
+    "hash": 381796644,
+    "color": "#c4ad7e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.83,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1986,
+    "highTempTarget": "MoltenGlass",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SandCement",
+    "name": "砂水泥",
+    "altNames": [
+      "Sand Cement"
+    ],
+    "state": "Solid",
+    "hash": -1038746460,
+    "color": "#aaa08a",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.5,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SandStone",
+    "name": "砂岩",
+    "altNames": [
+      "Sandstone",
+      "岩石",
+      "Rock",
+      "砂岩"
+    ],
+    "state": "Solid",
+    "hash": 493438017,
+    "color": "#b79b78",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.8,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1200,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Corallium",
+    "name": "珊瑚质",
+    "altNames": [
+      "Corallium"
+    ],
+    "state": "Solid",
+    "hash": -1705953114,
+    "color": "#bb8873",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 398.15,
+    "highTempTarget": "Sand",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Katairite",
+    "name": "深渊晶石",
+    "altNames": [
+      "Abyssalite"
+    ],
+    "state": "Solid",
+    "hash": 1071649902,
+    "color": "#7f8e9a",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 4,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 3695,
+    "highTempTarget": "MoltenTungsten",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "RawEgg",
+    "name": "生蛋",
+    "altNames": [
+      "Raw Egg"
+    ],
+    "state": "Solid",
+    "hash": 2100000015,
+    "color": "#e7d7b4"
+  },
+  {
+    "id": "RefinedLipid",
+    "name": "生物柴油",
+    "altNames": [
+      "Biodiesel"
+    ],
+    "state": "Liquid",
+    "hash": -1121662089,
+    "color": "#e1cb69",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 2.19,
+    "lowTempK": 263.15,
+    "lowTempTarget": "Tallow",
+    "highTempK": 453.15,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Lime",
+    "name": "石灰",
+    "altNames": [
+      "Lime"
+    ],
+    "state": "Solid",
+    "hash": -721320011,
+    "color": "#b7b5a6",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.834,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1330,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Graphite",
+    "name": "石墨",
+    "altNames": [
+      "Graphite"
+    ],
+    "state": "Solid",
+    "hash": 878995724,
+    "color": "#4d5354",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.71,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 550,
+    "highTempTarget": "RefinedCarbon",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Petroleum",
+    "name": "石油",
+    "altNames": [
+      "Petroleum"
+    ],
+    "state": "Liquid",
+    "hash": -486269331,
+    "color": "#ffc325",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 1.76,
+    "lowTempK": 216,
+    "lowTempTarget": "SolidPetroleum",
+    "highTempK": 812,
+    "highTempTarget": "SourGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Maki",
+    "name": "寿司卷",
+    "altNames": [
+      "Maki"
+    ],
+    "state": "Solid",
+    "hash": 2200000325,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Resin",
+    "name": "树液",
+    "altNames": [
+      "Sap"
+    ],
+    "state": "Liquid",
+    "hash": -746800379,
+    "color": "#cc8b18",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 1.11,
+    "lowTempK": 293.15,
+    "lowTempTarget": "SolidResin",
+    "highTempK": 398.15,
+    "highTempTarget": "Steam",
+    "highTempOre": "Isoresin",
+    "highTempOreRatio": 0.25
+  },
+  {
+    "id": "NaturalResin",
+    "name": "树脂",
+    "altNames": [
+      "Resin"
+    ],
+    "state": "Liquid",
+    "hash": 1244532348,
+    "color": "#cc8b18",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 1.11,
+    "lowTempK": 293.15,
+    "lowTempTarget": "NaturalSolidResin",
+    "highTempK": 398.15,
+    "highTempTarget": "Steam",
+    "highTempOre": "RefinedCarbon",
+    "highTempOreRatio": 0.25
+  },
+  {
+    "id": "Databank",
+    "name": "数据磁盘",
+    "altNames": [
+      "数据银行",
+      "Databank"
+    ],
+    "state": "Special",
+    "hash": 2100000004,
+    "color": "#5cc9ff"
+  },
+  {
+    "id": "Water",
+    "name": "水",
+    "altNames": [
+      "Water",
+      "Clean Water",
+      "清水"
+    ],
+    "state": "Liquid",
+    "hash": 1836671383,
+    "color": "#55bed2",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 4.179,
+    "lowTempK": 272.5,
+    "lowTempTarget": "Ice",
+    "highTempK": 372.5,
+    "highTempTarget": "Steam",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "FruitCake",
+    "name": "水果蛋糕",
+    "altNames": [
+      "Fruit Cake"
+    ],
+    "state": "Solid",
+    "hash": 2100000034,
+    "color": "#d69b62"
+  },
+  {
+    "id": "Cement",
+    "name": "水泥",
+    "altNames": [
+      "Cement"
+    ],
+    "state": "Solid",
+    "hash": 1627140480,
+    "color": "#8d8c82",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.55,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "CementMix",
+    "name": "水泥混合料",
+    "altNames": [
+      "Cement Mix"
+    ],
+    "state": "Solid",
+    "hash": 1668719292,
+    "color": "#948d7f",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.52,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Polypropylene",
+    "name": "塑料",
+    "altNames": [
+      "Plastic"
+    ],
+    "state": "Solid",
+    "hash": -1142341158,
+    "color": "#84959b",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.92,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 433,
+    "highTempTarget": "Naphtha",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "PlasticGasket",
+    "name": "塑料密封圈",
+    "altNames": [
+      "Plastic Gasket"
+    ],
+    "state": "Solid",
+    "hash": 2100000045,
+    "color": "#a8a18e"
+  },
+  {
+    "id": "HardPolypropylene",
+    "name": "塑料质",
+    "altNames": [
+      "Plastium"
+    ],
+    "state": "Solid",
+    "hash": 1220285359,
+    "color": "#8c98a0",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.5,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 2100,
+    "highTempTarget": "SourGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "CrushedIce",
+    "name": "碎冰",
+    "altNames": [
+      "Crushed Ice"
+    ],
+    "state": "Solid",
+    "hash": -2123557039,
+    "color": "#9cbabb",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.05,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 272.5,
+    "highTempTarget": "Water",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "CrushedRock",
+    "name": "碎岩",
+    "altNames": [
+      "Crushed Rock"
+    ],
+    "state": "Solid",
+    "hash": -1714565729,
+    "color": "#807a70",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "CarbonFibre",
+    "name": "碳纤维",
+    "altNames": [
+      "Carbon Fiber"
+    ],
+    "state": "Solid",
+    "hash": 118518245,
+    "color": "#3f4547",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.52,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 5000,
+    "highTempTarget": "MoltenCarbon",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Ceramic",
+    "name": "陶瓷",
+    "altNames": [
+      "Ceramic"
+    ],
+    "state": "Solid",
+    "hash": -1467370314,
+    "color": "#b7a18a",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.84,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 2123,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Methane",
+    "name": "天然气",
+    "altNames": [
+      "Natural Gas",
+      "天然气"
+    ],
+    "state": "Gas",
+    "hash": -841236436,
+    "color": "#ff6e0f",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 2.191,
+    "lowTempK": 111.65,
+    "lowTempTarget": "LiquidMethane",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Iron",
+    "name": "铁",
+    "altNames": [
+      "Iron"
+    ],
+    "state": "Solid",
+    "hash": 1306370440,
+    "color": "#8b817b",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.449,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1808,
+    "highTempTarget": "MoltenIron",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "IronOre",
+    "name": "铁矿",
+    "altNames": [
+      "Iron Ore"
+    ],
+    "state": "Solid",
+    "hash": 1608833498,
+    "color": "#8d7770",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.449,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1808,
+    "highTempTarget": "MoltenIron",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Rust",
+    "name": "铁锈",
+    "altNames": [
+      "Rust"
+    ],
+    "state": "Solid",
+    "hash": -233232444,
+    "color": "#946b57",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.449,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1808,
+    "highTempTarget": "MoltenIron",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Copper",
+    "name": "铜",
+    "altNames": [
+      "Copper"
+    ],
+    "state": "Solid",
+    "hash": -1725038055,
+    "color": "#b8795b",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.385,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1357,
+    "highTempTarget": "MoltenCopper",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Cuprite",
+    "name": "铜矿",
+    "altNames": [
+      "Copper Ore"
+    ],
+    "state": "Solid",
+    "hash": -1736594426,
+    "color": "#a56751",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.386,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1357,
+    "highTempTarget": "MoltenCopper",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Nigiri",
+    "name": "握寿司",
+    "altNames": [
+      "Nigiri"
+    ],
+    "state": "Solid",
+    "hash": 2200000328,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "DirtyIce",
+    "name": "污染冰",
+    "altNames": [
+      "Polluted Ice"
+    ],
+    "state": "Solid",
+    "hash": 1664334585,
+    "color": "#a8ad8e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 3.05,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 252.5,
+    "highTempTarget": "DirtyWater",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "ToxicMud",
+    "name": "污染泥",
+    "altNames": [
+      "Polluted Mud"
+    ],
+    "state": "Solid",
+    "hash": 900133477,
+    "color": "#777d5d",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.83,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 372.84,
+    "highTempTarget": "Steam",
+    "highTempOre": "ToxicSand",
+    "highTempOreRatio": 0.4
+  },
+  {
+    "id": "MurkyBrineIce",
+    "name": "污染浓盐冰",
+    "altNames": [
+      "Polluted Brine Ice"
+    ],
+    "state": "Solid",
+    "hash": 1291367123,
+    "color": "#8f9994",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 3.6,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 247.65,
+    "highTempTarget": "MurkyBrine",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "MurkyBrine",
+    "name": "污染浓盐水",
+    "altNames": [
+      "Polluted",
+      "Polluted Brine"
+    ],
+    "state": "Liquid",
+    "hash": -2044124200,
+    "color": "#36433e",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 3.6,
+    "lowTempK": 247.65,
+    "lowTempTarget": "MurkyBrineIce",
+    "highTempK": 379.9,
+    "highTempTarget": "DirtyWater",
+    "highTempOre": "Salt",
+    "highTempOreRatio": 0.3
+  },
+  {
+    "id": "DirtyWater",
+    "name": "污染水",
+    "altNames": [
+      "Polluted Water",
+      "污水"
+    ],
+    "state": "Liquid",
+    "hash": 1832607973,
+    "color": "#bfbc49",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 4.179,
+    "lowTempK": 252.5,
+    "lowTempTarget": "DirtyIce",
+    "highTempK": 392.5,
+    "highTempTarget": "Steam",
+    "highTempOre": "Dirt",
+    "highTempOreRatio": 0.01
+  },
+  {
+    "id": "ToxicSand",
+    "name": "污染土",
+    "altNames": [
+      "Polluted Dirt",
+      "污染泥"
+    ],
+    "state": "Solid",
+    "hash": 869554203,
+    "color": "#777d5d",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.83,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1986,
+    "highTempTarget": "MoltenGlass",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "ContaminatedOxygen",
+    "name": "污染氧",
+    "altNames": [
+      "Polluted Oxygen"
+    ],
+    "state": "Gas",
+    "hash": 721531317,
+    "color": "#74712b",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 1.01,
+    "lowTempK": 90.19,
+    "lowTempTarget": "LiquidOxygen",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Tungsten",
+    "name": "钨",
+    "altNames": [
+      "Tungsten"
+    ],
+    "state": "Solid",
+    "hash": -1058835580,
+    "color": "#71797d",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.134,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 3695,
+    "highTempTarget": "MoltenTungsten",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Milk",
+    "name": "咸乳",
+    "altNames": [
+      "Brackene"
+    ],
+    "state": "Liquid",
+    "hash": 59201595,
+    "color": "#86ffa4",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 4.1,
+    "lowTempK": 256.65,
+    "lowTempTarget": "MilkIce",
+    "highTempK": 353.15,
+    "highTempTarget": "Brine",
+    "highTempOre": "MilkFat",
+    "highTempOreRatio": 0.1
+  },
+  {
+    "id": "MilkFat",
+    "name": "咸乳蜡",
+    "altNames": [
+      "Brackwax"
+    ],
+    "state": "Solid",
+    "hash": -1792538178,
+    "color": "#d0ae55",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.92,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 433,
+    "highTempTarget": "Naphtha",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Rubber",
+    "name": "橡胶",
+    "altNames": [
+      "Rubber"
+    ],
+    "state": "Solid",
+    "hash": -351425712,
+    "color": "#494543",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.8,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 493.15,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "RubberGasket",
+    "name": "橡胶密封圈",
+    "altNames": [
+      "Rubber Gasket"
+    ],
+    "state": "Solid",
+    "hash": 2100000044,
+    "color": "#8c7f72"
+  },
+  {
+    "id": "RubberBoots",
+    "name": "橡胶靴",
+    "altNames": [
+      "Rubber Boots"
+    ],
+    "state": "Special",
+    "hash": 2100000051,
+    "color": "#607c72"
+  },
+  {
+    "id": "BeanPlantSeed",
+    "name": "小吃豆",
+    "altNames": [
+      "BeanPlantSeed"
+    ],
+    "state": "Solid",
+    "hash": 2200000291,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "CrabShell",
+    "name": "蟹壳",
+    "altNames": [
+      "Crab Shell"
+    ],
+    "state": "Solid",
+    "hash": 2100000002,
+    "color": "#c98061"
+  },
+  {
+    "id": "Zinc",
+    "name": "锌",
+    "altNames": [
+      "Zinc"
+    ],
+    "state": "Solid",
+    "hash": 1617031780,
+    "color": "#8ca0a3",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.388,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 692.65,
+    "highTempTarget": "MoltenZinc",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "ZincOre",
+    "name": "锌矿",
+    "altNames": [
+      "Zinc Ore"
+    ],
+    "state": "Solid",
+    "hash": -1921520130,
+    "color": "#738b91",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.388,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 692.65,
+    "highTempTarget": "MoltenZinc",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Funky_Vest",
+    "name": "新潮时装",
+    "altNames": [
+      "Funky Vest"
+    ],
+    "state": "Special",
+    "hash": 2100000049,
+    "color": "#ba6a8c"
+  },
+  {
+    "id": "OrbitalResearchDatabank",
+    "name": "星际研究数据",
+    "altNames": [
+      "轨道研究数据",
+      "Orbital Research Databank"
+    ],
+    "state": "Special",
+    "hash": 2100000007,
+    "color": "#a686ff"
+  },
+  {
+    "id": "Void",
+    "name": "虚空",
+    "altNames": [
+      "Void"
+    ],
+    "state": "Vacuum",
+    "hash": -1456075980,
+    "color": "#8a8a8a",
+    "dlc": "",
+    "icon": "vacuum",
+    "specificHeat": 0,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 0,
+    "highTempTarget": "Void",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Basalt",
+    "name": "玄武岩",
+    "altNames": [
+      "Basalt"
+    ],
+    "state": "Solid",
+    "hash": 1347222069,
+    "color": "#646967",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.25,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1530,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Snow",
+    "name": "雪",
+    "altNames": [
+      "Snow"
+    ],
+    "state": "Solid",
+    "hash": 489261827,
+    "color": "#c9d7d6",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.05,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 272.5,
+    "highTempTarget": "Water",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "AdvancedCure",
+    "name": "血清瓶",
+    "altNames": [
+      "Advanced Cure"
+    ],
+    "state": "Solid",
+    "hash": 2100000038,
+    "color": "#c74f79"
+  },
+  {
+    "id": "SmokedFish",
+    "name": "熏鱼",
+    "altNames": [
+      "SmokedFish"
+    ],
+    "state": "Solid",
+    "hash": 2200000319,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Magma",
+    "name": "岩浆",
+    "altNames": [
+      "Magma"
+    ],
+    "state": "Liquid",
+    "hash": -1075911705,
+    "color": "#ff1a00",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 1,
+    "lowTempK": 1683,
+    "lowTempTarget": "IgneousRock",
+    "highTempK": 2630,
+    "highTempTarget": "RockGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "ResearchDatabank",
+    "name": "研究数据",
+    "altNames": [
+      "研究点数载具",
+      "Research Databank"
+    ],
+    "state": "Special",
+    "hash": 2100000006,
+    "color": "#62b6ff"
+  },
+  {
+    "id": "Salt",
+    "name": "盐",
+    "altNames": [
+      "Salt"
+    ],
+    "state": "Solid",
+    "hash": 381665462,
+    "color": "#c5c3b4",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.7,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1073,
+    "highTempTarget": "MoltenSalt",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SaltySticksFood",
+    "name": "盐棒",
+    "altNames": [
+      "SaltySticksFood"
+    ],
+    "state": "Solid",
+    "hash": 2200000322,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "SaltWater",
+    "name": "盐水",
+    "altNames": [
+      "Salt Water"
+    ],
+    "state": "Liquid",
+    "hash": 1911997537,
+    "color": "#ced2ec",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 4.1,
+    "lowTempK": 265.65,
+    "lowTempTarget": "Brine",
+    "highTempK": 372.84,
+    "highTempTarget": "Steam",
+    "highTempOre": "Salt",
+    "highTempOreRatio": 0.07
+  },
+  {
+    "id": "LightBugOrangeEgg",
+    "name": "阳光虫卵",
+    "altNames": [
+      "Sun Bug Egg"
+    ],
+    "state": "Solid",
+    "hash": 2100000039,
+    "color": "#e59b52"
+  },
+  {
+    "id": "Oxygen",
+    "name": "氧气",
+    "altNames": [
+      "Oxygen"
+    ],
+    "state": "Gas",
+    "hash": -1528777920,
+    "color": "#2ec0e7",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 1.005,
+    "lowTempK": 90.19,
+    "lowTempTarget": "LiquidOxygen",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Oxygen_Mask",
+    "name": "氧气面罩",
+    "altNames": [
+      "Oxygen Mask"
+    ],
+    "state": "Special",
+    "hash": 2100000042,
+    "color": "#7fb7c8"
+  },
+  {
+    "id": "OxyRock",
+    "name": "氧石",
+    "altNames": [
+      "Oxylite"
+    ],
+    "state": "Solid",
+    "hash": 1262005685,
+    "color": "#819d88",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1683,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SwampLilyFlower",
+    "name": "药用性植物",
+    "altNames": [
+      "SwampLilyFlower"
+    ],
+    "state": "Solid",
+    "hash": 2200000329,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Shale",
+    "name": "页岩",
+    "altNames": [
+      "Shale"
+    ],
+    "state": "Solid",
+    "hash": -1708952091,
+    "color": "#6e7776",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.25,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1100,
+    "highTempTarget": "Magma",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LiquidPropane",
+    "name": "液态丙烷",
+    "altNames": [
+      "Liquid",
+      "Liquid Propane"
+    ],
+    "state": "Liquid",
+    "hash": -645698215,
+    "color": "#293cff",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 2.4,
+    "lowTempK": 85,
+    "lowTempTarget": "SolidPropane",
+    "highTempK": 231,
+    "highTempTarget": "Propane",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LiquidCarbonDioxide",
+    "name": "液态二氧化碳",
+    "altNames": [
+      "Liquid Carbon Dioxide",
+      "液态CO2"
+    ],
+    "state": "Liquid",
+    "hash": -1526513293,
+    "color": "#0d0d0d",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.846,
+    "lowTempK": 216.6,
+    "lowTempTarget": "SolidCarbonDioxide",
+    "highTempK": 225,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LiquidHelium",
+    "name": "液态氦",
+    "altNames": [
+      "Helium"
+    ],
+    "state": "Liquid",
+    "hash": -1934139602,
+    "color": "#d83030",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.2,
+    "lowTempK": 0,
+    "lowTempTarget": null,
+    "highTempK": 4.22,
+    "highTempTarget": "Helium",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "NuclearWaste",
+    "name": "液态核废料",
+    "altNames": [
+      "核废料",
+      "Liquid Nuclear Waste"
+    ],
+    "state": "Liquid",
+    "hash": -232430636,
+    "color": "#c2e02a",
+    "dlc": "EXPANSION1_ID",
+    "icon": "liquid",
+    "specificHeat": 7.44,
+    "lowTempK": 300,
+    "lowTempTarget": "SolidNuclearWaste",
+    "highTempK": 800,
+    "highTempTarget": "Fallout",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LiquidMethane",
+    "name": "液态甲烷",
+    "altNames": [
+      "Liquid",
+      "Liquid Methane"
+    ],
+    "state": "Liquid",
+    "hash": 371787440,
+    "color": "#ff6e0f",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 2.191,
+    "lowTempK": 90.55,
+    "lowTempTarget": "SolidMethane",
+    "highTempK": 111.65,
+    "highTempTarget": "Methane",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LiquidPhosphorus",
+    "name": "液态磷",
+    "altNames": [
+      "Liquid",
+      "Liquid Phosphorus"
+    ],
+    "state": "Liquid",
+    "hash": 1323821489,
+    "color": "#3e1425",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.7697,
+    "lowTempK": 317.3,
+    "lowTempTarget": "Phosphorus",
+    "highTempK": 553.6,
+    "highTempTarget": "PhosphorusGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LiquidSulfur",
+    "name": "液态硫",
+    "altNames": [
+      "Liquid",
+      "Liquid Sulfur"
+    ],
+    "state": "Liquid",
+    "hash": -1108652427,
+    "color": "#ffff00",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.7,
+    "lowTempK": 388.35,
+    "lowTempTarget": "Sulfur",
+    "highTempK": 610.15,
+    "highTempTarget": "SulfurGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Chlorine",
+    "name": "液态氯",
+    "altNames": [
+      "Liquid Chlorine"
+    ],
+    "state": "Liquid",
+    "hash": -878033482,
+    "color": "#91e542",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.48,
+    "lowTempK": 172.17,
+    "lowTempTarget": "SolidChlorine",
+    "highTempK": 238.55,
+    "highTempTarget": "ChlorineGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LiquidHydrogen",
+    "name": "液态氢",
+    "altNames": [
+      "Liquid",
+      "Liquid Hydrogen"
+    ],
+    "state": "Liquid",
+    "hash": -751997156,
+    "color": "#d8548d",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 2.4,
+    "lowTempK": 14,
+    "lowTempTarget": "SolidHydrogen",
+    "highTempK": 21,
+    "highTempTarget": "Hydrogen",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Naphtha",
+    "name": "液态石脑油",
+    "altNames": [
+      "Liquid",
+      "Liquid Naphtha"
+    ],
+    "state": "Liquid",
+    "hash": 1157157570,
+    "color": "#000000",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 2.191,
+    "lowTempK": 223,
+    "lowTempTarget": "SolidNaphtha",
+    "highTempK": 812,
+    "highTempTarget": "SourGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LiquidOxygen",
+    "name": "液态氧",
+    "altNames": [
+      "Liquid",
+      "Liquid Oxygen"
+    ],
+    "state": "Liquid",
+    "hash": -1908044868,
+    "color": "#92deff",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 1.01,
+    "lowTempK": 54.36,
+    "lowTempTarget": "SolidOxygen",
+    "highTempK": 90.19,
+    "highTempTarget": "Oxygen",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "IntermediateCure",
+    "name": "医疗包",
+    "altNames": [
+      "Intermediate Cure"
+    ],
+    "state": "Solid",
+    "hash": 2100000037,
+    "color": "#64b7a8"
+  },
+  {
+    "id": "Iridium",
+    "name": "铱",
+    "altNames": [
+      "Iridium"
+    ],
+    "state": "Solid",
+    "hash": -198894563,
+    "color": "#777a7e",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.131,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 2719,
+    "highTempTarget": "MoltenIridium",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "GarbageElectrobank",
+    "name": "移动电源废料",
+    "altNames": [
+      "Garbage Electrobank"
+    ],
+    "state": "Solid",
+    "hash": 2100000052,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Creature",
+    "name": "遗传生物软泥",
+    "altNames": [
+      "Genetic",
+      "Genetic Ooze"
+    ],
+    "state": "Solid",
+    "hash": 976099455,
+    "color": "#bfbc49",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 3.47,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 10000,
+    "highTempTarget": "Creature",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Ethanol",
+    "name": "乙醇",
+    "altNames": [
+      "Ethanol"
+    ],
+    "state": "Liquid",
+    "hash": -87974045,
+    "color": "#00ffca",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 2.46,
+    "lowTempK": 159.1,
+    "lowTempTarget": "SolidEthanol",
+    "highTempK": 351.5,
+    "highTempTarget": "EthanolGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Isoresin",
+    "name": "异构树液",
+    "altNames": [
+      "Isosap"
+    ],
+    "state": "Solid",
+    "hash": -2008682336,
+    "color": "#a87877",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.3,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 473.15,
+    "highTempTarget": "Naphtha",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Electrum",
+    "name": "银金矿",
+    "altNames": [
+      "Electrum"
+    ],
+    "state": "Solid",
+    "hash": 28407099,
+    "color": "#c7a461",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.15,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1337,
+    "highTempTarget": "MoltenGold",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "DinosaurMeat",
+    "name": "硬肉",
+    "altNames": [
+      "DinosaurMeat"
+    ],
+    "state": "Solid",
+    "hash": 2200000317,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "DrySuit",
+    "name": "泳装",
+    "altNames": [
+      "Dry Suit"
+    ],
+    "state": "Special",
+    "hash": 2100000050,
+    "color": "#4f8eaa"
+  },
+  {
+    "id": "UraniumOre",
+    "name": "铀矿",
+    "altNames": [
+      "Uranium Ore"
+    ],
+    "state": "Solid",
+    "hash": 134298891,
+    "color": "#91dd5b",
+    "dlc": "EXPANSION1_ID",
+    "icon": "solid",
+    "specificHeat": 1,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 406,
+    "highTempTarget": "MoltenUranium",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "DisposableElectrobank_UraniumOre",
+    "name": "铀矿移动电源",
+    "altNames": [
+      "Uranium Ore Disposable Electrobank"
+    ],
+    "state": "Special",
+    "hash": 2100000046,
+    "color": "#7e9e6d"
+  },
+  {
+    "id": "Ink",
+    "name": "鱿鱼墨汁",
+    "altNames": [
+      "Squid",
+      "Squid Ink"
+    ],
+    "state": "Liquid",
+    "hash": 874674022,
+    "color": "#1b182d",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 2,
+    "lowTempK": 252.5,
+    "lowTempTarget": "FrozenInk",
+    "highTempK": 353.15,
+    "highTempTarget": "Mucus",
+    "highTempOre": "RefinedCarbon",
+    "highTempOreRatio": 0.1
+  },
+  {
+    "id": "SquidMeat",
+    "name": "鱿鱼肉",
+    "altNames": [
+      "SquidMeat"
+    ],
+    "state": "Solid",
+    "hash": 2200000327,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "FishMeat",
+    "name": "鱼肉",
+    "altNames": [
+      "Fish Meat"
+    ],
+    "state": "Solid",
+    "hash": 2100000012,
+    "color": "#c99188"
+  },
+  {
+    "id": "DeepFriedFish",
+    "name": "鱼肉卷",
+    "altNames": [
+      "DeepFriedFish"
+    ],
+    "state": "Solid",
+    "hash": 2200000293,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "FishFood",
+    "name": "鱼食",
+    "altNames": [
+      "Fish Food"
+    ],
+    "state": "Solid",
+    "hash": 2100000035,
+    "color": "#b78d58"
+  },
+  {
+    "id": "MissileLongRange",
+    "name": "宇宙内爆破弹",
+    "altNames": [
+      "Long Range Missile"
+    ],
+    "state": "Special",
+    "hash": 2100000054,
+    "color": "#c27a5a"
+  },
+  {
+    "id": "FeatherFabric",
+    "name": "羽毛纤维",
+    "altNames": [
+      "Feather Fabric"
+    ],
+    "state": "Solid",
+    "hash": 2100000018,
+    "color": "#d9c7ea"
+  },
+  {
+    "id": "Carrot",
+    "name": "羽叶果薯",
+    "altNames": [
+      "Carrot"
+    ],
+    "state": "Solid",
+    "hash": 2200000289,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "CrudeOil",
+    "name": "原油",
+    "altNames": [
+      "Crude Oil"
+    ],
+    "state": "Liquid",
+    "hash": -1412059381,
+    "color": "#000000",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 1.69,
+    "lowTempK": 233,
+    "lowTempTarget": "SolidCrudeOil",
+    "highTempK": 673,
+    "highTempTarget": "Petroleum",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Algae",
+    "name": "藻类",
+    "altNames": [
+      "Algae"
+    ],
+    "state": "Solid",
+    "hash": -1870043872,
+    "color": "#6e8d6c",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.2,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 398.15,
+    "highTempTarget": "Dirt",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "DeepFriedNosh",
+    "name": "炸豆小吃",
+    "altNames": [
+      "DeepFriedNosh"
+    ],
+    "state": "Solid",
+    "hash": 2200000292,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Mucus",
+    "name": "粘蛋白",
+    "altNames": [
+      "Mucin"
+    ],
+    "state": "Liquid",
+    "hash": 1618409177,
+    "color": "#aacdaa",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 3,
+    "lowTempK": null,
+    "lowTempTarget": "SolidMucus",
+    "highTempK": null,
+    "highTempTarget": "DirtyWater",
+    "highTempOre": "SlimeMold",
+    "highTempOreRatio": 0.3
+  },
+  {
+    "id": "PalmWood",
+    "name": "粘胶木材",
+    "altNames": [
+      "Gum Wood"
+    ],
+    "state": "Solid",
+    "hash": -1675462177,
+    "color": "#947454",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 2.3,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": null,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Clay",
+    "name": "粘土",
+    "altNames": [
+      "Clay"
+    ],
+    "state": "Solid",
+    "hash": 867327137,
+    "color": "#aa8068",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.92,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1200,
+    "highTempTarget": "Ceramic",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "ViscoGel",
+    "name": "粘性凝胶流体",
+    "altNames": [
+      "Visco-Gel",
+      "Visco-Gel Fluid"
+    ],
+    "state": "Liquid",
+    "hash": -1683093854,
+    "color": "#4f10b7",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 1.55,
+    "lowTempK": 242.5,
+    "lowTempTarget": "SolidViscoGel",
+    "highTempK": 753,
+    "highTempTarget": "Naphtha",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "LiquidGunk",
+    "name": "粘渣油",
+    "altNames": [
+      "Gunk"
+    ],
+    "state": "Liquid",
+    "hash": -714505017,
+    "color": "#512360",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 1.2,
+    "lowTempK": 265,
+    "lowTempTarget": "Gunk",
+    "highTempK": 721,
+    "highTempTarget": "Petroleum",
+    "highTempOre": "Sulfur",
+    "highTempOreRatio": 0.08
+  },
+  {
+    "id": "SwampFruit",
+    "name": "沼浆果冻",
+    "altNames": [
+      "SwampFruit"
+    ],
+    "state": "Solid",
+    "hash": 2200000277,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "SwampDelights",
+    "name": "沼泽欢愉",
+    "altNames": [
+      "SwampDelights"
+    ],
+    "state": "Solid",
+    "hash": 2200000278,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Sucrose",
+    "name": "蔗糖",
+    "altNames": [
+      "Sucrose"
+    ],
+    "state": "Solid",
+    "hash": -1960895024,
+    "color": "#d9e4ba",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 1.255,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 459,
+    "highTempTarget": "MoltenSucrose",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Urchin",
+    "name": "针胆",
+    "altNames": [
+      "Urchin"
+    ],
+    "state": "Solid",
+    "hash": 2200000316,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "UrchinMeat",
+    "name": "针胆黄",
+    "altNames": [
+      "UrchinMeat"
+    ],
+    "state": "Solid",
+    "hash": 2200000326,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Pearl",
+    "name": "珍珠",
+    "altNames": [
+      "Pearl"
+    ],
+    "state": "Solid",
+    "hash": 1120921638,
+    "color": "#d4d7c6",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.45,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 1098,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Vacuum",
+    "name": "真空",
+    "altNames": [
+      "Vacuum"
+    ],
+    "state": "Vacuum",
+    "hash": 758759285,
+    "color": "#13191b",
+    "dlc": "",
+    "icon": "vacuum",
+    "specificHeat": 0,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 0,
+    "highTempTarget": "Vacuum",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Steam",
+    "name": "蒸汽",
+    "altNames": [
+      "Steam"
+    ],
+    "state": "Gas",
+    "hash": -899515856,
+    "color": "#85c8e2",
+    "dlc": "",
+    "icon": "gas",
+    "specificHeat": 4.179,
+    "lowTempK": 372.5,
+    "lowTempTarget": "Water",
+    "highTempK": null,
+    "highTempTarget": null,
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "BasicFabric",
+    "name": "织物",
+    "altNames": [
+      "布料",
+      "Basic Fabric"
+    ],
+    "state": "Solid",
+    "hash": 2100000008,
+    "color": "#d5c7a3"
+  },
+  {
+    "id": "Kelp",
+    "name": "植物副产品",
+    "altNames": [
+      "Kelp"
+    ],
+    "state": "Solid",
+    "hash": 2200000313,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "PlantMeat",
+    "name": "植物肉",
+    "altNames": [
+      "Plant Meat"
+    ],
+    "state": "Solid",
+    "hash": 2100000014,
+    "color": "#a8ba7e"
+  },
+  {
+    "id": "PhytoOil",
+    "name": "植物润滑油",
+    "altNames": [
+      "Phyto",
+      "Phyto Oil"
+    ],
+    "state": "Liquid",
+    "hash": -20315850,
+    "color": "#98a82f",
+    "dlc": "",
+    "icon": "liquid",
+    "specificHeat": 0.9,
+    "lowTempK": 240,
+    "lowTempTarget": "FrozenPhytoOil",
+    "highTempK": 348.15,
+    "highTempTarget": "CarbonDioxide",
+    "highTempOre": "Algae",
+    "highTempOreRatio": 0.6666
+  },
+  {
+    "id": "PlantFiber",
+    "name": "植物外壳",
+    "altNames": [
+      "PlantFiber"
+    ],
+    "state": "Solid",
+    "hash": 2200000295,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "GrilledPrickleFruit",
+    "name": "炙烤刺果",
+    "altNames": [
+      "GrilledPrickleFruit"
+    ],
+    "state": "Solid",
+    "hash": 2200000276,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Unobtanium",
+    "name": "中子质",
+    "altNames": [
+      "Neutronium"
+    ],
+    "state": "Solid",
+    "hash": 1838482828,
+    "color": "#8d9092",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 10000,
+    "highTempTarget": "Unobtanium",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "Cinnabar",
+    "name": "朱砂矿",
+    "altNames": [
+      "Cinnabar Ore"
+    ],
+    "state": "Solid",
+    "hash": 1875790680,
+    "color": "#a45b51",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.386,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 856.65,
+    "highTempTarget": "MercuryGas",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  },
+  {
+    "id": "SelfChargingElectrobank",
+    "name": "自充电电池",
+    "altNames": [
+      "自充电电池组",
+      "Self Charging Electrobank"
+    ],
+    "state": "Solid",
+    "hash": 2100000009,
+    "color": "#b7a7ff"
+  },
+  {
+    "id": "BasicCure",
+    "name": "自主药",
+    "altNames": [
+      "BasicCure"
+    ],
+    "state": "Solid",
+    "hash": 2200000267,
+    "color": "#93a1a6"
+  },
+  {
+    "id": "Diamond",
+    "name": "钻石",
+    "altNames": [
+      "Diamond"
+    ],
+    "state": "Solid",
+    "hash": -2079931820,
+    "color": "#a2c8c8",
+    "dlc": "",
+    "icon": "solid",
+    "specificHeat": 0.516,
+    "lowTempK": null,
+    "lowTempTarget": null,
+    "highTempK": 4200,
+    "highTempTarget": "MoltenCarbon",
+    "highTempOre": null,
+    "highTempOreRatio": null
+  }
+]

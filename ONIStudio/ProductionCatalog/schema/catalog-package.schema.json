@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onistudio.local/schema/catalog-package.schema.json",
+  "title": "ONI Studio production catalog data package manifest",
+  "type": "object",
+  "required": ["schemaVersion", "dataVersion", "gameVersion", "periodSeconds", "locale", "generatedAt", "modules", "counts"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "dataVersion": { "type": "string", "minLength": 1 },
+    "gameVersion": { "type": "string", "minLength": 1 },
+    "periodSeconds": { "type": "number", "exclusiveMinimum": 0 },
+    "locale": { "type": "string", "minLength": 2 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "modules": {
+      "type": "object",
+      "required": ["meta", "dlcs", "resources", "recipes", "auditNotes"],
+      "additionalProperties": false,
+      "properties": {
+        "meta": { "type": "string", "minLength": 1 },
+        "dlcs": { "type": "string", "minLength": 1 },
+        "resources": { "type": "string", "minLength": 1 },
+        "auditNotes": { "type": "string", "minLength": 1 },
+        "recipes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["resources", "recipes", "byCategory"],
+      "additionalProperties": false,
+      "properties": {
+        "resources": { "type": "integer", "minimum": 1 },
+        "recipes": { "type": "integer", "minimum": 1 },
+        "byCategory": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "sourceInventory": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    }
+  }
+}

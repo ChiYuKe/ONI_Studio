@@ -1,0 +1,2035 @@
+[
+  {
+    "id": "ecological:Compostable",
+    "name": "生态来源 · 堆肥原料",
+    "variant": "有机废弃物（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:Compostable",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:Compostable",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Compostable",
+        "resourceId": "Compostable",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "可堆肥食物残渣/植物废料被堆肥堆消耗；来源是农场与厨房废料流，需给出该基地实际可堆肥 kg/s。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:CrabShell",
+    "name": "生态来源 · 蟹壳",
+    "variant": "蟹类死亡外壳（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:CrabShell",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:CrabShell",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:CrabShell",
+        "resourceId": "CrabShell",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 螃蟹成体死亡掉落 CrabShell；需按养殖出栏/死亡收集平均速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:DinosaurMeat",
+    "name": "生态来源 · 硬肉",
+    "variant": "掠食恐龙死亡（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:DinosaurMeat",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:DinosaurMeat",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:DinosaurMeat",
+        "resourceId": "DinosaurMeat",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 Raptor/Stego 等成体死亡掉落 DinosaurMeat（5/12 kg）；需按养殖出栏平均速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:EggShell",
+    "name": "生态来源 · 蛋壳",
+    "variant": "孵化后的蛋壳（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:EggShell",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:EggShell",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:EggShell",
+        "resourceId": "EggShell",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 小动物卵孵化后留下蛋壳；需按实际孵化/收集平均速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:GarbageElectrobank",
+    "name": "生态来源 · 移动电源废料",
+    "variant": "废弃电池回收物（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:GarbageElectrobank",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:GarbageElectrobank",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:GarbageElectrobank",
+        "resourceId": "GarbageElectrobank",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 仿生类电池耗尽/弃置形成的废电池；需按实际报废/回收平均速率提供，未推定使用周期。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:IceBellyPoop",
+    "name": "生态来源 · 绒犸兔碎糜",
+    "variant": "绒犸兔排泄物（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:IceBellyPoop",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:IceBellyPoop",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:IceBellyPoop",
+        "resourceId": "IceBellyPoop",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 IceBelly 绒犸兔的排泄碎片；需按实际饲喂后的平均排泄速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:LightBugOrangeEgg",
+    "name": "生态来源 · 阳光虫卵",
+    "variant": "阳光虫产卵（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:LightBugOrangeEgg",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:LightBugOrangeEgg",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:LightBugOrangeEgg",
+        "resourceId": "LightBugOrangeEgg",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 阳光虫（LightBugOrange）成体产下的蛋；用于血清瓶配方，需按实际养殖产蛋平均速率提供，未推定生命周期/产率。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:RawEgg",
+    "name": "生态来源 · 生蛋",
+    "variant": "小动物产蛋（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:RawEgg",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:RawEgg",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:RawEgg",
+        "resourceId": "RawEgg",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 可产蛋小动物周期性产卵；RawEgg 是蛋类代表，需按实际产蛋平均速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:ShellfishMeat",
+    "name": "生态来源 · 贝肉",
+    "variant": "蟹/龟等贝肉（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:ShellfishMeat",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:ShellfishMeat",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ShellfishMeat",
+        "resourceId": "ShellfishMeat",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 Crab、CrabFreshWater、CrabWood、SeaTurtle 等死亡掉落 ShellfishMeat；需按养殖出栏平均速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:Worn_Atmo_Suit",
+    "name": "生态来源 · 磨损的气压服",
+    "variant": "使用后磨损的气压服（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:Worn_Atmo_Suit",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:Worn_Atmo_Suit",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Worn_Atmo_Suit",
+        "resourceId": "Worn_Atmo_Suit",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 复制人穿着气压服消耗耐久后归还的磨损装备；需按实际使用/磨损回收平均速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:Worn_Jet_Suit",
+    "name": "生态来源 · 磨损的喷气服",
+    "variant": "使用后磨损的喷气服（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:Worn_Jet_Suit",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:Worn_Jet_Suit",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Worn_Jet_Suit",
+        "resourceId": "Worn_Jet_Suit",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 复制人使用喷气服消耗耐久后归还的磨损装备；需按实际使用/磨损回收平均速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:Worn_Lead_Suit",
+    "name": "生态来源 · 磨损的铅服",
+    "variant": "使用后磨损的铅服（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:Worn_Lead_Suit",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:Worn_Lead_Suit",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Worn_Lead_Suit",
+        "resourceId": "Worn_Lead_Suit",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 复制人使用铅服消耗耐久后归还的磨损装备；需按实际使用/磨损回收平均速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "ecological:Worn_Oxygen_Mask",
+    "name": "生态来源 · 磨损的氧气面罩",
+    "variant": "使用后磨损的氧气面罩（需填平均获取速率）",
+    "category": "natural",
+    "producerId": "ecological:Worn_Oxygen_Mask",
+    "producerName": "生态/养殖来源",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "ecological:Worn_Oxygen_Mask",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Worn_Oxygen_Mask",
+        "resourceId": "Worn_Oxygen_Mask",
+        "rate": null,
+        "label": "该来源长期平均可获取量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 creature/product relationship; steady harvesting rate is not a fixed-rate building recipe",
+    "version": "U60-766861",
+    "basis": "U60 复制人使用氧气面罩消耗耐久后归还的磨损装备；需按实际使用/磨损回收平均速率提供。",
+    "notes": [
+      "这是关系来源，不是固定产率配方；生命周期、繁殖、喂养、照料或废弃量未模拟，必须手动填写实际平均获取 kg/s。",
+      "未填平均速率时保持待补参数，不按需无限供应。"
+    ],
+    "tags": [
+      "生态来源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Aerogel",
+    "name": "自然来源 · 气凝胶",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Aerogel",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Aerogel",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Aerogel",
+        "resourceId": "Aerogel",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Aerogel (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "气凝胶是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:AluminumOre",
+    "name": "自然来源 · 铝矿",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:AluminumOre",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:AluminumOre",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:AluminumOre",
+        "resourceId": "AluminumOre",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element AluminumOre (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "铝矿是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Basalt",
+    "name": "自然来源 · 玄武岩",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Basalt",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Basalt",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Basalt",
+        "resourceId": "Basalt",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Basalt (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "玄武岩是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Bitumen",
+    "name": "自然来源 · 沥青",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Bitumen",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Bitumen",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Bitumen",
+        "resourceId": "Bitumen",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Bitumen (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "沥青是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Brick",
+    "name": "自然来源 · 红砖",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Brick",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Brick",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Brick",
+        "resourceId": "Brick",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Brick (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "红砖是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:CarbonFibre",
+    "name": "自然来源 · 碳纤维",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:CarbonFibre",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:CarbonFibre",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:CarbonFibre",
+        "resourceId": "CarbonFibre",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element CarbonFibre (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "碳纤维是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Cement",
+    "name": "自然来源 · 水泥",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Cement",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Cement",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Cement",
+        "resourceId": "Cement",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Cement (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "水泥是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:CementMix",
+    "name": "自然来源 · 水泥混合料",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:CementMix",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:CementMix",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:CementMix",
+        "resourceId": "CementMix",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element CementMix (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "水泥混合料是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Cinnabar",
+    "name": "自然来源 · 朱砂矿",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Cinnabar",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Cinnabar",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Cinnabar",
+        "resourceId": "Cinnabar",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Cinnabar (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "朱砂矿是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Cobaltite",
+    "name": "自然来源 · 钴矿",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Cobaltite",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Cobaltite",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Cobaltite",
+        "resourceId": "Cobaltite",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Cobaltite (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "钴矿是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:COMPOSITION",
+    "name": "自然来源 · 复合物",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:COMPOSITION",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:COMPOSITION",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:COMPOSITION",
+        "resourceId": "COMPOSITION",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element COMPOSITION (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "复合物是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Corallium",
+    "name": "自然来源 · 珊瑚质",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Corallium",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Corallium",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Corallium",
+        "resourceId": "Corallium",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Corallium (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "珊瑚质是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Corium",
+    "name": "自然来源 · 堆芯熔融物",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Corium",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Corium",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Corium",
+        "resourceId": "Corium",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Corium (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "堆芯熔融物是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:CrushedIce",
+    "name": "自然来源 · 碎冰",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:CrushedIce",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:CrushedIce",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:CrushedIce",
+        "resourceId": "CrushedIce",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element CrushedIce (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "碎冰是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:CrushedRock",
+    "name": "自然来源 · 碎岩",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:CrushedRock",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:CrushedRock",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:CrushedRock",
+        "resourceId": "CrushedRock",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element CrushedRock (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "碎岩是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Cuprite",
+    "name": "自然来源 · 铜矿",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Cuprite",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Cuprite",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Cuprite",
+        "resourceId": "Cuprite",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Cuprite (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "铜矿是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Electrum",
+    "name": "自然来源 · 银金矿",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Electrum",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Electrum",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Electrum",
+        "resourceId": "Electrum",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Electrum (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "银金矿是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:FoolsGold",
+    "name": "自然来源 · 黄铁矿",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:FoolsGold",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:FoolsGold",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:FoolsGold",
+        "resourceId": "FoolsGold",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element FoolsGold (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "黄铁矿是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Granite",
+    "name": "自然来源 · 花岗岩",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Granite",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Granite",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Granite",
+        "resourceId": "Granite",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Granite (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "花岗岩是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Graphite",
+    "name": "自然来源 · 石墨",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Graphite",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Graphite",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Graphite",
+        "resourceId": "Graphite",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Graphite (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "石墨是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:MaficRock",
+    "name": "自然来源 · 镁铁质岩",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:MaficRock",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:MaficRock",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:MaficRock",
+        "resourceId": "MaficRock",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element MaficRock (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "镁铁质岩是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:NickelOre",
+    "name": "自然来源 · 镍矿",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:NickelOre",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:NickelOre",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:NickelOre",
+        "resourceId": "NickelOre",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element NickelOre (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "镍矿是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:PhosphateNodules",
+    "name": "自然来源 · 磷酸盐结晶",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:PhosphateNodules",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:PhosphateNodules",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:PhosphateNodules",
+        "resourceId": "PhosphateNodules",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element PhosphateNodules (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "磷酸盐结晶是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Radium",
+    "name": "自然来源 · 镭",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Radium",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Radium",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Radium",
+        "resourceId": "Radium",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Radium (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "镭是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Rust",
+    "name": "自然来源 · 铁锈",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Rust",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Rust",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Rust",
+        "resourceId": "Rust",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Rust (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "铁锈是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:SandCement",
+    "name": "自然来源 · 砂水泥",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:SandCement",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:SandCement",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SandCement",
+        "resourceId": "SandCement",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element SandCement (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "砂水泥是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:SandStone",
+    "name": "自然来源 · 砂岩",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:SandStone",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:SandStone",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SandStone",
+        "resourceId": "SandStone",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element SandStone (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "砂岩是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Shale",
+    "name": "自然来源 · 页岩",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Shale",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Shale",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Shale",
+        "resourceId": "Shale",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Shale (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "页岩是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:SiltStone",
+    "name": "自然来源 · 粉砂岩",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:SiltStone",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:SiltStone",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SiltStone",
+        "resourceId": "SiltStone",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element SiltStone (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "粉砂岩是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Slabs",
+    "name": "自然来源 · 建筑板材",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Slabs",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Slabs",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Slabs",
+        "resourceId": "Slabs",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Slabs (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "建筑板材是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Snow",
+    "name": "自然来源 · 雪",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Snow",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Snow",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Snow",
+        "resourceId": "Snow",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Snow (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "雪是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:StableSnow",
+    "name": "自然来源 · 紧压雪",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:StableSnow",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:StableSnow",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:StableSnow",
+        "resourceId": "StableSnow",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element StableSnow (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "紧压雪是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:SugarWater",
+    "name": "自然来源 · 花蜜",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:SugarWater",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:SugarWater",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SugarWater",
+        "resourceId": "SugarWater",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element SugarWater (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "花蜜是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:ToxicMud",
+    "name": "自然来源 · 污染泥",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:ToxicMud",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:ToxicMud",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ToxicMud",
+        "resourceId": "ToxicMud",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element ToxicMud (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "污染泥是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Wolframite",
+    "name": "自然来源 · 黑钨矿",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Wolframite",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Wolframite",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Wolframite",
+        "resourceId": "Wolframite",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Wolframite (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "黑钨矿是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:Yellowcake",
+    "name": "自然来源 · 黄饼",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:Yellowcake",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:Yellowcake",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Yellowcake",
+        "resourceId": "Yellowcake",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element Yellowcake (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "黄饼是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  },
+  {
+    "id": "natural:ZincOre",
+    "name": "自然来源 · 锌矿",
+    "variant": "世界地块/生态（需填采集速率）",
+    "category": "natural",
+    "producerId": "natural:ZincOre",
+    "producerName": "自然环境",
+    "producerKind": "process",
+    "unit": "处",
+    "iconKey": "natural:ZincOre",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ZincOre",
+        "resourceId": "ZincOre",
+        "rate": null,
+        "label": "该处长期平均可采集量"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": false,
+    "source": "U60 element ZincOre (SeedData/elements); no fixed-rate crafting producer extracted",
+    "version": "U60-766861",
+    "basis": "锌矿是 U60 世界元素/生态资源；当前规则中没有固定产率的建筑或相变配方生产它。以“自然来源”保留关系，采集速率必须按实际矿藏/生态给定，不注入虚构产率。",
+    "notes": [
+      "矿藏总量有限或生态再生时，应填该处可持续的平均采集 kg/s；不保证长期持续。",
+      "未填写平均速率时保持待补参数，不自动当作无限来源或按需可用。",
+      "若游戏中该资源可由尚未移植的建筑/生物产出，这里只补外部采集关系，不代表它只有天然来源。"
+    ],
+    "tags": [
+      "自然来源",
+      "世界资源",
+      "需给定平均速率"
+    ]
+  }
+]

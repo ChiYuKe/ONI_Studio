@@ -8,7 +8,7 @@ export const STATE_LABELS: Record<ElementState, string> = {
 }
 
 export const CATEGORY_LABELS: Record<RecipeDef['category'], string> = {
-  continuous: '连续运行', batch: '按批加工', plant: '植物', critter: '小动物', duplicant: '复制人', geyser: '间歇泉', natural: '自然来源', transition: '元素变化', cooling: '冷却设备',
+  continuous: '连续运行', batch: '按批加工', plant: '植物', critter: '小动物', duplicant: '复制人', geyser: '间歇泉', natural: '自然来源', transition: '元素变化', cooling: '冷却设备', material: '材料',
 }
 
 export const GAME_MODE_LABELS: Record<GameMode, string> = {
@@ -116,7 +116,7 @@ export class ProductionCatalog {
     return out
   }
 
-  /** Distinct producer groups for the "我有多少建筑" picker. */
+  /** Distinct producer groups for building-oriented pickers. */
   producerNames(selection?: CatalogSelection): { producerId: string; name: string; recipes: RecipeDef[] }[] {
     const groups = new Map<string, { producerId: string; name: string; recipes: RecipeDef[] }>()
     for (const recipe of this.recipes) {

@@ -1,0 +1,1418 @@
+[
+  {
+    "id": "geyser:ChlorineGeyser",
+    "name": "氯气间歇泉",
+    "variant": "喷发：氯气",
+    "category": "geyser",
+    "producerId": "ChlorineGeyser",
+    "producerName": "氯气间歇泉",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ChlorineGas",
+        "resourceId": "ChlorineGas",
+        "rate": null,
+        "label": "氯气（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (ChlorineGeyser; legacy_chlorine_geyser)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 氯气，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "ChlorineGas"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_big_volcano",
+    "name": "火山",
+    "variant": "喷发：岩浆",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_big_volcano",
+    "producerName": "火山",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Magma",
+        "resourceId": "Magma",
+        "rate": null,
+        "label": "岩浆（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_big_volcano; big_volcano)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 岩浆，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "Magma"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_chlorine_gas",
+    "name": "氯气喷孔",
+    "variant": "喷发：氯气",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_chlorine_gas",
+    "producerName": "氯气喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ChlorineGas",
+        "resourceId": "ChlorineGas",
+        "rate": null,
+        "label": "氯气（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_chlorine_gas; chlorine_gas)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 氯气，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "ChlorineGas"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_chlorine_gas_cool",
+    "name": "低温氯气喷孔",
+    "variant": "喷发：氯气",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_chlorine_gas_cool",
+    "producerName": "低温氯气喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ChlorineGas",
+        "resourceId": "ChlorineGas",
+        "rate": null,
+        "label": "氯气（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_chlorine_gas_cool; chlorine_gas_cool)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 氯气，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "ChlorineGas"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_filthy_water",
+    "name": "污水泉",
+    "variant": "喷发：污染水",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_filthy_water",
+    "producerName": "污水泉",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": null,
+        "label": "污染水（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_filthy_water; filthy_water)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 污染水，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "DirtyWater"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_hot_co2",
+    "name": "二氧化碳喷孔",
+    "variant": "喷发：二氧化碳",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_hot_co2",
+    "producerName": "二氧化碳喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": null,
+        "label": "二氧化碳（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_hot_co2; hot_co2)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 二氧化碳，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "CarbonDioxide"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_hot_hydrogen",
+    "name": "氢气喷孔",
+    "variant": "喷发：氢气",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_hot_hydrogen",
+    "producerName": "氢气喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Hydrogen",
+        "resourceId": "Hydrogen",
+        "rate": null,
+        "label": "氢气（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_hot_hydrogen; hot_hydrogen)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 氢气，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "Hydrogen"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_hot_po2",
+    "name": "高温污氧喷孔",
+    "variant": "喷发：污染氧",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_hot_po2",
+    "producerName": "高温污氧喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ContaminatedOxygen",
+        "resourceId": "ContaminatedOxygen",
+        "rate": null,
+        "label": "污染氧（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_hot_po2; hot_po2)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 污染氧，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "ContaminatedOxygen"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_hot_steam",
+    "name": "蒸汽喷孔",
+    "variant": "喷发：蒸汽",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_hot_steam",
+    "producerName": "蒸汽喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Steam",
+        "resourceId": "Steam",
+        "rate": null,
+        "label": "蒸汽（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_hot_steam; hot_steam)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 蒸汽，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "Steam"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_hot_water",
+    "name": "清水泉",
+    "variant": "喷发：水",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_hot_water",
+    "producerName": "清水泉",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Water",
+        "resourceId": "Water",
+        "rate": null,
+        "label": "水（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_hot_water; hot_water)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 水，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "Water"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_liquid_co2",
+    "name": "二氧化碳泉",
+    "variant": "喷发：液态二氧化碳",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_liquid_co2",
+    "producerName": "二氧化碳泉",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:LiquidCarbonDioxide",
+        "resourceId": "LiquidCarbonDioxide",
+        "rate": null,
+        "label": "液态二氧化碳（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_liquid_co2; liquid_co2)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 液态二氧化碳，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "LiquidCarbonDioxide"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_liquid_sulfur",
+    "name": "液硫泉",
+    "variant": "喷发：液态硫",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_liquid_sulfur",
+    "producerName": "液硫泉",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:LiquidSulfur",
+        "resourceId": "LiquidSulfur",
+        "rate": null,
+        "label": "液态硫（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_liquid_sulfur; liquid_sulfur)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 液态硫，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "需要内容包：EXPANSION1_ID"
+    ],
+    "tags": [
+      "间歇泉",
+      "EXPANSION1_ID",
+      "LiquidSulfur"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_methane",
+    "name": "天然气喷孔",
+    "variant": "喷发：天然气",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_methane",
+    "producerName": "天然气喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Methane",
+        "resourceId": "Methane",
+        "rate": null,
+        "label": "天然气（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_methane; methane)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 天然气，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "Methane"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_molten_aluminum",
+    "name": "铝火山",
+    "variant": "喷发：熔融铝",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_molten_aluminum",
+    "producerName": "铝火山",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:MoltenAluminum",
+        "resourceId": "MoltenAluminum",
+        "rate": null,
+        "label": "熔融铝（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_molten_aluminum; molten_aluminum)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 熔融铝，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "需要内容包：EXPANSION1_ID"
+    ],
+    "tags": [
+      "间歇泉",
+      "EXPANSION1_ID",
+      "MoltenAluminum"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_molten_cobalt",
+    "name": "钴火山",
+    "variant": "喷发：熔融钴",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_molten_cobalt",
+    "producerName": "钴火山",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:MoltenCobalt",
+        "resourceId": "MoltenCobalt",
+        "rate": null,
+        "label": "熔融钴（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_molten_cobalt; molten_cobalt)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 熔融钴，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "需要内容包：EXPANSION1_ID"
+    ],
+    "tags": [
+      "间歇泉",
+      "EXPANSION1_ID",
+      "MoltenCobalt"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_molten_copper",
+    "name": "铜火山",
+    "variant": "喷发：熔融铜",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_molten_copper",
+    "producerName": "铜火山",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:MoltenCopper",
+        "resourceId": "MoltenCopper",
+        "rate": null,
+        "label": "熔融铜（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_molten_copper; molten_copper)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 熔融铜，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "MoltenCopper"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_molten_gold",
+    "name": "金火山",
+    "variant": "喷发：熔融金",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_molten_gold",
+    "producerName": "金火山",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:MoltenGold",
+        "resourceId": "MoltenGold",
+        "rate": null,
+        "label": "熔融金（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_molten_gold; molten_gold)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 熔融金，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "MoltenGold"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_molten_iron",
+    "name": "铁火山",
+    "variant": "喷发：熔融铁",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_molten_iron",
+    "producerName": "铁火山",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:MoltenIron",
+        "resourceId": "MoltenIron",
+        "rate": null,
+        "label": "熔融铁（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_molten_iron; molten_iron)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 熔融铁，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "MoltenIron"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_molten_niobium",
+    "name": "铌火山",
+    "variant": "喷发：熔融铌",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_molten_niobium",
+    "producerName": "铌火山",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:MoltenNiobium",
+        "resourceId": "MoltenNiobium",
+        "rate": null,
+        "label": "熔融铌（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_molten_niobium; molten_niobium)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 熔融铌，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "需要内容包：EXPANSION1_ID"
+    ],
+    "tags": [
+      "间歇泉",
+      "EXPANSION1_ID",
+      "MoltenNiobium"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_molten_tungsten",
+    "name": "钨火山",
+    "variant": "喷发：熔融钨",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_molten_tungsten",
+    "producerName": "钨火山",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:MoltenTungsten",
+        "resourceId": "MoltenTungsten",
+        "rate": null,
+        "label": "熔融钨（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_molten_tungsten; molten_tungsten)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 熔融钨，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "需要内容包：EXPANSION1_ID"
+    ],
+    "tags": [
+      "间歇泉",
+      "EXPANSION1_ID",
+      "MoltenTungsten"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_murky_brine",
+    "name": "污染浓盐泉",
+    "variant": "喷发：污染浓盐水",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_murky_brine",
+    "producerName": "污染浓盐泉",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:MurkyBrine",
+        "resourceId": "MurkyBrine",
+        "rate": null,
+        "label": "污染浓盐水（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_murky_brine; murky_brine)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 污染浓盐水，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "需要内容包：DLC5_ID"
+    ],
+    "tags": [
+      "间歇泉",
+      "DLC5_ID",
+      "MurkyBrine"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_oil_drip",
+    "name": "渗油裂缝",
+    "variant": "喷发：原油",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_oil_drip",
+    "producerName": "渗油裂缝",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:CrudeOil",
+        "resourceId": "CrudeOil",
+        "rate": null,
+        "label": "原油（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_oil_drip; oil_drip)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 原油，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "CrudeOil"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_salt_water",
+    "name": "盐水泉",
+    "variant": "喷发：盐水",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_salt_water",
+    "producerName": "盐水泉",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SaltWater",
+        "resourceId": "SaltWater",
+        "rate": null,
+        "label": "盐水（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_salt_water; salt_water)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 盐水，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "SaltWater"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_slimy_po2",
+    "name": "含菌污氧喷孔",
+    "variant": "喷发：污染氧",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_slimy_po2",
+    "producerName": "含菌污氧喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ContaminatedOxygen",
+        "resourceId": "ContaminatedOxygen",
+        "rate": null,
+        "label": "污染氧（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_slimy_po2; slimy_po2)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 污染氧，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "ContaminatedOxygen"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_slush_salt_water",
+    "name": "低温盐泥泉",
+    "variant": "喷发：浓盐水",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_slush_salt_water",
+    "producerName": "低温盐泥泉",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Brine",
+        "resourceId": "Brine",
+        "rate": null,
+        "label": "浓盐水（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_slush_salt_water; slush_salt_water)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 浓盐水，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "Brine"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_slush_water",
+    "name": "低温泥浆泉",
+    "variant": "喷发：污染水",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_slush_water",
+    "producerName": "低温泥浆泉",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": null,
+        "label": "污染水（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_slush_water; slush_water)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 污染水，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "DirtyWater"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_small_volcano",
+    "name": "小型火山",
+    "variant": "喷发：岩浆",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_small_volcano",
+    "producerName": "小型火山",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Magma",
+        "resourceId": "Magma",
+        "rate": null,
+        "label": "岩浆（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_small_volcano; small_volcano)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 岩浆，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "Magma"
+    ]
+  },
+  {
+    "id": "geyser:GeyserGeneric_steam",
+    "name": "低温蒸汽喷孔",
+    "variant": "喷发：蒸汽",
+    "category": "geyser",
+    "producerId": "GeyserGeneric_steam",
+    "producerName": "低温蒸汽喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Steam",
+        "resourceId": "Steam",
+        "rate": null,
+        "label": "蒸汽（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (GeyserGeneric_steam; steam)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 蒸汽，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "Steam"
+    ]
+  },
+  {
+    "id": "geyser:MethaneGeyser",
+    "name": "天然气喷孔",
+    "variant": "喷发：天然气",
+    "category": "geyser",
+    "producerId": "MethaneGeyser",
+    "producerName": "天然气喷孔",
+    "producerKind": "geyser",
+    "unit": "口",
+    "iconKey": "Geyser",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Methane",
+        "resourceId": "Methane",
+        "rate": null,
+        "label": "天然气（长期平均）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "natural",
+    "switchable": false,
+    "defaultMode": "natural",
+    "defaultAverageRate": 0.1,
+    "throughputFixed": false,
+    "source": "Assembly-CSharp/GeyserGenericConfig.cs; SeedCatalog/seed-geysers.json (MethaneGeyser; legacy_methane_geyser)",
+    "version": "U60-766861",
+    "basis": "长期全周期平均 天然气，量已含活跃与休眠时间；每周期长期平均量 = 平均速率 kg/s × 600。示例默认 0.1 kg/s → 60 kg/周期，需按实例填写。",
+    "conditions": [
+      {
+        "id": "active",
+        "label": "喷发周期",
+        "kind": "other",
+        "required": "长期平均值已折减活跃/休眠；非连续供给"
+      }
+    ],
+    "notes": [
+      "默认平均速率只是测试实例值 0.1 kg/s，需按实际喷泉填写；平均值不保证休眠时也有连续供给。",
+      "本体内容。"
+    ],
+    "tags": [
+      "间歇泉",
+      "Methane"
+    ]
+  }
+]

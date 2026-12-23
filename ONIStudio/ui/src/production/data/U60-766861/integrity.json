@@ -1,0 +1,19 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "meta.json": "049a01035a781aa745c2a83a1ea03df282576d27f1b4668dc4b9b8307747136d",
+    "dlcs.json": "698fb59530ed59ac3232652f4c1be13d4276c2a99db2c0a24f8c32ee6aeffe90",
+    "resources.json": "c164443dcaf6736f4459ee199757f7e7faeec6133d5498eddc7910ae77d6c0b8",
+    "recipes/batch.json": "692b6d0e2de1809da681a45c89e43698a9a2de9c1ba7b7a8d2771a57ac0113c0",
+    "recipes/continuous.json": "2571325eb5cdedf097f97942a43433f21387b034ade0010307d7d32794490fa5",
+    "recipes/cooling.json": "7155af9312ca231f96f0e8555422e2e3829e9cf880a5755e0fb3922701e7da19",
+    "recipes/critter.json": "9d5ed3242032bfde413791861bba9787bea17a9d9e8423a5509df244ee905d73",
+    "recipes/duplicant.json": "6f7194cebdedb7918a0e7ed79d0f563d9c33f978b16763d4580b08d01f39a185",
+    "recipes/geyser.json": "c45c1e52a365a03a5a41c702e922ff52070e225c6f55a8633b9c8fe8610dc17d",
+    "recipes/natural.json": "da681640bb682f12d464ca3d483a1d6aadc45c7b05ba09843cabb7a4f1fb5667",
+    "recipes/plant.json": "015524047212192058c644917e25ff20ac7bbb95e5cdc6303e872df7bea695bf",
+    "recipes/transition.json": "b41e37b751fcb34884ef1fe8d8a2cad207b28407dee6baea28addeab36a3c310",
+    "recipes/material.json": "cb8103cf4f633dd55c0bcc999b82914aca63b04b624bb1816a533ef0e8808606",
+    "audit-notes.json": "cfb3eb24e929d8b53a547320ee62462824d416f5762a7ecf5f432fdbf95eeb31"
+  }
+}

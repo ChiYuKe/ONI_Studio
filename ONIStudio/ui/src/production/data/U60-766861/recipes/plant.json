@@ -1,0 +1,3971 @@
+[
+  {
+    "id": "crop:BasicFabricPlant.planted",
+    "name": "顶针芦苇",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "BasicFabricPlant",
+    "producerName": "顶针芦苇",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "BasicFabricPlant",
+    "inputs": [
+      {
+        "id": "in:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.266666666666667,
+        "label": "污染水（灌溉）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:BasicFabric",
+        "resourceId": "BasicFabric",
+        "rate": 0.000833333333333,
+        "label": "织物（每 1200 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BasicFabricMaterialPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 1200 秒收获 1 kg 织物，即 0.5 kg/周期；污染水 160 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 295.15,
+        "max": 310.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "污染水 160 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "织物"
+    ]
+  },
+  {
+    "id": "crop:BasicFabricPlant.wild",
+    "name": "顶针芦苇",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "BasicFabricPlant",
+    "producerName": "顶针芦苇",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "BasicFabricPlant",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:BasicFabric",
+        "resourceId": "BasicFabric",
+        "rate": 0.000208333333333,
+        "label": "织物（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BasicFabricMaterialPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.125 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 295.15,
+        "max": 310.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "织物"
+    ]
+  },
+  {
+    "id": "crop:BasicSingleHarvestPlant.planted",
+    "name": "米虱木",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "BasicSingleHarvestPlant",
+    "producerName": "米虱木",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "BasicSingleHarvestPlant",
+    "inputs": [
+      {
+        "id": "in:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.016666666666667,
+        "label": "泥土（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:BasicPlantFood",
+        "resourceId": "BasicPlantFood",
+        "rate": 0.000555555555556,
+        "label": "米虱（每 1800 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BasicSingleHarvestPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 1800 秒收获 1 kg 米虱，即 0.333 kg/周期；泥土 10 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 303.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "泥土 10 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "米虱"
+    ]
+  },
+  {
+    "id": "crop:BasicSingleHarvestPlant.wild",
+    "name": "米虱木",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "BasicSingleHarvestPlant",
+    "producerName": "米虱木",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "BasicSingleHarvestPlant",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:BasicPlantFood",
+        "resourceId": "BasicPlantFood",
+        "rate": 0.000138888888889,
+        "label": "米虱（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BasicSingleHarvestPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.083 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 303.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "米虱"
+    ]
+  },
+  {
+    "id": "crop:BeanPlant.planted",
+    "name": "小吃芽",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "BeanPlant",
+    "producerName": "小吃芽",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "BeanPlant",
+    "inputs": [
+      {
+        "id": "in:Ethanol",
+        "resourceId": "Ethanol",
+        "rate": 0.033333333333333,
+        "label": "乙醇（灌溉）"
+      },
+      {
+        "id": "in:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.008333333333333,
+        "label": "泥土（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:BeanPlantSeed",
+        "resourceId": "BeanPlantSeed",
+        "rate": 0.000952380952381,
+        "label": "小吃豆（每 12600 秒收 12 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BeanPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 12600 秒收获 12 kg 小吃豆，即 0.571 kg/周期；乙醇 20 kg/周期、泥土 5 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 248.15,
+        "max": 273.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "乙醇 20 kg/周期"
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "泥土 5 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "小吃豆"
+    ]
+  },
+  {
+    "id": "crop:BeanPlant.wild",
+    "name": "小吃芽",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "BeanPlant",
+    "producerName": "小吃芽",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "BeanPlant",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:BeanPlantSeed",
+        "resourceId": "BeanPlantSeed",
+        "rate": 0.000238095238095,
+        "label": "小吃豆（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BeanPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.143 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 248.15,
+        "max": 273.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "小吃豆"
+    ]
+  },
+  {
+    "id": "crop:BlueGrass.planted",
+    "name": "气囊芦荟",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "BlueGrass",
+    "producerName": "气囊芦荟",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "BlueGrass",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Ice",
+        "resourceId": "Ice",
+        "rate": 0.033333333333333,
+        "label": "冰（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:OxyRock",
+        "resourceId": "OxyRock",
+        "rate": 0.03,
+        "label": "氧石（每 1200 秒收 36 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BlueGrassConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 1200 秒收获 36 kg 氧石，即 18 kg/周期；冰 20 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 193.15,
+        "max": 273.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "冰 20 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "氧石",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:BlueGrass.wild",
+    "name": "气囊芦荟",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "BlueGrass",
+    "producerName": "气囊芦荟",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "BlueGrass",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:OxyRock",
+        "resourceId": "OxyRock",
+        "rate": 0.0075,
+        "label": "氧石（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BlueGrassConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：4.5 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 193.15,
+        "max": 273.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "氧石"
+    ]
+  },
+  {
+    "id": "crop:ButterflyPlant.planted",
+    "name": "拟芽",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "ButterflyPlant",
+    "producerName": "拟芽",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "ButterflyPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.016666666666667,
+        "label": "泥土（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Butterfly",
+        "resourceId": "Butterfly",
+        "rate": 0.000333333333333,
+        "label": "拟蛾（每 3000 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ButterflyPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 3000 秒收获 1 kg 拟蛾，即 0.2 kg/周期；泥土 10 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 318.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "泥土 10 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "拟蛾",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:ButterflyPlant.wild",
+    "name": "拟芽",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "ButterflyPlant",
+    "producerName": "拟芽",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "ButterflyPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Butterfly",
+        "resourceId": "Butterfly",
+        "rate": 0.000083333333333,
+        "label": "拟蛾（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ButterflyPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.05 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 318.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "拟蛾"
+    ]
+  },
+  {
+    "id": "crop:CarrotPlant.planted",
+    "name": "羽叶果薯植株",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "CarrotPlant",
+    "producerName": "羽叶果薯植株",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "CarrotPlant",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Ethanol",
+        "resourceId": "Ethanol",
+        "rate": 0.025,
+        "label": "乙醇（灌溉）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Carrot",
+        "resourceId": "Carrot",
+        "rate": 0.000185185185185,
+        "label": "羽叶果薯（每 5400 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CarrotPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 5400 秒收获 1 kg 羽叶果薯，即 0.111 kg/周期；乙醇 15 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 218.15,
+        "max": 259.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "乙醇 15 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "羽叶果薯",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:CarrotPlant.wild",
+    "name": "羽叶果薯植株",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "CarrotPlant",
+    "producerName": "羽叶果薯植株",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "CarrotPlant",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Carrot",
+        "resourceId": "Carrot",
+        "rate": 0.000046296296296,
+        "label": "羽叶果薯（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CarrotPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.028 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 218.15,
+        "max": 259.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "羽叶果薯"
+    ]
+  },
+  {
+    "id": "crop:Clam.planted",
+    "name": "巨钳蚌",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "Clam",
+    "producerName": "巨钳蚌",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "Clam",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Sand",
+        "resourceId": "Sand",
+        "rate": 0.058333333333333,
+        "label": "沙子（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Pearl",
+        "resourceId": "Pearl",
+        "rate": 0.010416666666667,
+        "label": "珍珠（每 4800 秒收 50 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ClamConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 4800 秒收获 50 kg 珍珠，即 6.25 kg/周期；沙子 35 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 298.15,
+        "max": 318.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "沙子 35 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "珍珠",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:Clam.wild",
+    "name": "巨钳蚌",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "Clam",
+    "producerName": "巨钳蚌",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "Clam",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Pearl",
+        "resourceId": "Pearl",
+        "rate": 0.002604166666667,
+        "label": "珍珠（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ClamConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：1.563 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 298.15,
+        "max": 318.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "珍珠"
+    ]
+  },
+  {
+    "id": "crop:ColdWheat.planted",
+    "name": "冰霜小麦",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "ColdWheat",
+    "producerName": "冰霜小麦",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "ColdWheat",
+    "inputs": [
+      {
+        "id": "in:Water",
+        "resourceId": "Water",
+        "rate": 0.033333333333333,
+        "label": "水（灌溉）"
+      },
+      {
+        "id": "in:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.008333333333333,
+        "label": "泥土（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:ColdWheatSeed",
+        "resourceId": "ColdWheatSeed",
+        "rate": 0.001666666666667,
+        "label": "冰霜小麦粒（每 10800 秒收 18 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ColdWheatConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 10800 秒收获 18 kg 冰霜小麦粒，即 1 kg/周期；水 20 kg/周期、泥土 5 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 218.15,
+        "max": 278.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "水 20 kg/周期"
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "泥土 5 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "冰霜小麦粒"
+    ]
+  },
+  {
+    "id": "crop:ColdWheat.wild",
+    "name": "冰霜小麦",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "ColdWheat",
+    "producerName": "冰霜小麦",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "ColdWheat",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ColdWheatSeed",
+        "resourceId": "ColdWheatSeed",
+        "rate": 0.000416666666667,
+        "label": "冰霜小麦粒（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ColdWheatConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.25 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 218.15,
+        "max": 278.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "冰霜小麦粒"
+    ]
+  },
+  {
+    "id": "crop:CritterTrapPlant.planted",
+    "name": "土星动物捕草",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "CritterTrapPlant",
+    "producerName": "土星动物捕草",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "CritterTrapPlant",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.016666666666667,
+        "label": "污染水（灌溉）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:PlantMeat",
+        "resourceId": "PlantMeat",
+        "rate": 0.000555555555556,
+        "label": "植物肉（每 18000 秒收 10 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CritterTrapPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 18000 秒收获 10 kg 植物肉，即 0.333 kg/周期；污染水 10 kg/周期。",
+    "conditions": [
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "污染水 10 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "植物肉",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:CritterTrapPlant.wild",
+    "name": "土星动物捕草",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "CritterTrapPlant",
+    "producerName": "土星动物捕草",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "CritterTrapPlant",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:PlantMeat",
+        "resourceId": "PlantMeat",
+        "rate": 0.000138888888889,
+        "label": "植物肉（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CritterTrapPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.083 kg/周期。",
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "植物肉"
+    ]
+  },
+  {
+    "id": "crop:DewDripperPlant.planted",
+    "name": "露珠藤",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "DewDripperPlant",
+    "producerName": "露珠藤",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "DewDripperPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:BrineIce",
+        "resourceId": "BrineIce",
+        "rate": 0.016666666666667,
+        "label": "浓盐冰（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:DewDrip",
+        "resourceId": "DewDrip",
+        "rate": 0.000833333333333,
+        "label": "露珠（每 1200 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DewDripperPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 1200 秒收获 1 kg 露珠，即 0.5 kg/周期；浓盐冰 10 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 238.15,
+        "max": 278.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "浓盐冰 10 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "露珠",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:DewDripperPlant.wild",
+    "name": "露珠藤",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "DewDripperPlant",
+    "producerName": "露珠藤",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "DewDripperPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:DewDrip",
+        "resourceId": "DewDrip",
+        "rate": 0.000208333333333,
+        "label": "露珠（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DewDripperPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.125 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 238.15,
+        "max": 278.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "露珠"
+    ]
+  },
+  {
+    "id": "crop:DewPalm.planted",
+    "name": "粘胶棕榈",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "DewPalm",
+    "producerName": "粘胶棕榈",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "DewPalm",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Sulfur",
+        "resourceId": "Sulfur",
+        "rate": 0.033333333333333,
+        "label": "硫（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:PalmWood",
+        "resourceId": "PalmWood",
+        "rate": 0.116666666666667,
+        "label": "粘胶木材（每 6000 秒收 700 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DewPalmConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 6000 秒收获 700 kg 粘胶木材，即 70 kg/周期；硫 20 kg/周期。",
+    "conditions": [
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "硫 20 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "粘胶木材",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:DewPalm.wild",
+    "name": "粘胶棕榈",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "DewPalm",
+    "producerName": "粘胶棕榈",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "DewPalm",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:PalmWood",
+        "resourceId": "PalmWood",
+        "rate": 0.029166666666667,
+        "label": "粘胶木材（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DewPalmConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：17.5 kg/周期。",
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "粘胶木材"
+    ]
+  },
+  {
+    "id": "crop:Dinofern.planted",
+    "name": "巨蕨",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "Dinofern",
+    "producerName": "巨蕨",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "Dinofern",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:FernFood",
+        "resourceId": "FernFood",
+        "rate": 0.006666666666667,
+        "label": "巨蕨谷粒（每 5400 秒收 36 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DinofernConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 5400 秒收获 36 kg 巨蕨谷粒，即 4 kg/周期；无灌溉/施肥输入。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 228.15,
+        "max": 288.15
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "巨蕨谷粒",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:Dinofern.wild",
+    "name": "巨蕨",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "Dinofern",
+    "producerName": "巨蕨",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "Dinofern",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:FernFood",
+        "resourceId": "FernFood",
+        "rate": 0.001666666666667,
+        "label": "巨蕨谷粒（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DinofernConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：1 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 228.15,
+        "max": 288.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "巨蕨谷粒"
+    ]
+  },
+  {
+    "id": "crop:FilterPlant.planted",
+    "name": "仙水掌",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "FilterPlant",
+    "producerName": "仙水掌",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "FilterPlant",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.108333333333333,
+        "label": "污染水（灌溉）"
+      },
+      {
+        "id": "in:Sand",
+        "resourceId": "Sand",
+        "rate": 0.008333333333333,
+        "label": "沙子（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Water",
+        "resourceId": "Water",
+        "rate": 0.058333333333333,
+        "label": "水（每 6000 秒收 350 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/FilterPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 6000 秒收获 350 kg 水，即 35 kg/周期；污染水 65 kg/周期、沙子 5 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 293.15,
+        "max": 383.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "污染水 65 kg/周期"
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "沙子 5 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "水",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:FilterPlant.wild",
+    "name": "仙水掌",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "FilterPlant",
+    "producerName": "仙水掌",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "FilterPlant",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Water",
+        "resourceId": "Water",
+        "rate": 0.014583333333333,
+        "label": "水（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/FilterPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：8.75 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 293.15,
+        "max": 383.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "水"
+    ]
+  },
+  {
+    "id": "crop:FlyTrapPlant.planted",
+    "name": "露饵花",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "FlyTrapPlant",
+    "producerName": "露饵花",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "FlyTrapPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Amber",
+        "resourceId": "Amber",
+        "rate": 0.036666666666667,
+        "label": "琥珀（每 7200 秒收 264 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/FlyTrapPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 7200 秒收获 264 kg 琥珀，即 22 kg/周期；无灌溉/施肥输入。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 328.15
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "琥珀",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:FlyTrapPlant.wild",
+    "name": "露饵花",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "FlyTrapPlant",
+    "producerName": "露饵花",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "FlyTrapPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Amber",
+        "resourceId": "Amber",
+        "rate": 0.009166666666667,
+        "label": "琥珀（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/FlyTrapPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：5.5 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 328.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "琥珀"
+    ]
+  },
+  {
+    "id": "crop:GardenFoodPlant.planted",
+    "name": "汗甜玉米秆",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "GardenFoodPlant",
+    "producerName": "汗甜玉米秆",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "GardenFoodPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Peat",
+        "resourceId": "Peat",
+        "rate": 0.016666666666667,
+        "label": "泥炭（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:GardenFoodPlantFood",
+        "resourceId": "GardenFoodPlantFood",
+        "rate": 0.000555555555556,
+        "label": "汗甜玉米（每 1800 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/GardenFoodPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 1800 秒收获 1 kg 汗甜玉米，即 0.333 kg/周期；泥炭 10 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 268.15,
+        "max": 313.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "泥炭 10 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "汗甜玉米",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:GardenFoodPlant.wild",
+    "name": "汗甜玉米秆",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "GardenFoodPlant",
+    "producerName": "汗甜玉米秆",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "GardenFoodPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:GardenFoodPlantFood",
+        "resourceId": "GardenFoodPlantFood",
+        "rate": 0.000138888888889,
+        "label": "汗甜玉米（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/GardenFoodPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.083 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 268.15,
+        "max": 313.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "汗甜玉米"
+    ]
+  },
+  {
+    "id": "crop:GasGrass.planted",
+    "name": "释气草",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "GasGrass",
+    "producerName": "释气草",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "GasGrass",
+    "inputs": [
+      {
+        "id": "in:Chlorine",
+        "resourceId": "Chlorine",
+        "rate": 0.00083333335,
+        "label": "液态氯（灌溉）"
+      },
+      {
+        "id": "in:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.041666666666667,
+        "label": "泥土（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:PlantFiber",
+        "resourceId": "PlantFiber",
+        "rate": 0.166666666666667,
+        "label": "植物外壳（每 2400 秒收 400 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/GasGrassConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 2400 秒收获 400 kg 植物外壳，即 100 kg/周期；液态氯 0.5 kg/周期、泥土 25 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 0,
+        "max": 348.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "液态氯 0.5 kg/周期"
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "泥土 25 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "植物外壳"
+    ]
+  },
+  {
+    "id": "crop:GasGrass.wild",
+    "name": "释气草",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "GasGrass",
+    "producerName": "释气草",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "GasGrass",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:PlantFiber",
+        "resourceId": "PlantFiber",
+        "rate": 0.041666666666667,
+        "label": "植物外壳（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/GasGrassConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：25 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 0,
+        "max": 348.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "植物外壳"
+    ]
+  },
+  {
+    "id": "crop:HardSkinBerryPlant.planted",
+    "name": "刺壳果灌木",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "HardSkinBerryPlant",
+    "producerName": "刺壳果灌木",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "HardSkinBerryPlant",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Phosphorite",
+        "resourceId": "Phosphorite",
+        "rate": 0.008333333333333,
+        "label": "磷矿（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:HardSkinBerry",
+        "resourceId": "HardSkinBerry",
+        "rate": 0.000555555555556,
+        "label": "刺壳果（每 1800 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/HardSkinBerryPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 1800 秒收获 1 kg 刺壳果，即 0.333 kg/周期；磷矿 5 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 218.15,
+        "max": 259.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "磷矿 5 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "刺壳果",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:HardSkinBerryPlant.wild",
+    "name": "刺壳果灌木",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "HardSkinBerryPlant",
+    "producerName": "刺壳果灌木",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "HardSkinBerryPlant",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:HardSkinBerry",
+        "resourceId": "HardSkinBerry",
+        "rate": 0.000138888888889,
+        "label": "刺壳果（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/HardSkinBerryPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.083 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 218.15,
+        "max": 259.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "刺壳果"
+    ]
+  },
+  {
+    "id": "crop:KelpPlant.planted",
+    "name": "海梳蕨",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "KelpPlant",
+    "producerName": "海梳蕨",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "KelpPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:ToxicSand",
+        "resourceId": "ToxicSand",
+        "rate": 0.016666666666667,
+        "label": "污染土（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Kelp",
+        "resourceId": "Kelp",
+        "rate": 0.016666666666667,
+        "label": "植物副产品（每 3000 秒收 50 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/KelpPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 3000 秒收获 50 kg 植物副产品，即 10 kg/周期；污染土 10 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 263.15,
+        "max": 358.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "污染土 10 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "植物副产品",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:KelpPlant.wild",
+    "name": "海梳蕨",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "KelpPlant",
+    "producerName": "海梳蕨",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "KelpPlant",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Kelp",
+        "resourceId": "Kelp",
+        "rate": 0.004166666666667,
+        "label": "植物副产品（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/KelpPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：2.5 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 263.15,
+        "max": 358.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "植物副产品"
+    ]
+  },
+  {
+    "id": "crop:MushroomPlant.planted",
+    "name": "夜幕菇",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "MushroomPlant",
+    "producerName": "夜幕菇",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "MushroomPlant",
+    "inputs": [
+      {
+        "id": "in:SlimeMold",
+        "resourceId": "SlimeMold",
+        "rate": 0.006666666666667,
+        "label": "菌泥（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Mushroom",
+        "resourceId": "Mushroom",
+        "rate": 0.000222222222222,
+        "label": "蘑菇（每 4500 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MushroomPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 4500 秒收获 1 kg 蘑菇，即 0.133 kg/周期；菌泥 4 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 278.15,
+        "max": 308.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "菌泥 4 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "蘑菇"
+    ]
+  },
+  {
+    "id": "crop:MushroomPlant.wild",
+    "name": "夜幕菇",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "MushroomPlant",
+    "producerName": "夜幕菇",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "MushroomPlant",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Mushroom",
+        "resourceId": "Mushroom",
+        "rate": 0.000055555555556,
+        "label": "蘑菇（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MushroomPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.033 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 278.15,
+        "max": 308.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "蘑菇"
+    ]
+  },
+  {
+    "id": "crop:PlanktonCoral.planted",
+    "name": "藤壶星",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "PlanktonCoral",
+    "producerName": "藤壶星",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "PlanktonCoral",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Coquina",
+        "resourceId": "Coquina",
+        "rate": 0.033333333333333,
+        "label": "壳灰岩（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Phosphorite",
+        "resourceId": "Phosphorite",
+        "rate": 0.033333333333333,
+        "label": "磷矿（每 2400 秒收 80 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PlanktonCoralConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 2400 秒收获 80 kg 磷矿，即 20 kg/周期；壳灰岩 20 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 298.15,
+        "max": 318.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "壳灰岩 20 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "磷矿",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:PlanktonCoral.wild",
+    "name": "藤壶星",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "PlanktonCoral",
+    "producerName": "藤壶星",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "PlanktonCoral",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Phosphorite",
+        "resourceId": "Phosphorite",
+        "rate": 0.008333333333333,
+        "label": "磷矿（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PlanktonCoralConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：5 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 298.15,
+        "max": 318.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "磷矿"
+    ]
+  },
+  {
+    "id": "crop:PrickleFlower.planted",
+    "name": "毛刺花",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "PrickleFlower",
+    "producerName": "毛刺花",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "PrickleFlower",
+    "inputs": [
+      {
+        "id": "in:Water",
+        "resourceId": "Water",
+        "rate": 0.033333333333333,
+        "label": "水（灌溉）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:PrickleFruit",
+        "resourceId": "PrickleFruit",
+        "rate": 0.000277777777778,
+        "label": "毛刺浆果（每 3600 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PrickleFlowerConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 3600 秒收获 1 kg 毛刺浆果，即 0.167 kg/周期；水 20 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 278.15,
+        "max": 303.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "水 20 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "毛刺浆果"
+    ]
+  },
+  {
+    "id": "crop:PrickleFlower.wild",
+    "name": "毛刺花",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "PrickleFlower",
+    "producerName": "毛刺花",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "PrickleFlower",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:PrickleFruit",
+        "resourceId": "PrickleFruit",
+        "rate": 0.000069444444444,
+        "label": "毛刺浆果（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PrickleFlowerConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.042 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 278.15,
+        "max": 303.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "毛刺浆果"
+    ]
+  },
+  {
+    "id": "crop:SaltPlant.planted",
+    "name": "沙盐藤",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "SaltPlant",
+    "producerName": "沙盐藤",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SaltPlant",
+    "inputs": [
+      {
+        "id": "in:Sand",
+        "resourceId": "Sand",
+        "rate": 0.011666667,
+        "label": "沙子（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Salt",
+        "resourceId": "Salt",
+        "rate": 0.018055555555556,
+        "label": "盐（每 3600 秒收 65 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SaltPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 3600 秒收获 65 kg 盐，即 10.833 kg/周期；沙子 7 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 248.15,
+        "max": 323.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "沙子 7 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "盐"
+    ]
+  },
+  {
+    "id": "crop:SaltPlant.wild",
+    "name": "沙盐藤",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "SaltPlant",
+    "producerName": "沙盐藤",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SaltPlant",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Salt",
+        "resourceId": "Salt",
+        "rate": 0.004513888888889,
+        "label": "盐（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SaltPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：2.708 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 248.15,
+        "max": 323.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "盐"
+    ]
+  },
+  {
+    "id": "crop:SaltySticksPlant.planted",
+    "name": "咸蔗",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "SaltySticksPlant",
+    "producerName": "咸蔗",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SaltySticksPlant",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Salt",
+        "resourceId": "Salt",
+        "rate": 0.016666666666667,
+        "label": "盐（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:SaltySticksFood",
+        "resourceId": "SaltySticksFood",
+        "rate": 0.000416666666667,
+        "label": "盐棒（每 2400 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SaltySticksPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 2400 秒收获 1 kg 盐棒，即 0.25 kg/周期；盐 10 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 313.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "盐 10 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "盐棒",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:SaltySticksPlant.wild",
+    "name": "咸蔗",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "SaltySticksPlant",
+    "producerName": "咸蔗",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SaltySticksPlant",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SaltySticksFood",
+        "resourceId": "SaltySticksFood",
+        "rate": 0.000104166666667,
+        "label": "盐棒（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SaltySticksPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.063 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 313.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "盐棒"
+    ]
+  },
+  {
+    "id": "crop:SeaLettuce.planted",
+    "name": "水草",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "SeaLettuce",
+    "producerName": "水草",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SeaLettuce",
+    "inputs": [
+      {
+        "id": "in:SaltWater",
+        "resourceId": "SaltWater",
+        "rate": 0.033333333333333,
+        "label": "盐水（灌溉）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Lettuce",
+        "resourceId": "Lettuce",
+        "rate": 0.001666666666667,
+        "label": "海生菜（每 7200 秒收 12 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SeaLettuceConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 7200 秒收获 12 kg 海生菜，即 1 kg/周期；盐水 20 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 295.15,
+        "max": 338.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "盐水 20 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "海生菜"
+    ]
+  },
+  {
+    "id": "crop:SeaLettuce.wild",
+    "name": "水草",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "SeaLettuce",
+    "producerName": "水草",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SeaLettuce",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Lettuce",
+        "resourceId": "Lettuce",
+        "rate": 0.000416666666667,
+        "label": "海生菜（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SeaLettuceConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.25 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 295.15,
+        "max": 338.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "海生菜"
+    ]
+  },
+  {
+    "id": "crop:SpiceVine.planted",
+    "name": "火椒藤",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "SpiceVine",
+    "producerName": "火椒藤",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SpiceVine",
+    "inputs": [
+      {
+        "id": "in:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.058333333333333,
+        "label": "污染水（灌溉）"
+      },
+      {
+        "id": "in:Phosphorite",
+        "resourceId": "Phosphorite",
+        "rate": 0.0016666667,
+        "label": "磷矿（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:SpiceNut",
+        "resourceId": "SpiceNut",
+        "rate": 0.000833333333333,
+        "label": "火椒粒（每 4800 秒收 4 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SpiceVineConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 4800 秒收获 4 kg 火椒粒，即 0.5 kg/周期；污染水 35 kg/周期、磷矿 1 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 308.15,
+        "max": 358.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "污染水 35 kg/周期"
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "磷矿 1 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "火椒粒"
+    ]
+  },
+  {
+    "id": "crop:SpiceVine.wild",
+    "name": "火椒藤",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "SpiceVine",
+    "producerName": "火椒藤",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SpiceVine",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SpiceNut",
+        "resourceId": "SpiceNut",
+        "rate": 0.000208333333333,
+        "label": "火椒粒（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SpiceVineConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.125 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 308.15,
+        "max": 358.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "火椒粒"
+    ]
+  },
+  {
+    "id": "crop:SwampHarvestPlant.planted",
+    "name": "沼浆笼",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "SwampHarvestPlant",
+    "producerName": "沼浆笼",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SwampHarvestPlant",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.066666666666667,
+        "label": "污染水（灌溉）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:SwampFruit",
+        "resourceId": "SwampFruit",
+        "rate": 0.000252525252525,
+        "label": "沼浆果冻（每 3960 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SwampHarvestPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 3960 秒收获 1 kg 沼浆果冻，即 0.152 kg/周期；污染水 40 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 303.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "污染水 40 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "沼浆果冻",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:SwampHarvestPlant.wild",
+    "name": "沼浆笼",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "SwampHarvestPlant",
+    "producerName": "沼浆笼",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SwampHarvestPlant",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SwampFruit",
+        "resourceId": "SwampFruit",
+        "rate": 0.000063131313131,
+        "label": "沼浆果冻（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SwampHarvestPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.038 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 283.15,
+        "max": 303.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "沼浆果冻"
+    ]
+  },
+  {
+    "id": "crop:SwampLily.planted",
+    "name": "香脂百合",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "SwampLily",
+    "producerName": "香脂百合",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SwampLily",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SwampLilyFlower",
+        "resourceId": "SwampLilyFlower",
+        "rate": 0.000277777777778,
+        "label": "药用性植物（每 7200 秒收 2 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SwampLilyConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 7200 秒收获 2 kg 药用性植物，即 0.167 kg/周期；无灌溉/施肥输入。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 308.15,
+        "max": 358.15
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "药用性植物"
+    ]
+  },
+  {
+    "id": "crop:SwampLily.wild",
+    "name": "香脂百合",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "SwampLily",
+    "producerName": "香脂百合",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "SwampLily",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SwampLilyFlower",
+        "resourceId": "SwampLilyFlower",
+        "rate": 0.000069444444444,
+        "label": "药用性植物（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SwampLilyConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.042 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 308.15,
+        "max": 358.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "药用性植物"
+    ]
+  },
+  {
+    "id": "crop:TubeWorm.planted",
+    "name": "管虫",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "TubeWorm",
+    "producerName": "管虫",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "TubeWorm",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:MurkyBrine",
+        "resourceId": "MurkyBrine",
+        "rate": 0.05,
+        "label": "污染浓盐水（灌溉）"
+      },
+      {
+        "id": "in:Brine",
+        "resourceId": "Brine",
+        "rate": 0.05,
+        "label": "浓盐水（灌溉）"
+      },
+      {
+        "id": "in:Sulfur",
+        "resourceId": "Sulfur",
+        "rate": 0.033333333333333,
+        "label": "硫（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Polypropylene",
+        "resourceId": "Polypropylene",
+        "rate": 0.041666666666667,
+        "label": "塑料（每 4800 秒收 200 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/TubeWormConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 4800 秒收获 200 kg 塑料，即 25 kg/周期；污染浓盐水 30 kg/周期、浓盐水 30 kg/周期、硫 20 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 323.15,
+        "max": 383.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "污染浓盐水 30 kg/周期"
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "浓盐水 30 kg/周期"
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "硫 20 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "塑料",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:TubeWorm.wild",
+    "name": "管虫",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "TubeWorm",
+    "producerName": "管虫",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "TubeWorm",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Polypropylene",
+        "resourceId": "Polypropylene",
+        "rate": 0.010416666666667,
+        "label": "塑料（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/TubeWormConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：6.25 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 323.15,
+        "max": 383.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "塑料"
+    ]
+  },
+  {
+    "id": "crop:UrchinPlant.planted",
+    "name": "针胆团",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "UrchinPlant",
+    "producerName": "针胆团",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "UrchinPlant",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:RefinedCarbon",
+        "resourceId": "RefinedCarbon",
+        "rate": 0.008333333333333,
+        "label": "精炼碳（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Urchin",
+        "resourceId": "Urchin",
+        "rate": 0.000104166666667,
+        "label": "针胆（每 9600 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/UrchinPlantConfig.cs HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 HARVEST：每 9600 秒收获 1 kg 针胆，即 0.063 kg/周期；精炼碳 5 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 313.15,
+        "max": 353.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "精炼碳 5 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "针胆",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:UrchinPlant.wild",
+    "name": "针胆团",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "UrchinPlant",
+    "producerName": "针胆团",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "UrchinPlant",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Urchin",
+        "resourceId": "Urchin",
+        "rate": 0.000026041666667,
+        "label": "针胆（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/UrchinPlantConfig.cs HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.016 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 313.15,
+        "max": 353.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "针胆"
+    ]
+  },
+  {
+    "id": "crop:WormPlant.planted",
+    "name": "贫瘠虫果芽",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "WormPlant",
+    "producerName": "贫瘠虫果芽",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "WormPlant",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Sulfur",
+        "resourceId": "Sulfur",
+        "rate": 0.016666666666667,
+        "label": "硫（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:WormBasicFruit",
+        "resourceId": "WormBasicFruit",
+        "rate": 0.000416666666667,
+        "label": "贫瘠虫果（每 2400 秒收 1 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/WormPlantConfig.cs BASIC_HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 BASIC_HARVEST：每 2400 秒收获 1 kg 贫瘠虫果，即 0.25 kg/周期；硫 10 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 288.15,
+        "max": 323.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "硫 10 kg/周期"
+      }
+    ],
+    "notes": [
+      "按人工种植稳定成熟植株的长期平均收获速率计算；不模拟种子轮作、突变或首个收获前等待。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "贫瘠虫果",
+      "DLC限定"
+    ]
+  },
+  {
+    "id": "crop:WormPlant.super",
+    "name": "贫瘠虫果芽",
+    "variant": "人工种植 · 良种虫果（照料变体）",
+    "category": "plant",
+    "producerId": "WormPlant",
+    "producerName": "贫瘠虫果芽",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "WormPlant",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Sulfur",
+        "resourceId": "Sulfur",
+        "rate": 0.016666666666667,
+        "label": "硫（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:WormSuperFruit",
+        "resourceId": "WormSuperFruit",
+        "rate": 0.001666666666667,
+        "label": "良种虫果（每 4800 秒收 8 kg）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/WormPlantConfig.cs BASIC_HARVEST; ExtendEntityToBasicPlant / ExtendPlantToIrrigated / ExtendPlantToFertilizable",
+    "version": "U60-766861",
+    "basis": "U60 WormPlantConfig.SUPER_HARVEST = CropVal(\"WormSuperFruit\", 4800s, 8kg)：8/4800 kg/s = 1 kg/周期；同株经照料后替代普通虫果收获。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 288.15,
+        "max": 323.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "硫 10 kg/周期"
+      },
+      {
+        "id": "taming",
+        "label": "照料状态",
+        "kind": "other",
+        "required": "经变异小动物照料后产生良种收获"
+      }
+    ],
+    "notes": [
+      "与贫瘠虫果是同一植株的不同收获状态，不能把两条规则同时记作两份额外产能。"
+    ],
+    "tags": [
+      "植物",
+      "作物",
+      "贫瘠虫果",
+      "DLC限定",
+      "照料变体"
+    ]
+  },
+  {
+    "id": "crop:WormPlant.wild",
+    "name": "贫瘠虫果芽",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "WormPlant",
+    "producerName": "贫瘠虫果芽",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "WormPlant",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:WormBasicFruit",
+        "resourceId": "WormBasicFruit",
+        "rate": 0.000104166666667,
+        "label": "贫瘠虫果（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/WormPlantConfig.cs BASIC_HARVEST; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生不灌溉/施肥，成熟生长速率为人工的 1/4：0.063 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 288.15,
+        "max": 323.15
+      }
+    ],
+    "notes": [
+      "仅计算可收获产物的长期平均，不模拟种子、突变或其它副产物。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "作物",
+      "贫瘠虫果"
+    ]
+  },
+  {
+    "id": "ForestTree.planted",
+    "name": "乔木树",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "ForestTree",
+    "producerName": "乔木树",
+    "producerKind": "plant",
+    "unit": "棵",
+    "iconKey": "ForestTree",
+    "inputs": [
+      {
+        "id": "in:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.116666666666667,
+        "label": "污染水（灌溉）"
+      },
+      {
+        "id": "in:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.016666666666667,
+        "label": "泥土（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:WoodLog",
+        "resourceId": "WoodLog",
+        "rate": 0.555555555555556,
+        "label": "木材（长期平均，最多五枝）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ForestTreeConfig.cs:14–20,35–61; ForestTreeBranchConfig.cs:10; Growing.cs:184",
+    "version": "U60-766861",
+    "basis": "成熟人工种植乔木树最多 5 枝，每枝每 2700 秒收 300 kg 木材：5×300÷2700×600 = 333.333 kg/周期；耗污染水 7/60 kg/s = 70 kg/周期，泥土 1/60 kg/s = 10 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 288.15,
+        "max": 313.15
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "污染水 70 kg/周期"
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "泥土 10 kg/周期"
+      }
+    ],
+    "notes": [
+      "产量为成熟满枝的长期平均；新树/刚收获后需等枝生长，不保证每个周期都能收到 333.333 kg。",
+      "污染水需送达树的灌溉接口；世界原生自然生长树不按人工种植耗水。"
+    ],
+    "tags": [
+      "植物",
+      "乔木树",
+      "木材",
+      "污染水",
+      "可再生燃料"
+    ]
+  },
+  {
+    "id": "ForestTree.wild",
+    "name": "乔木树",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "ForestTree",
+    "producerName": "乔木树",
+    "producerKind": "plant",
+    "unit": "棵",
+    "iconKey": "ForestTree",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:WoodLog",
+        "resourceId": "WoodLog",
+        "rate": 0.138888888888889,
+        "label": "木材（长期平均，野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ForestTreeConfig.cs:35–61; ForestTreeBranchConfig.cs:10; Growing.cs:182–184,321–323",
+    "version": "U60-766861",
+    "basis": "野生乔木树不需灌溉/施肥，生长速率 0.00041666668 为人工 0.0016666667 的四分之一：5×300÷2700×600÷4 = 83.333 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 288.15,
+        "max": 313.15
+      }
+    ],
+    "notes": [
+      "野生乔木树可自然长枝收获木材；此处按成熟五枝、四分之一生长速率给出长期平均。",
+      "人工种植消耗污染水 70 kg/周期与泥土 10 kg/周期，是刷木材的主要路线。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "乔木树",
+      "木材"
+    ]
+  },
+  {
+    "id": "Oxyfern.planted",
+    "name": "氧齿蕨",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "Oxyfern",
+    "producerName": "氧齿蕨",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "Oxyfern",
+    "inputs": [
+      {
+        "id": "in:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.000625
+      },
+      {
+        "id": "in:Water",
+        "resourceId": "Water",
+        "rate": 0.031666666666667
+      },
+      {
+        "id": "in:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.006666666666667
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.03125
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/OxyfernConfig.cs:12–20,27–44; Oxyfern.cs:124–133",
+    "version": "U60-766861",
+    "basis": "人工种植一周期：CO₂ 0.375 kg、水 19 kg、泥土 4 kg → 氧气 18.75 kg。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 253.15,
+        "max": 373.15
+      },
+      {
+        "id": "atmosphere",
+        "label": "气体环境",
+        "kind": "atmosphere",
+        "required": "二氧化碳"
+      },
+      {
+        "id": "irrigation",
+        "label": "灌溉",
+        "kind": "irrigation",
+        "required": "水 19 kg/周期"
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "泥土 4 kg/周期"
+      }
+    ],
+    "notes": [
+      "不可调节的自然行为不显示建筑负荷开关。",
+      "野生变体仅靠吸收 CO₂，速率约为人工种植的四分之一，不要求灌溉和施肥。"
+    ],
+    "tags": [
+      "植物",
+      "氧气",
+      "二氧化碳"
+    ]
+  },
+  {
+    "id": "Oxyfern.wild",
+    "name": "氧齿蕨",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "Oxyfern",
+    "producerName": "氧齿蕨",
+    "producerKind": "plant",
+    "unit": "株",
+    "iconKey": "Oxyfern",
+    "inputs": [
+      {
+        "id": "in:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.00015625
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.0078125
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/OxyfernConfig.cs:59–68; Oxyfern.cs:124–134",
+    "version": "U60-766861",
+    "basis": "野生状态 CO₂ 吸收 0.00015625 kg/s（人工种植的 1/4），氧气按 50 倍转换得约 4.6875 kg/周期；不要求水与泥土。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 253.15,
+        "max": 373.15
+      }
+    ],
+    "notes": [
+      "不可调节的自然行为不显示建筑负荷开关。"
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "氧气"
+    ]
+  },
+  {
+    "id": "SpaceTree.planted",
+    "name": "糖心树",
+    "variant": "人工种植",
+    "category": "plant",
+    "producerId": "SpaceTree",
+    "producerName": "糖心树",
+    "producerKind": "plant",
+    "unit": "棵",
+    "iconKey": "SpaceTree",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Snow",
+        "resourceId": "Snow",
+        "rate": 0.166666666666667,
+        "label": "雪（施肥）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:WoodLog",
+        "resourceId": "WoodLog",
+        "rate": 0.138888888888889,
+        "label": "木材（枝收获，最多五枝）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SpaceTreeConfig.cs:13–14,70–103,134–171; SpaceTreeBranchConfig.cs:16,166–178; WellFedShearable.cs",
+    "version": "U60-766861",
+    "basis": "DLC2 糖心树人工种植消耗雪 1/6 kg/s = 100 kg/周期；最多 5 枝，每枝每 2700 秒收 75 kg 木材：5×75÷2700×600 = 83.333 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 198.15,
+        "max": 258.15
+      },
+      {
+        "id": "fertilizer",
+        "label": "施肥",
+        "kind": "fertilizer",
+        "required": "雪 100 kg/周期"
+      },
+      {
+        "id": "light",
+        "label": "光照",
+        "kind": "other",
+        "required": "枝叶生长需至少 300 Lux"
+      }
+    ],
+    "notes": [
+      "只计算可收获的枝条木材；树干糖水/糖浆等其它产出未并入此木材规则。"
+    ],
+    "tags": [
+      "植物",
+      "糖心树",
+      "DLC2",
+      "木材"
+    ]
+  },
+  {
+    "id": "SpaceTree.wild",
+    "name": "糖心树",
+    "variant": "野生",
+    "category": "plant",
+    "producerId": "SpaceTree",
+    "producerName": "糖心树",
+    "producerKind": "plant",
+    "unit": "棵",
+    "iconKey": "SpaceTree",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:WoodLog",
+        "resourceId": "WoodLog",
+        "rate": 0.034722222222222,
+        "label": "木材（野生四分之一速率）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SpaceTreeConfig.cs:13–14,70–103,134–171; SpaceTreeBranchConfig.cs:16,166–178; Growing.cs:182–184",
+    "version": "U60-766861",
+    "basis": "野生糖心树不施肥，四分之一生长速率：5×75÷2700×600÷4 = 20.833 kg/周期；人工种植耗雪 100 kg/周期。",
+    "conditions": [
+      {
+        "id": "temperature",
+        "label": "生长温度",
+        "kind": "temperature",
+        "unit": "K",
+        "min": 198.15,
+        "max": 258.15
+      },
+      {
+        "id": "light",
+        "label": "光照",
+        "kind": "other",
+        "required": "枝叶生长需至少 300 Lux"
+      }
+    ],
+    "tags": [
+      "植物",
+      "野生",
+      "糖心树",
+      "DLC2",
+      "木材"
+    ]
+  }
+]

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onistudio.local/schema/catalog.schema.json",
+  "title": "ONI Studio assembled production catalog",
+  "type": "object",
+  "required": ["meta", "dlcs", "resources", "recipes", "audit"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["version", "gameVersion", "schema", "generatedAt", "source", "periodSeconds"],
+      "properties": {
+        "version": { "type": "string" },
+        "gameVersion": { "type": "string" },
+        "schema": { "type": "integer", "minimum": 2 },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "source": { "type": "string" },
+        "periodSeconds": { "type": "number", "exclusiveMinimum": 0 },
+        "locale": { "type": "string" }
+      }
+    },
+    "dlcs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "short"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "short": { "type": "string" },
+          "cosmetic": { "type": "boolean" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "state", "hash", "color"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "altNames": { "type": "array", "items": { "type": "string" } },
+          "state": { "enum": ["Solid", "Liquid", "Gas", "Vacuum", "Special"] },
+          "hash": { "type": "number" },
+          "color": { "type": "string" },
+          "icon": { "type": "string" },
+          "dlc": { "type": "string" }
+        }
+      }
+    },
+    "recipes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/recipe" }
+    },
+    "audit": {
+      "type": "object",
+      "required": ["version", "generatedAt", "sourceSnapshot", "ruleCounts", "dlcCounts"],
+      "properties": {
+        "version": { "type": "string" },
+        "generatedAt": { "type": "string" },
+        "sourceSnapshot": { "type": "string" },
+        "ruleCounts": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "dlcCounts": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "sourceConfigCount": { "type": "integer" },
+        "productionCandidateCount": { "type": "integer" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "port": {
+      "type": "object",
+      "required": ["id", "resourceId", "rate"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "resourceId": { "type": "string", "minLength": 1 },
+        "rate": { "type": ["number", "null"], "minimum": 0 },
+        "amount": { "type": ["number", "null"], "minimum": 0 },
+        "temperatureK": { "type": ["number", "null"] },
+        "state": { "enum": ["Solid", "Liquid", "Gas", "Vacuum", "Special"] },
+        "label": { "type": "string" }
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "required": ["id", "name", "category", "producerId", "producerName", "producerKind", "unit", "inputs", "outputs", "source", "basis"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "variant": { "type": "string" },
+        "category": { "enum": ["batch", "continuous", "cooling", "critter", "duplicant", "geyser", "natural", "plant", "transition", "material"] },
+        "producerId": { "type": "string", "minLength": 1 },
+        "producerName": { "type": "string", "minLength": 1 },
+        "producerKind": { "enum": ["building", "plant", "critter", "duplicant", "geyser", "element", "process"] },
+        "unit": { "enum": ["台", "株", "棵", "只", "名", "口", "份", "处"] },
+        "iconKey": { "type": "string" },
+        "requiredDlc": { "type": "array", "items": { "type": "string" } },
+        "forbiddenDlc": { "type": "array", "items": { "type": "string" } },
+        "inputs": { "type": "array", "items": { "$ref": "#/$defs/port" } },
+        "outputs": { "type": "array", "items": { "$ref": "#/$defs/port" } },
+        "runBehavior": { "enum": ["controllable", "continuous", "natural", "cyclic", "instant"] },
+        "switchable": { "type": "boolean" },
+        "defaultMode": { "enum": ["onDemand", "fullLoad", "natural"] },
+        "powerW": { "type": ["number", "null"], "minimum": 0 },
+        "generatedW": { "type": ["number", "null"], "minimum": 0 },
+        "exhaustKdtu": { "type": ["number", "null"], "minimum": 0 },
+        "selfHeatKdtu": { "type": ["number", "null"], "minimum": 0 },
+        "workSeconds": { "type": ["number", "null"], "minimum": 0 },
+        "temperatureDeltaK": { "type": ["number", "null"] },
+        "defaultAverageRate": { "type": ["number", "null"], "minimum": 0 },
+        "throughputFixed": { "type": "boolean" },
+        "source": { "type": "string", "minLength": 1 },
+        "version": { "type": "string" },
+        "basis": { "type": "string", "minLength": 1 },
+        "conditions": { "type": "array", "items": { "type": "object" } },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

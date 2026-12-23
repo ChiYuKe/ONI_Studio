@@ -239,7 +239,7 @@ function evaluateControllable(recipe: RecipeDef, drive: RecipeDrive, resource: R
     theoretical = true
     driver = 'capacity'
   } else {
-    return makeResult(recipe, mode, 'pending', { assumptions: [], reasons: ['请填写目标或可用原料；仅给建筑台数时使用「我有多少建筑」入口。'] })
+    return makeResult(recipe, mode, 'pending', { assumptions: [], reasons: ['请填写生产目标、可用原料或固定台数，再按画布上的驱动计算。'] })
   }
 
   planSeconds = Math.max(0, planSeconds ?? 0)
@@ -490,6 +490,64 @@ function evaluateGeyser(recipe: RecipeDef, drive: RecipeDrive, resource: Resourc
   return result
 }
 
+// ---------- parameterized husbandry sources ---------------------------------
+
+function evaluateParameterizedSource(recipe: RecipeDef, drive: RecipeDrive, resource: ResourceLookup): RecipeEvaluation {
+  const mode: LoadMode = 'natural'
+  const isAnimal = recipe.category === 'critter'
+  const parameterLabel = isAnimal ? '养殖平均获取速率' : '材料平均供应速率'
+  if (recipe.outputs.length === 0) {
+    const result = makeResult(recipe, mode, 'planned')
+    result.plan = emptyPlan(false)
+    result.support = { ...emptySupport(), allocatable: true }
+    result.assumptions.push('该动物主要提供光照、装饰或环境效果，没有可计量的固定物质产出。')
+    return result
+  }
+  const explicit = drive.averageRate
+  const averageRate = explicit === undefined ? (recipe.defaultAverageRate ?? null) : explicit
+  if (averageRate == null || !Number.isFinite(averageRate) || averageRate < 0) {
+    return makeResult(recipe, mode, 'missing-parameter', {
+      assumptions: [], reasons: [`请填写该${isAnimal ? '动物' : '材料'}的${parameterLabel}（kg/s）。`],
+      gaps: [{ kind: 'parameter', label: `待填：${parameterLabel}（kg/s）`, amount: 0, unit: 'kg/s', cause: isAnimal ? '繁殖、饲喂、剪毛与收集周期未在目录中强行模拟，请按实际长期平均获取量填写。' : '请按外部供应、库存均摊或采集量填写实际长期平均供应量。' }],
+    })
+  }
+  if (averageRate === 0) {
+    const result = makeResult(recipe, mode, 'planned')
+    result.reasons.push('该养殖来源的平均获取速率为 0，不分配任何产物。')
+    result.plan = emptyPlan(false)
+    result.support = { ...emptySupport(), allocatable: true }
+    return result
+  }
+  const targetPort = drive.target ? resolvePort(recipe.outputs, drive.target, 'output') : null
+  const targetAmount = drive.target?.amountKgPerCycle ?? null
+  const outputsPlan: Record<string, PortFlow> = {}
+  const outputsSupport: Record<string, PortFlow> = {}
+  for (const port of recipe.outputs) {
+    outputsPlan[port.id] = flow(port, averageRate * CYCLE_SECONDS, 0)
+    outputsSupport[port.id] = flow(port, 0, averageRate * CYCLE_SECONDS)
+  }
+  const availablePerCycle = averageRate * CYCLE_SECONDS
+  const delivered = targetPort && targetAmount != null ? Math.min(availablePerCycle, targetAmount) : null
+  const zeroEnergyValue = energyFor(recipe, CYCLE_SECONDS)
+  const plan: PlanValues = {
+    seconds: CYCLE_SECONDS, count: 1, averageLoad: null, fullLoadSeconds: null, inputs: {}, outputs: outputsPlan,
+    energy: zeroEnergyValue, heat: zeroHeat(), laborPersonSeconds: 0, theoretical: false, targetDeliveredKg: delivered,
+  }
+  const support: SupportValues = {
+    seconds: CYCLE_SECONDS, activeCount: 1, averageLoad: null, targetDeliveredKg: delivered, inputs: {}, outputs: outputsSupport,
+    energy: zeroEnergyValue, heat: zeroHeat(), laborPersonSeconds: 0, allocatable: true, usedInputsPerCycle: {}, remainingInputsPerCycle: {},
+  }
+  const result = makeResult(recipe, mode, 'planned', { plan, support })
+  result.assumptions.push(isAnimal ? '长期平均产量 = 养殖平均获取速率 × 600 秒；按实际养殖规模与收集周期填写，不重复折减繁殖或幼体成长。' : '长期平均产量 = 材料平均供应速率 × 600 秒；材料来源不绑定具体生产设备或配方。')
+  if (targetPort && targetAmount != null && delivered != null && delivered + 1e-9 < targetAmount) {
+    const missing = cleanZero(targetAmount - delivered)
+    result.gaps.push({ kind: 'target', portId: targetPort.id, resourceId: targetPort.resourceId, label: `目标${resource(targetPort.resourceId).name}尚缺 ${formatNumber(missing)} kg/周期`, amount: missing, unit: 'kg/周期', cause: isAnimal ? '现有养殖平均获取速率不足。' : '现有材料平均供应速率不足。' })
+    result.status = 'constrained'
+  }
+  result.surplus = computeSurplus(recipe, resource, targetPort, targetAmount, outputsSupport, outputsPlan, false)
+  return result
+}
+
 // ---------- batch recipes ----------------------------------------------------
 
 function evaluateBatch(recipe: RecipeDef, drive: RecipeDrive, resource: ResourceLookup): RecipeEvaluation {
@@ -734,6 +792,7 @@ function evaluateTransition(recipe: RecipeDef, drive: RecipeDrive, resource: Res
 export function evaluateRecipe(recipe: RecipeDef, drive: RecipeDrive = {}, resourceLookup?: ResourceLookup): RecipeEvaluation {
   const resource: ResourceLookup = resourceLookup ?? (id => productionCatalog.resource(id))
   if (recipe.category === 'geyser' || recipe.category === 'natural') return evaluateGeyser(recipe, drive, resource)
+  if ((recipe.category === 'critter' && recipe.runBehavior === 'natural') || recipe.category === 'material') return evaluateParameterizedSource(recipe, drive, resource)
   if (recipe.category === 'transition') return evaluateTransition(recipe, drive, resource)
   if (recipe.category === 'batch') return evaluateBatch(recipe, drive, resource)
   if (recipe.runBehavior === 'continuous' || recipe.runBehavior === 'natural' || recipe.runBehavior === 'cyclic') return evaluateWholeUnit(recipe, drive, resource)

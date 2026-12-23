@@ -1,0 +1,63 @@
+[
+  {
+    "id": "Duplicant.standard",
+    "name": "复制人",
+    "variant": "标准呼吸",
+    "category": "duplicant",
+    "producerId": "Duplicant",
+    "producerName": "复制人",
+    "producerKind": "duplicant",
+    "unit": "名",
+    "iconKey": "Duplicant",
+    "inputs": [
+      {
+        "id": "in:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.1,
+        "label": "氧气（连续正常呼吸）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.002,
+        "label": "二氧化碳（呼出）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "continuous",
+    "switchable": false,
+    "defaultMode": "natural",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BaseMinionConfig.cs:105; TUNING/DUPLICANTSTATS.cs:224–226; OxygenBreather.cs:188–194",
+    "version": "U60-766861",
+    "basis": "标准复制人连续正常呼吸 600 秒：耗氧 60 kg，按 0.02 转换比例呼出 CO₂ 1.2 kg。",
+    "conditions": [
+      {
+        "id": "atmosphere",
+        "label": "呼吸介质",
+        "kind": "atmosphere",
+        "required": "可呼吸气体"
+      },
+      {
+        "id": "traits",
+        "label": "复制人类型",
+        "kind": "other",
+        "required": "标准复制人，无特质修正"
+      }
+    ],
+    "notes": [
+      "复制人不可用「按需/满负荷」启停逻辑；按整名基础产能计算，目标 1 kg/周期时 1 人产 1.2 kg，富余 0.2 kg。"
+    ],
+    "tags": [
+      "复制人",
+      "氧气",
+      "二氧化碳",
+      "核心算例"
+    ]
+  }
+]

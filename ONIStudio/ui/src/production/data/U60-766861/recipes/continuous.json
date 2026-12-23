@@ -1,0 +1,1935 @@
+[
+  {
+    "id": "AlgaeDistillery.slime",
+    "name": "藻类蒸馏器",
+    "variant": "菌泥 → 藻类",
+    "category": "continuous",
+    "producerId": "AlgaeDistillery",
+    "producerName": "藻类蒸馏器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "AlgaeDistillery",
+    "inputs": [
+      {
+        "id": "in:SlimeMold",
+        "resourceId": "SlimeMold",
+        "rate": 0.6
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Algae",
+        "resourceId": "Algae",
+        "rate": 0.2
+      },
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.4
+      }
+    ],
+    "powerW": 120,
+    "generatedW": 0,
+    "exhaustKdtu": 0.5,
+    "selfHeatKdtu": 1,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/AlgaeDistilleryConfig.cs",
+    "version": "U60-766861",
+    "basis": "0.6 kg/s 菌泥 → 0.2 kg/s 藻类 + 0.4 kg/s 污染水；耗电 120 W。",
+    "tags": [
+      "藻类",
+      "污染水",
+      "电力"
+    ]
+  },
+  {
+    "id": "Campfire.buildingWood",
+    "name": "营火",
+    "variant": "木料燃烧",
+    "category": "continuous",
+    "producerId": "Campfire",
+    "producerName": "营火",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Campfire",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:WoodLog",
+        "resourceId": "WoodLog",
+        "rate": 0.025,
+        "label": "木材（BuildingWood 标签燃料）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.004
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CampfireConfig.cs",
+    "version": "U60-766861",
+    "basis": "DLC2《寒霜行星包》：0.025 kg/s 建筑木料 → 0.004 kg/s 二氧化碳；基础排热为 0。",
+    "tags": [
+      "DLC",
+      "寒霜行星包",
+      "燃烧"
+    ]
+  },
+  {
+    "id": "Campfire.buildingWood.fuel.FabricatedWood",
+    "name": "营火",
+    "variant": "木料燃烧 · 胶合板燃料",
+    "category": "continuous",
+    "producerId": "Campfire",
+    "producerName": "营火",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Campfire",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:FabricatedWood",
+        "resourceId": "FabricatedWood",
+        "rate": 0.025,
+        "label": "燃料（BuildingWood 标签替代：胶合板）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.004
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CampfireConfig.cs",
+    "version": "U60-766861",
+    "basis": "DLC2《寒霜行星包》：0.025 kg/s 建筑木料 → 0.004 kg/s 二氧化碳；基础排热为 0。 原版燃料按 BuildingWood 标签匹配，胶合板也带有该标签，因此以相同速率提供等效燃料路线。",
+    "tags": [
+      "DLC",
+      "寒霜行星包",
+      "燃烧",
+      "燃料替代"
+    ],
+    "notes": [
+      "U60 的 BuildingWood 标签兼容 WoodLog、FabricatedWood、PalmWood；本条目代表使用胶合板。"
+    ]
+  },
+  {
+    "id": "Campfire.buildingWood.fuel.PalmWood",
+    "name": "营火",
+    "variant": "木料燃烧 · 粘胶木材燃料",
+    "category": "continuous",
+    "producerId": "Campfire",
+    "producerName": "营火",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Campfire",
+    "requiredDlc": [
+      "DLC2_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:PalmWood",
+        "resourceId": "PalmWood",
+        "rate": 0.025,
+        "label": "燃料（BuildingWood 标签替代：粘胶木材）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.004
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CampfireConfig.cs",
+    "version": "U60-766861",
+    "basis": "DLC2《寒霜行星包》：0.025 kg/s 建筑木料 → 0.004 kg/s 二氧化碳；基础排热为 0。 原版燃料按 BuildingWood 标签匹配，粘胶木材也带有该标签，因此以相同速率提供等效燃料路线。",
+    "tags": [
+      "DLC",
+      "寒霜行星包",
+      "燃烧",
+      "燃料替代"
+    ],
+    "notes": [
+      "U60 的 BuildingWood 标签兼容 WoodLog、FabricatedWood、PalmWood；本条目代表使用粘胶木材。"
+    ]
+  },
+  {
+    "id": "CO2Scrubber.co2",
+    "name": "碳素脱离器",
+    "variant": "二氧化碳吸收",
+    "category": "continuous",
+    "producerId": "CO2Scrubber",
+    "producerName": "碳素脱离器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "CO2Scrubber",
+    "inputs": [
+      {
+        "id": "in:Water",
+        "resourceId": "Water",
+        "rate": 1,
+        "label": "水"
+      },
+      {
+        "id": "in:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.3,
+        "label": "二氧化碳"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 1
+      }
+    ],
+    "powerW": 120,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 1,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CO2ScrubberConfig.cs:9–10,16–18,54–60",
+    "version": "U60-766861",
+    "basis": "每秒消耗水 1 kg + CO₂ 0.3 kg，产出污染水 1 kg，耗电 120 W，自热 1 kDTU/s。",
+    "notes": [
+      "被动吸收附近 CO₂，量取速率上限 0.3 kg/s；页面不模拟气体扩散。"
+    ],
+    "tags": [
+      "氧气",
+      "水循环",
+      "二氧化碳"
+    ]
+  },
+  {
+    "id": "Electrolyzer.water",
+    "name": "电解器",
+    "variant": "水电解",
+    "category": "continuous",
+    "producerId": "Electrolyzer",
+    "producerName": "电解器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Electrolyzer",
+    "inputs": [
+      {
+        "id": "in:Water",
+        "resourceId": "Water",
+        "rate": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.888
+      },
+      {
+        "id": "out:Hydrogen",
+        "resourceId": "Hydrogen",
+        "rate": 0.112
+      }
+    ],
+    "powerW": 120,
+    "generatedW": 0,
+    "exhaustKdtu": 0.25,
+    "selfHeatKdtu": 1,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ElectrolyzerConfig.cs",
+    "version": "U60-766861",
+    "basis": "1 kg/s 水 → 0.888 kg/s 氧气 + 0.112 kg/s 氢气；耗电 120 W，排热 0.25、自热 1 kDTU/s。",
+    "tags": [
+      "氧气",
+      "氢气",
+      "电力",
+      "热"
+    ]
+  },
+  {
+    "id": "FertilizerMaker.fertilizer",
+    "name": "肥料合成器",
+    "variant": "肥料",
+    "category": "continuous",
+    "producerId": "FertilizerMaker",
+    "producerName": "肥料合成器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "FertilizerMaker",
+    "inputs": [
+      {
+        "id": "in:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.039
+      },
+      {
+        "id": "in:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.065
+      },
+      {
+        "id": "in:Phosphorite",
+        "resourceId": "Phosphorite",
+        "rate": 0.026
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Fertilizer",
+        "resourceId": "Fertilizer",
+        "rate": 0.12
+      }
+    ],
+    "powerW": 120,
+    "generatedW": 0,
+    "exhaustKdtu": 1,
+    "selfHeatKdtu": 2,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/FertilizerMakerConfig.cs",
+    "version": "U60-766861",
+    "basis": "0.039 kg/s 污染水 + 0.065 kg/s 泥土 + 0.026 kg/s 磷矿 → 0.12 kg/s 肥料，耗电 120 W。",
+    "tags": [
+      "肥料",
+      "多输入"
+    ]
+  },
+  {
+    "id": "Generator.coal",
+    "name": "煤炭发电机",
+    "category": "continuous",
+    "producerId": "Generator",
+    "producerName": "煤炭发电机",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Generator",
+    "inputs": [
+      {
+        "id": "in:Carbon",
+        "resourceId": "Carbon",
+        "rate": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.02,
+        "label": "二氧化碳（直接排入环境）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 600,
+    "exhaustKdtu": 8,
+    "selfHeatKdtu": 1,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/GeneratorConfig.cs:18–23,40",
+    "version": "U60-766861",
+    "basis": "每 1 kg 煤炭运行 1 秒，产电 600 W、CO₂ 0.02 kg/s；排热 8 kDTU/s，自热 1 kDTU/s。",
+    "notes": [
+      "600 kg 是储存上限，不是每秒消耗量。",
+      "按需：所需台数由当前目标反推；满负荷：该台数整台连续运行。"
+    ],
+    "tags": [
+      "电力",
+      "煤炭",
+      "二氧化碳",
+      "核心算例"
+    ]
+  },
+  {
+    "id": "MethaneGenerator.methane",
+    "name": "天然气发电机",
+    "variant": "天然气",
+    "category": "continuous",
+    "producerId": "MethaneGenerator",
+    "producerName": "天然气发电机",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "MethaneGenerator",
+    "inputs": [
+      {
+        "id": "in:Methane",
+        "resourceId": "Methane",
+        "rate": 0.09
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.0225,
+        "label": "二氧化碳（气态，管道/环境）"
+      },
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.0675,
+        "label": "污染水（环境排放）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 800,
+    "exhaustKdtu": 2,
+    "selfHeatKdtu": 8,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MethaneGeneratorConfig.cs:9–13,22–25,63–68",
+    "version": "U60-766861",
+    "basis": "0.09 kg/s 天然气 → CO₂ 0.0225 kg/s + 污染水 0.0675 kg/s；发电 800 W。",
+    "notes": [
+      "污染水直接排到环境，不自动进入水循环。"
+    ],
+    "tags": [
+      "电力",
+      "天然气",
+      "二氧化碳",
+      "核心算例"
+    ]
+  },
+  {
+    "id": "OilRefinery.crudeOil",
+    "name": "炼油厂",
+    "variant": "原油精炼",
+    "category": "continuous",
+    "producerId": "OilRefinery",
+    "producerName": "炼油厂",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "OilRefinery",
+    "inputs": [
+      {
+        "id": "in:CrudeOil",
+        "resourceId": "CrudeOil",
+        "rate": 10
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Petroleum",
+        "resourceId": "Petroleum",
+        "rate": 5
+      },
+      {
+        "id": "out:Methane",
+        "resourceId": "Methane",
+        "rate": 0.09,
+        "label": "天然气（气态副产物）"
+      }
+    ],
+    "powerW": 480,
+    "generatedW": 0,
+    "exhaustKdtu": 2,
+    "selfHeatKdtu": 8,
+    "labor": {
+      "role": "操作员",
+      "workers": 1,
+      "continuous": true,
+      "note": "人工操作；全程值守 1 人，计 1 人秒/运行秒。"
+    },
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/OilRefineryConfig.cs:14–16,25–26,41–66",
+    "version": "U60-766861",
+    "basis": "10 kg/s 原油 → 5 kg/s 石油 + 0.09 kg/s 天然气；耗电 480 W，人工操作。",
+    "conditions": [
+      {
+        "id": "overpressure",
+        "label": "工作区域气压",
+        "kind": "pressure",
+        "unit": "kg/格",
+        "min": 4.5,
+        "max": 5,
+        "note": "平均质量达到 5 kg/格超压停机，降至 4.5 kg/格以下才恢复。"
+      }
+    ],
+    "notes": [
+      "劳动力、供电或超压条件不足时只按条件受限后的有效时间计算。"
+    ],
+    "tags": [
+      "电力",
+      "原油",
+      "天然气",
+      "热",
+      "人工",
+      "两层联动"
+    ]
+  },
+  {
+    "id": "PeatGenerator.peat",
+    "name": "泥炭发电机",
+    "variant": "泥炭",
+    "category": "continuous",
+    "producerId": "PeatGenerator",
+    "producerName": "泥炭发电机",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "PeatGenerator",
+    "requiredDlc": [
+      "DLC4_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Peat",
+        "resourceId": "Peat",
+        "rate": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.04,
+        "label": "二氧化碳（直接排入环境）"
+      },
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.2,
+        "label": "污染水（环境排放）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 480,
+    "exhaustKdtu": 4,
+    "selfHeatKdtu": 0.5,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PeatGeneratorConfig.cs",
+    "version": "U60-766861",
+    "basis": "DLC4《史前行星包》：1 kg/s 泥炭 → CO₂ 0.04 kg/s + 污染水 0.2 kg/s，发电 480 W。",
+    "tags": [
+      "DLC",
+      "史前行星包",
+      "电力",
+      "燃烧"
+    ]
+  },
+  {
+    "id": "RubberMaker.latex",
+    "name": "橡胶制造机",
+    "variant": "乳胶 → 橡胶",
+    "category": "continuous",
+    "producerId": "RubberMaker",
+    "producerName": "橡胶制造机",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "RubberMaker",
+    "requiredDlc": [
+      "DLC5_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:Latex",
+        "resourceId": "Latex",
+        "rate": 2.5,
+        "label": "乳胶"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Rubber",
+        "resourceId": "Rubber",
+        "rate": 2.5,
+        "label": "橡胶"
+      },
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.05
+      }
+    ],
+    "workSeconds": 40,
+    "powerW": 480,
+    "generatedW": 0,
+    "exhaustKdtu": 1,
+    "selfHeatKdtu": 16,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/RubberMakerConfig.cs",
+    "version": "U60-766861",
+    "basis": "DLC5《水生行星包》：每批 40 秒，100 kg 乳胶 → 100 kg 橡胶，期间副产 CO₂ 0.05 kg/s；耗电 480 W，排热 1、自热 16 kDTU/s。",
+    "tags": [
+      "DLC",
+      "水生行星包",
+      "橡胶",
+      "热"
+    ]
+  },
+  {
+    "id": "Shower.water",
+    "name": "淋浴间",
+    "variant": "清水 → 污染水",
+    "category": "continuous",
+    "producerId": "Shower",
+    "producerName": "淋浴间",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Shower",
+    "inputs": [
+      {
+        "id": "in:Water",
+        "resourceId": "Water",
+        "rate": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 1
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0.25,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ShowerConfig.cs; ElementConverter consumedElements Water 1 kg/s, outputElements DirtyWater 1 kg/s",
+    "version": "U60-766861",
+    "basis": "淋浴间运行：消耗清水 1 kg/s → 排放污染水 1 kg/s，环境排热 0.25 kDTU/s；无电力输入。",
+    "notes": [
+      "这是复制人生活用水转化为污染水的连续转换，不是制造配方；水量按设备连续运行折算，不含实际洗澡次数/空闲占空比。"
+    ],
+    "tags": [
+      "连续转换",
+      "生活用水"
+    ]
+  },
+  {
+    "id": "source:AirFilter:Sand_ContaminatedOxygen_to_Clay_Oxygen",
+    "name": "空气净化器",
+    "variant": "沙子 + 污染氧 → 粘土 + 氧气",
+    "category": "continuous",
+    "producerId": "AirFilter",
+    "producerName": "空气净化器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "AirFilter",
+    "inputs": [
+      {
+        "id": "in:Sand",
+        "resourceId": "Sand",
+        "rate": 0.133333333333333
+      },
+      {
+        "id": "in:ContaminatedOxygen",
+        "resourceId": "ContaminatedOxygen",
+        "rate": 0.1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Clay",
+        "resourceId": "Clay",
+        "rate": 0.14333335
+      },
+      {
+        "id": "out:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.089999996
+      }
+    ],
+    "powerW": 5,
+    "generatedW": 0,
+    "exhaustKdtu": 0.125,
+    "selfHeatKdtu": 0.5,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/AirFilterConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：沙子 0.133333 kg/s + 污染氧 0.1 kg/s → 粘土 0.143333 kg/s + 氧气 0.09 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:AlgaeHabitat:Algae_Water_to_Oxygen_DirtyWater",
+    "name": "藻类箱",
+    "variant": "藻类 + 水 → 氧气 + 污染水",
+    "category": "continuous",
+    "producerId": "AlgaeHabitat",
+    "producerName": "藻类箱",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "AlgaeHabitat",
+    "inputs": [
+      {
+        "id": "in:Algae",
+        "resourceId": "Algae",
+        "rate": 0.030000001
+      },
+      {
+        "id": "in:Water",
+        "resourceId": "Water",
+        "rate": 0.3
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.040000003
+      },
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.29033336
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/AlgaeHabitatConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：藻类 0.03 kg/s + 水 0.3 kg/s → 氧气 0.04 kg/s + 污染水 0.290333 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:AtomicGarden:DirtyWater_Dirt_Phosphorite_to_Fertilizer",
+    "name": "AtomicGarden",
+    "variant": "污染水 + 泥土 + 磷矿 → 肥料",
+    "category": "continuous",
+    "producerId": "AtomicGarden",
+    "producerName": "AtomicGarden",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "AtomicGarden",
+    "inputs": [
+      {
+        "id": "in:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.039
+      },
+      {
+        "id": "in:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.065
+      },
+      {
+        "id": "in:Phosphorite",
+        "resourceId": "Phosphorite",
+        "rate": 0.025999999
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Fertilizer",
+        "resourceId": "Fertilizer",
+        "rate": 0.12
+      }
+    ],
+    "powerW": 120,
+    "generatedW": 0,
+    "exhaustKdtu": 1,
+    "selfHeatKdtu": 2,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/AtmoicGardenConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：污染水 0.039 kg/s + 泥土 0.065 kg/s + 磷矿 0.026 kg/s → 肥料 0.12 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:Compost:Compostable_to_Dirt",
+    "name": "堆肥堆",
+    "variant": "堆肥原料 → 泥土",
+    "category": "continuous",
+    "producerId": "Compost",
+    "producerName": "堆肥堆",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Compost",
+    "inputs": [
+      {
+        "id": "in:Compostable",
+        "resourceId": "Compostable",
+        "rate": 0.1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.1
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0.125,
+    "selfHeatKdtu": 1,
+    "labor": {
+      "role": "操作员",
+      "workers": 1,
+      "continuous": true,
+      "note": "U60 配置为人工操作设备，需全程值守。"
+    },
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CompostConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：堆肥原料 0.1 kg/s → 泥土 0.1 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:Desalinator:Brine_to_Water_Salt",
+    "name": "脱盐器",
+    "variant": "浓盐水 → 水 + 盐",
+    "category": "continuous",
+    "producerId": "Desalinator",
+    "producerName": "脱盐器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Desalinator",
+    "inputs": [
+      {
+        "id": "in:Brine",
+        "resourceId": "Brine",
+        "rate": 5
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Water",
+        "resourceId": "Water",
+        "rate": 3.5
+      },
+      {
+        "id": "out:Salt",
+        "resourceId": "Salt",
+        "rate": 1.5
+      }
+    ],
+    "powerW": 480,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 8,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DesalinatorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：浓盐水 5 kg/s → 水 3.5 kg/s + 盐 1.5 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:Desalinator:MurkyBrine_to_DirtyWater_Salt",
+    "name": "脱盐器",
+    "variant": "污染浓盐水 → 污染水 + 盐",
+    "category": "continuous",
+    "producerId": "Desalinator",
+    "producerName": "脱盐器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Desalinator",
+    "inputs": [
+      {
+        "id": "in:MurkyBrine",
+        "resourceId": "MurkyBrine",
+        "rate": 5
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 3.5
+      },
+      {
+        "id": "out:Salt",
+        "resourceId": "Salt",
+        "rate": 1.5
+      }
+    ],
+    "powerW": 480,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 8,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DesalinatorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：污染浓盐水 5 kg/s → 污染水 3.5 kg/s + 盐 1.5 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:Desalinator:SaltWater_to_Water_Salt",
+    "name": "脱盐器",
+    "variant": "盐水 → 水 + 盐",
+    "category": "continuous",
+    "producerId": "Desalinator",
+    "producerName": "脱盐器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Desalinator",
+    "inputs": [
+      {
+        "id": "in:SaltWater",
+        "resourceId": "SaltWater",
+        "rate": 5
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Water",
+        "resourceId": "Water",
+        "rate": 4.65
+      },
+      {
+        "id": "out:Salt",
+        "resourceId": "Salt",
+        "rate": 0.35
+      }
+    ],
+    "powerW": 480,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 8,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DesalinatorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：盐水 5 kg/s → 水 4.65 kg/s + 盐 0.35 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:EthanolDistillery:WoodLog_to_Ethanol_ToxicSand_CarbonDioxide",
+    "name": "乙醇蒸馏器",
+    "variant": "木材 → 乙醇 + 污染土 + 二氧化碳",
+    "category": "continuous",
+    "producerId": "EthanolDistillery",
+    "producerName": "乙醇蒸馏器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "EthanolDistillery",
+    "inputs": [
+      {
+        "id": "in:WoodLog",
+        "resourceId": "WoodLog",
+        "rate": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Ethanol",
+        "resourceId": "Ethanol",
+        "rate": 0.5
+      },
+      {
+        "id": "out:ToxicSand",
+        "resourceId": "ToxicSand",
+        "rate": 0.333333333333333
+      },
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.166666666666667
+      }
+    ],
+    "powerW": 240,
+    "generatedW": 0,
+    "exhaustKdtu": 0.5,
+    "selfHeatKdtu": 4,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/EthanolDistilleryConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：木材 1 kg/s → 乙醇 0.5 kg/s + 污染土 0.333333 kg/s + 二氧化碳 0.166667 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:EthanolDistillery:WoodLog_to_Ethanol_ToxicSand_CarbonDioxide.fuel.FabricatedWood",
+    "name": "乙醇蒸馏器",
+    "variant": "木材 → 乙醇 + 污染土 + 二氧化碳 · 胶合板燃料",
+    "category": "continuous",
+    "producerId": "EthanolDistillery",
+    "producerName": "乙醇蒸馏器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "EthanolDistillery",
+    "inputs": [
+      {
+        "id": "in:FabricatedWood",
+        "resourceId": "FabricatedWood",
+        "rate": 1,
+        "label": "燃料（BuildingWood 标签替代：胶合板）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Ethanol",
+        "resourceId": "Ethanol",
+        "rate": 0.5
+      },
+      {
+        "id": "out:ToxicSand",
+        "resourceId": "ToxicSand",
+        "rate": 0.333333333333333
+      },
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.166666666666667
+      }
+    ],
+    "powerW": 240,
+    "generatedW": 0,
+    "exhaustKdtu": 0.5,
+    "selfHeatKdtu": 4,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/EthanolDistilleryConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：木材 1 kg/s → 乙醇 0.5 kg/s + 污染土 0.333333 kg/s + 二氧化碳 0.166667 kg/s。 原版燃料按 BuildingWood 标签匹配，胶合板也带有该标签，因此以相同速率提供等效燃料路线。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。",
+      "U60 的 BuildingWood 标签兼容 WoodLog、FabricatedWood、PalmWood；本条目代表使用胶合板。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter",
+      "燃料替代"
+    ]
+  },
+  {
+    "id": "source:EthanolDistillery:WoodLog_to_Ethanol_ToxicSand_CarbonDioxide.fuel.PalmWood",
+    "name": "乙醇蒸馏器",
+    "variant": "木材 → 乙醇 + 污染土 + 二氧化碳 · 粘胶木材燃料",
+    "category": "continuous",
+    "producerId": "EthanolDistillery",
+    "producerName": "乙醇蒸馏器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "EthanolDistillery",
+    "inputs": [
+      {
+        "id": "in:PalmWood",
+        "resourceId": "PalmWood",
+        "rate": 1,
+        "label": "燃料（BuildingWood 标签替代：粘胶木材）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Ethanol",
+        "resourceId": "Ethanol",
+        "rate": 0.5
+      },
+      {
+        "id": "out:ToxicSand",
+        "resourceId": "ToxicSand",
+        "rate": 0.333333333333333
+      },
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.166666666666667
+      }
+    ],
+    "powerW": 240,
+    "generatedW": 0,
+    "exhaustKdtu": 0.5,
+    "selfHeatKdtu": 4,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/EthanolDistilleryConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：木材 1 kg/s → 乙醇 0.5 kg/s + 污染土 0.333333 kg/s + 二氧化碳 0.166667 kg/s。 原版燃料按 BuildingWood 标签匹配，粘胶木材也带有该标签，因此以相同速率提供等效燃料路线。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。",
+      "U60 的 BuildingWood 标签兼容 WoodLog、FabricatedWood、PalmWood；本条目代表使用粘胶木材。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter",
+      "燃料替代"
+    ]
+  },
+  {
+    "id": "source:GourmetCookingStation:Methane_to_CarbonDioxide",
+    "name": "燃气灶",
+    "variant": "天然气 → 二氧化碳",
+    "category": "continuous",
+    "producerId": "GourmetCookingStation",
+    "producerName": "燃气灶",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "GourmetCookingStation",
+    "inputs": [
+      {
+        "id": "in:Methane",
+        "resourceId": "Methane",
+        "rate": 0.1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.025
+      }
+    ],
+    "powerW": 240,
+    "generatedW": 0,
+    "exhaustKdtu": 1,
+    "selfHeatKdtu": 8,
+    "labor": {
+      "role": "操作员",
+      "workers": 1,
+      "continuous": true,
+      "note": "U60 配置为人工操作设备，需全程值守。"
+    },
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/GourmetCookingStationConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：天然气 0.1 kg/s → 二氧化碳 0.025 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:HydrogenGenerator:Hydrogen_to",
+    "name": "氢气发电机",
+    "variant": "氢气 → ",
+    "category": "continuous",
+    "producerId": "HydrogenGenerator",
+    "producerName": "氢气发电机",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "HydrogenGenerator",
+    "inputs": [
+      {
+        "id": "in:Hydrogen",
+        "resourceId": "Hydrogen",
+        "rate": 0.1
+      }
+    ],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 800,
+    "exhaustKdtu": 2,
+    "selfHeatKdtu": 2,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/HydrogenGeneratorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 EnergyGenerator 简化公式：氢气 0.1 kg/s，额定发电 800 W。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "energy-generator"
+    ]
+  },
+  {
+    "id": "source:MilkFatSeparator:FishMilk_to_Mucus_CarbonDioxide",
+    "name": "提炼器",
+    "variant": "卵浆 → 粘蛋白 + 二氧化碳",
+    "category": "continuous",
+    "producerId": "MilkFatSeparator",
+    "producerName": "提炼器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "MilkFatSeparator",
+    "inputs": [
+      {
+        "id": "in:FishMilk",
+        "resourceId": "FishMilk",
+        "rate": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Mucus",
+        "resourceId": "Mucus",
+        "rate": 0.80999994
+      },
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.100000024
+      }
+    ],
+    "powerW": 480,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 8,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MilkFatSeparatorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：卵浆 1 kg/s → 粘蛋白 0.81 kg/s + 二氧化碳 0.1 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:MilkFatSeparator:Milk_to_MilkFat_Brine_CarbonDioxide",
+    "name": "提炼器",
+    "variant": "咸乳 → 咸乳蜡 + 浓盐水 + 二氧化碳",
+    "category": "continuous",
+    "producerId": "MilkFatSeparator",
+    "producerName": "提炼器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "MilkFatSeparator",
+    "inputs": [
+      {
+        "id": "in:Milk",
+        "resourceId": "Milk",
+        "rate": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:MilkFat",
+        "resourceId": "MilkFat",
+        "rate": 0.089999996
+      },
+      {
+        "id": "out:Brine",
+        "resourceId": "Brine",
+        "rate": 0.80999994
+      },
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.100000024
+      }
+    ],
+    "powerW": 480,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 8,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MilkFatSeparatorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：咸乳 1 kg/s → 咸乳蜡 0.09 kg/s + 浓盐水 0.81 kg/s + 二氧化碳 0.1 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:MineralDeoxidizer:Algae_to_Oxygen",
+    "name": "氧气扩散器",
+    "variant": "藻类 → 氧气",
+    "category": "continuous",
+    "producerId": "MineralDeoxidizer",
+    "producerName": "氧气扩散器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "MineralDeoxidizer",
+    "inputs": [
+      {
+        "id": "in:Algae",
+        "resourceId": "Algae",
+        "rate": 0.55
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.5
+      }
+    ],
+    "powerW": 120,
+    "generatedW": 0,
+    "exhaustKdtu": 0.5,
+    "selfHeatKdtu": 1,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MineralDeoxidizerConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：藻类 0.55 kg/s → 氧气 0.5 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:OilWellCap:Water_to_CrudeOil",
+    "name": "油井",
+    "variant": "水 → 原油",
+    "category": "continuous",
+    "producerId": "OilWellCap",
+    "producerName": "油井",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "OilWellCap",
+    "inputs": [
+      {
+        "id": "in:Water",
+        "resourceId": "Water",
+        "rate": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CrudeOil",
+        "resourceId": "CrudeOil",
+        "rate": 3.3333333
+      }
+    ],
+    "powerW": 240,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 2,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/OilWellCapConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：水 1 kg/s → 原油 3.333333 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:OxyliteRefinery:Oxygen_Gold_to_OxyRock",
+    "name": "氧石精炼炉",
+    "variant": "氧气 + 金 → 氧石",
+    "category": "continuous",
+    "producerId": "OxyliteRefinery",
+    "producerName": "氧石精炼炉",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "OxyliteRefinery",
+    "inputs": [
+      {
+        "id": "in:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.6
+      },
+      {
+        "id": "in:Gold",
+        "resourceId": "Gold",
+        "rate": 0.003
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:OxyRock",
+        "resourceId": "OxyRock",
+        "rate": 0.6
+      }
+    ],
+    "powerW": 1200,
+    "generatedW": 0,
+    "exhaustKdtu": 8,
+    "selfHeatKdtu": 4,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/OxyliteRefineryConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：氧气 0.6 kg/s + 金 0.003 kg/s → 氧石 0.6 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:PetroleumGenerator:Petroleum_to_CarbonDioxide_DirtyWater",
+    "name": "石油发电机",
+    "variant": "石油 → 二氧化碳 + 污染水",
+    "category": "continuous",
+    "producerId": "PetroleumGenerator",
+    "producerName": "石油发电机",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "PetroleumGenerator",
+    "inputs": [
+      {
+        "id": "in:Petroleum",
+        "resourceId": "Petroleum",
+        "rate": 2
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.5
+      },
+      {
+        "id": "out:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 0.75
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 2000,
+    "exhaustKdtu": 4,
+    "selfHeatKdtu": 16,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PetroleumGeneratorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 EnergyGenerator 显式公式：石油 2 kg/s → 二氧化碳 0.5 kg/s + 污染水 0.75 kg/s，额定发电 2000 W。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "energy-generator"
+    ]
+  },
+  {
+    "id": "source:Polymerizer:Petroleum_to_Polypropylene_Steam_CarbonDioxide",
+    "name": "聚合物压塑器",
+    "variant": "石油 → 塑料 + 蒸汽 + 二氧化碳",
+    "category": "continuous",
+    "producerId": "Polymerizer",
+    "producerName": "聚合物压塑器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "Polymerizer",
+    "inputs": [
+      {
+        "id": "in:Petroleum",
+        "resourceId": "Petroleum",
+        "rate": 0.833333333333333
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Polypropylene",
+        "resourceId": "Polypropylene",
+        "rate": 0.5
+      },
+      {
+        "id": "out:Steam",
+        "resourceId": "Steam",
+        "rate": 0.008333333333333
+      },
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.008333333333333
+      }
+    ],
+    "powerW": 240,
+    "generatedW": 0,
+    "exhaustKdtu": 0.5,
+    "selfHeatKdtu": 32,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PolymerizerConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：石油 0.833333 kg/s → 塑料 0.5 kg/s + 蒸汽 0.008333 kg/s + 二氧化碳 0.008333 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:RadiationLight:UraniumOre_to_DepletedUranium",
+    "name": "辐射灯",
+    "variant": "铀矿 → 贫铀",
+    "category": "continuous",
+    "producerId": "RadiationLight",
+    "producerName": "辐射灯",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "RadiationLight",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:UraniumOre",
+        "resourceId": "UraniumOre",
+        "rate": 0.016666666666667
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:DepletedUranium",
+        "resourceId": "DepletedUranium",
+        "rate": 0.008333333333333
+      }
+    ],
+    "powerW": 60,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0.5,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/RadiationLightConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：铀矿 0.016667 kg/s → 贫铀 0.008333 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:RustDeoxidizer:Rust_Salt_to_Oxygen_ChlorineGas_IronOre",
+    "name": "铁锈脱氧机",
+    "variant": "铁锈 + 盐 → 氧气 + 氯气 + 铁矿",
+    "category": "continuous",
+    "producerId": "RustDeoxidizer",
+    "producerName": "铁锈脱氧机",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "RustDeoxidizer",
+    "inputs": [
+      {
+        "id": "in:Rust",
+        "resourceId": "Rust",
+        "rate": 0.75
+      },
+      {
+        "id": "in:Salt",
+        "resourceId": "Salt",
+        "rate": 0.25
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.57
+      },
+      {
+        "id": "out:ChlorineGas",
+        "resourceId": "ChlorineGas",
+        "rate": 0.029999971
+      },
+      {
+        "id": "out:IronOre",
+        "resourceId": "IronOre",
+        "rate": 0.4
+      }
+    ],
+    "powerW": 60,
+    "generatedW": 0,
+    "exhaustKdtu": 0.125,
+    "selfHeatKdtu": 1,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/RustDeoxidizerConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 ElementConverter：铁锈 0.75 kg/s + 盐 0.25 kg/s → 氧气 0.57 kg/s + 氯气 0.03 kg/s + 铁矿 0.4 kg/s。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "element-converter"
+    ]
+  },
+  {
+    "id": "source:WoodGasGenerator:WoodLog_to_CarbonDioxide",
+    "name": "木材燃烧器",
+    "variant": "木材 → 二氧化碳",
+    "category": "continuous",
+    "producerId": "WoodGasGenerator",
+    "producerName": "木材燃烧器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "WoodGasGenerator",
+    "inputs": [
+      {
+        "id": "in:WoodLog",
+        "resourceId": "WoodLog",
+        "rate": 1.2
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.17
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 300,
+    "exhaustKdtu": 8,
+    "selfHeatKdtu": 1,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/WoodGasGeneratorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 EnergyGenerator 简化公式：木材 1.2 kg/s，额定发电 300 W。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。"
+    ],
+    "tags": [
+      "源码提取",
+      "energy-generator"
+    ]
+  },
+  {
+    "id": "source:WoodGasGenerator:WoodLog_to_CarbonDioxide.fuel.FabricatedWood",
+    "name": "木材燃烧器",
+    "variant": "木材 → 二氧化碳 · 胶合板燃料",
+    "category": "continuous",
+    "producerId": "WoodGasGenerator",
+    "producerName": "木材燃烧器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "WoodGasGenerator",
+    "inputs": [
+      {
+        "id": "in:FabricatedWood",
+        "resourceId": "FabricatedWood",
+        "rate": 1.2,
+        "label": "燃料（BuildingWood 标签替代：胶合板）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.17
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 300,
+    "exhaustKdtu": 8,
+    "selfHeatKdtu": 1,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/WoodGasGeneratorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 EnergyGenerator 简化公式：木材 1.2 kg/s，额定发电 300 W。 原版燃料按 BuildingWood 标签匹配，胶合板也带有该标签，因此以相同速率提供等效燃料路线。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。",
+      "U60 的 BuildingWood 标签兼容 WoodLog、FabricatedWood、PalmWood；本条目代表使用胶合板。"
+    ],
+    "tags": [
+      "源码提取",
+      "energy-generator",
+      "燃料替代"
+    ]
+  },
+  {
+    "id": "source:WoodGasGenerator:WoodLog_to_CarbonDioxide.fuel.PalmWood",
+    "name": "木材燃烧器",
+    "variant": "木材 → 二氧化碳 · 粘胶木材燃料",
+    "category": "continuous",
+    "producerId": "WoodGasGenerator",
+    "producerName": "木材燃烧器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "WoodGasGenerator",
+    "inputs": [
+      {
+        "id": "in:PalmWood",
+        "resourceId": "PalmWood",
+        "rate": 1.2,
+        "label": "燃料（BuildingWood 标签替代：粘胶木材）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:CarbonDioxide",
+        "resourceId": "CarbonDioxide",
+        "rate": 0.17
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 300,
+    "exhaustKdtu": 8,
+    "selfHeatKdtu": 1,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/WoodGasGeneratorConfig.cs",
+    "version": "U60-766861",
+    "basis": "U60 EnergyGenerator 简化公式：木材 1.2 kg/s，额定发电 300 W。 原版燃料按 BuildingWood 标签匹配，粘胶木材也带有该标签，因此以相同速率提供等效燃料路线。",
+    "notes": [
+      "由 U60 配置源码自动提取；按额定连续速率计算。",
+      "U60 的 BuildingWood 标签兼容 WoodLog、FabricatedWood、PalmWood；本条目代表使用粘胶木材。"
+    ],
+    "tags": [
+      "源码提取",
+      "energy-generator",
+      "燃料替代"
+    ]
+  },
+  {
+    "id": "SublimationStation.pollutedDirt",
+    "name": "升华站",
+    "variant": "污染土 → 污染氧",
+    "category": "continuous",
+    "producerId": "SublimationStation",
+    "producerName": "升华站",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "SublimationStation",
+    "requiredDlc": [
+      "EXPANSION1_ID"
+    ],
+    "inputs": [
+      {
+        "id": "in:ToxicSand",
+        "resourceId": "ToxicSand",
+        "rate": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:ContaminatedOxygen",
+        "resourceId": "ContaminatedOxygen",
+        "rate": 0.66
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SublimationStationConfig.cs",
+    "version": "U60-766861",
+    "basis": "DLC《眼冒金星》：1 kg/s 污染土 → 0.66 kg/s 污染氧。",
+    "tags": [
+      "DLC",
+      "眼冒金星",
+      "氧气"
+    ]
+  },
+  {
+    "id": "WaterPurifier.pollutedWater",
+    "name": "净水器",
+    "variant": "污染水净化",
+    "category": "continuous",
+    "producerId": "WaterPurifier",
+    "producerName": "净水器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "WaterPurifier",
+    "inputs": [
+      {
+        "id": "in:DirtyWater",
+        "resourceId": "DirtyWater",
+        "rate": 5,
+        "label": "污染水"
+      },
+      {
+        "id": "in:Sand",
+        "resourceId": "Sand",
+        "rate": 1,
+        "label": "过滤介质（沙子）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Water",
+        "resourceId": "Water",
+        "rate": 5,
+        "label": "水"
+      },
+      {
+        "id": "out:ToxicSand",
+        "resourceId": "ToxicSand",
+        "rate": 0.2,
+        "label": "污染土"
+      }
+    ],
+    "powerW": 120,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 4,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/WaterPurifierConfig.cs:9–19,25–28,51–63",
+    "version": "U60-766861",
+    "basis": "5 kg/s 污染水 + 1 kg/s 过滤介质 → 5 kg/s 水 + 0.2 kg/s 污染土；耗电 120 W，自热 4 kDTU/s。",
+    "notes": [
+      "每次掉落 10 kg 污染土；整批未掉落部分留在设备内部，长期平均为 0.2 kg/s。"
+    ],
+    "tags": [
+      "水循环",
+      "过滤",
+      "热"
+    ]
+  }
+]

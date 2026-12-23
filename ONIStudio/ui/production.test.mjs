@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { productionCatalog, ProductionCatalog } from './src/production/catalog.ts'
 import { generatedCatalog } from './src/production/catalog.generated.ts'
@@ -38,6 +40,52 @@ test('catalog loads U60 resources, all DLC entries, and three core recipes', () 
   assert.equal(r('OilRefinery.crudeOil').outputs.length, 2)
   assert.ok(r('OilRefinery.crudeOil').outputs.find(p => p.resourceId === 'Petroleum'))
   assert.ok(r('OilRefinery.crudeOil').outputs.find(p => p.resourceId === 'Methane'))
+})
+
+test('production data is a versioned, manifest-driven package separated from code', () => {
+  assert.equal(catalog.meta.schema, 2)
+  assert.equal(catalog.meta.gameVersion, 'U60-766861')
+  const read = relative => JSON.parse(readFileSync(new URL(relative, import.meta.url), 'utf8'))
+  const registry = read('./src/production/data/registry.json')
+  const manifest = read('./src/production/data/U60-766861/manifest.json')
+  assert.equal(registry.activeVersion, 'U60-766861')
+  assert.equal(manifest.schemaVersion, 2)
+  assert.equal(manifest.counts.resources, catalog.resources.length)
+  assert.equal(manifest.counts.recipes, catalog.recipes.length)
+  const byCategory = {}
+  for (const recipe of catalog.recipes) byCategory[recipe.category] = (byCategory[recipe.category] ?? 0) + 1
+  assert.deepEqual(byCategory, manifest.counts.byCategory)
+  const generatedSource = readFileSync(new URL('./src/production/catalog.generated.ts', import.meta.url), 'utf8')
+  assert.match(generatedSource, /import catalogData from '\.\/data\/U60-766861\/catalog\.json'/)
+  assert.ok(generatedSource.length < 600, 'generated binding stays thin and contains no catalog data')
+  const integrity = read('./src/production/data/U60-766861/integrity.json')
+  assert.equal(integrity.algorithm, 'sha256')
+  for (const [file, expected] of Object.entries(integrity.files)) {
+    const actual = createHash('sha256').update(readFileSync(new URL(`./src/production/data/U60-766861/${file}`, import.meta.url))).digest('hex')
+    assert.equal(actual, expected, `integrity mismatch for ${file}`)
+  }
+})
+
+test('material category exposes every resource as a parameterized external source', () => {
+  const materials = catalog.recipes.filter(recipe => recipe.category === 'material')
+  assert.equal(materials.length, catalog.resources.length)
+  assert.equal(materials.length, 333)
+  for (const resource of catalog.resources) {
+    const recipe = r(`material:${resource.id}`)
+    assert.equal(recipe.name, resource.name)
+    assert.equal(recipe.inputs.length, 0)
+    assert.equal(recipe.outputs.length, 1)
+    assert.equal(recipe.outputs[0].resourceId, resource.id)
+    assert.equal(recipe.outputs[0].rate, null)
+    assert.equal(recipe.runBehavior, 'natural')
+    assert.equal(recipe.switchable, false)
+  }
+  const water = r('material:Water')
+  assert.equal(evaluateRecipe(water, {}).status, 'missing-parameter')
+  const supplied = evaluateRecipe(water, { averageRate: 0.1 })
+  assert.equal(supplied.status, 'planned')
+  close(supplied.plan.outputs['out:Water'].kg, 60)
+  assert.equal(supplied.plan.inputs['in:Water'], undefined)
 })
 
 test('catalog indexes use resource id and keep by-products / states separate', () => {
@@ -214,7 +262,9 @@ test('lumber is a BuildingWood-tag material: polluted-water Arbor Trees and alte
 test('ColdWheat and the harvested crops feed cooking ingredients with explicit irrigation and fertilizer', () => {
   assert.equal(res('ColdWheatSeed').name, '冰霜小麦粒')
   assert.equal(res('Meat').name, '肉')
-  const coldSources = catalog.sourcesOf('ColdWheatSeed').map(recipe => recipe.id)
+  const allColdSources = catalog.sourcesOf('ColdWheatSeed').map(recipe => recipe.id)
+  assert.ok(allColdSources.includes('material:ColdWheatSeed'))
+  const coldSources = allColdSources.filter(id => !id.startsWith('material:'))
   assert.deepEqual(coldSources.sort(), ['crop:ColdWheat.planted', 'crop:ColdWheat.wild'])
   // 18 kg / 10800 s = 1 kg/cycle; Water 1/30 kg/s = 20 kg/cycle, Dirt 1/120 kg/s = 5 kg/cycle.
   const wheat = r('crop:ColdWheat.planted')
@@ -273,7 +323,7 @@ test('every consumed resource has a source relation; natural sources require an 
   assert.deepEqual(missing, [], 'no consumed resource may end at a dead-end 没有匹配方案')
   assert.equal(catalog.resourceById.has('BasicRefinedMetals'), false, 'BasicRefinedMetals is a tag alias for Iron, not a fake resource')
   assert.ok(catalog.usesOf('Iron').some(recipe => recipe.id.includes('MissileFabricator')))
-  for (const id of ['SandStone', 'Peat', 'UraniumOre', 'Snow', 'SlimeMold']) {
+  for (const id of ['SandStone', 'Snow', 'Basalt']) {
     const natural = catalog.recipes.find(recipe => recipe.id === `natural:${id}`)
     assert.ok(natural, id)
     assert.equal(natural.category, 'natural')
@@ -285,7 +335,7 @@ test('every consumed resource has a source relation; natural sources require an 
     close(supplied.plan.outputs[natural.outputs[0].id].kg, 60)
     close(supplied.support.outputs[natural.outputs[0].id].supportedKg, 60)
   }
-  for (const id of ['FishMeat', 'RawEgg', 'EggShell', 'CrabShell', 'Nori', 'Ginger', 'Compostable']) {
+  for (const id of ['RawEgg', 'EggShell', 'CrabShell', 'Compostable']) {
     const ecological = catalog.recipes.find(recipe => recipe.id === `ecological:${id}`)
     assert.ok(ecological, id)
     assert.equal(ecological.category, 'natural')
@@ -752,6 +802,35 @@ test('plants, critters and duplicants use species-specific rules', () => {
   close(dupe.plan.targetDeliveredKg, 1)
   close(dupe.surplus.find(x => x.resourceId === 'CarbonDioxide').kg, 0.2)
   assert.equal(r('Duplicant.standard').switchable, false)
+})
+
+test('all U60 adult critters and morphs are present as animal nodes', () => {
+  const critters = catalog.recipes.filter(recipe => recipe.category === 'critter')
+  assert.equal(critters.length, 60)
+  for (const id of ['Hatch', 'HatchHard', 'HatchMetal', 'HatchVeggie', 'Puft', 'PuftAlpha', 'Drecko', 'DreckoPlastic', 'Pacu', 'PacuCleaner', 'Crab', 'CrabWood', 'Squirrel', 'SquirrelAquatic', 'WoodDeer', 'GoldBelly', 'LightBug', 'LightBugOrange', 'Staterpillar', 'StaterpillarGas', 'Stego', 'AlgaeStego', 'Raptor', 'SeaTurtle', 'Squid', 'SnailIron', 'PufferFish', 'Bee', 'Butterfly', 'Chameleon', 'Glom', 'Mosquito']) {
+    assert.ok(critters.some(recipe => recipe.producerId === id), id)
+  }
+  const puft = r('animal:Puft')
+  assert.equal(puft.category, 'critter')
+  for (const recipe of critters) {
+    assert.equal(recipe.runBehavior, 'controllable', `${recipe.id} must be count-driven`)
+    for (const output of recipe.outputs) assert.ok(output.rate > 0, `${recipe.id} output rate must be positive`)
+  }
+  assert.equal(evaluateRecipe(puft, {}).status, 'pending')
+  const one = evaluateRecipe(puft, { fixedCount: 1 })
+  assert.equal(one.status, 'theoretical')
+  close(one.plan.outputs['out:SlimeMold'].kg, 47.5)
+  const two = evaluateRecipe(puft, { fixedCount: 2 })
+  close(two.plan.outputs['out:SlimeMold'].kg, 95)
+  const light = r('animal:LightBug')
+  assert.equal(light.outputs.length, 0)
+  assert.equal(evaluateRecipe(light, { fixedCount: 1 }).status, 'theoretical')
+  assert.equal(Object.keys(evaluateRecipe(light, { fixedCount: 1 }).plan.outputs).length, 0)
+  const squid = evaluateRecipe(r('animal:Squid'), { fixedCount: 1 })
+  close(squid.plan.outputs['out:SquidMeat'].kg, 0.12)
+  assert.ok(catalog.sourcesOf('SlimeMold').some(recipe => recipe.id === 'animal:Puft'))
+  assert.ok(catalog.sourcesOf('WoodLog').some(recipe => recipe.id === 'animal:WoodDeer'))
+  assert.ok(catalog.sourcesOf('Polypropylene').some(recipe => recipe.id === 'animal:DreckoPlastic'))
 })
 
 test('geysers use long-term average, require instance parameter and respect physical state', () => {

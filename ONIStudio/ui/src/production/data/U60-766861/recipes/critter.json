@@ -1,0 +1,2277 @@
+[
+  {
+    "id": "animal:AlgaeStego",
+    "name": "叶块兽",
+    "variant": "养殖产出 · 藻类（排泄）",
+    "category": "critter",
+    "producerId": "AlgaeStego",
+    "producerName": "叶块兽",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "AlgaeStego",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Algae",
+        "resourceId": "Algae",
+        "rate": 0.22,
+        "label": "藻类（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/AlgaeStegoConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 132 kg/周期；AlgaeStegoConfig：VINE_FOOD_PER_CYCLE=4、PRODUCT_PRODUCED_PER_CYCLE=132 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 132 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "叶块兽",
+      "藻类（排泄）"
+    ]
+  },
+  {
+    "id": "animal:Bee",
+    "name": "辐射蜂",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "Bee",
+    "producerName": "辐射蜂",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Bee",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/BeeConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "辐射蜂采集并向蜂巢运送铀矿；单只蜂的运送量取决于蜂群与蜂巢，不按数量固定换算。"
+    ],
+    "tags": [
+      "小动物",
+      "辐射蜂",
+      "铀矿（蜂群采集交付）"
+    ],
+    "basis": "辐射蜂采集并向蜂巢运送铀矿；单只蜂的运送量取决于蜂群与蜂巢，不按数量固定换算。"
+  },
+  {
+    "id": "animal:Butterfly",
+    "name": "拟蛾",
+    "variant": "养殖产出 · 拟芽种子",
+    "category": "critter",
+    "producerId": "Butterfly",
+    "producerName": "拟蛾",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Butterfly",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:ButterflyPlantSeed",
+        "resourceId": "ButterflyPlantSeed",
+        "rate": 0.000333333333333,
+        "label": "拟芽种子"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ButterflyConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.2 kg/周期；BaseButterflyConfig 成体死亡掉落 1 kg，5 周期寿命均摊：1÷5=0.2 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.2 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "拟蛾",
+      "拟芽种子"
+    ]
+  },
+  {
+    "id": "animal:Chameleon",
+    "name": "逸蜥",
+    "variant": "养殖产出 · 漂白石（排泄）",
+    "category": "critter",
+    "producerId": "Chameleon",
+    "producerName": "逸蜥",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Chameleon",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:BleachStone",
+        "resourceId": "BleachStone",
+        "rate": 0.016666666666667,
+        "label": "漂白石（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ChameleonConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 10 kg/周期；ChameleonConfig：每周期 1 次滴食、每次排泄 10 kg 漂白石。",
+    "notes": [
+      "按成体数量自动换算：每只成体 10 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "逸蜥",
+      "漂白石（排泄）"
+    ]
+  },
+  {
+    "id": "animal:Crab",
+    "name": "抛壳蟹",
+    "variant": "养殖产出 · 沙子（排泄）",
+    "category": "critter",
+    "producerId": "Crab",
+    "producerName": "抛壳蟹",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Crab",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Sand",
+        "resourceId": "Sand",
+        "rate": 0.058333333333333,
+        "label": "沙子（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CrabConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 35 kg/周期；CrabConfig：70 kg/周期 × 0.5 转化率=35 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 35 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "抛壳蟹",
+      "沙子（排泄）"
+    ]
+  },
+  {
+    "id": "animal:CrabFreshWater",
+    "name": "沙泥蟹",
+    "variant": "养殖产出 · 沙子（排泄）",
+    "category": "critter",
+    "producerId": "CrabFreshWater",
+    "producerName": "沙泥蟹",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "CrabFreshWater",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Sand",
+        "resourceId": "Sand",
+        "rate": 0.016666666666667,
+        "label": "沙子（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CrabFreshWaterConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 10 kg/周期；CrabFreshWaterConfig：15 kg/周期 × 2/3 转化率=10 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 10 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "沙泥蟹",
+      "沙子（排泄）"
+    ]
+  },
+  {
+    "id": "animal:CrabWood",
+    "name": "木壳蟹",
+    "variant": "养殖产出 · 沙子（排泄）",
+    "category": "critter",
+    "producerId": "CrabWood",
+    "producerName": "木壳蟹",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "CrabWood",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Sand",
+        "resourceId": "Sand",
+        "rate": 0.029166666666667,
+        "label": "沙子（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/CrabWoodConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 17.5 kg/周期；CrabWoodConfig：70 kg/周期 × 0.25=17.5 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 17.5 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "木壳蟹",
+      "沙子（排泄）"
+    ]
+  },
+  {
+    "id": "animal:DieselMoo",
+    "name": "魁梧海牛",
+    "variant": "养殖产出 · 精炼脂（乳汁）",
+    "category": "critter",
+    "producerId": "DieselMoo",
+    "producerName": "魁梧海牛",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "DieselMoo",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:RefinedLipid",
+        "resourceId": "RefinedLipid",
+        "rate": 0.083333333333333,
+        "label": "精炼脂（乳汁）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DieselMooConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 50 kg/周期；MooTuning.MILK_PER_CYCLE=50 kg/周期；DieselMoo 乳汁为精炼脂。",
+    "notes": [
+      "按成体数量自动换算：每只成体 50 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "魁梧海牛",
+      "精炼脂（乳汁）"
+    ]
+  },
+  {
+    "id": "animal:DivergentBeetle",
+    "name": "甜素甲虫",
+    "variant": "养殖产出 · 蔗糖（排泄）",
+    "category": "critter",
+    "producerId": "DivergentBeetle",
+    "producerName": "甜素甲虫",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "DivergentBeetle",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Sucrose",
+        "resourceId": "Sucrose",
+        "rate": 0.016666666666667,
+        "label": "蔗糖（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DivergentBeetleConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 10 kg/周期；DivergentBeetleConfig：20 kg/周期 × 0.5=10 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 10 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "甜素甲虫",
+      "蔗糖（排泄）"
+    ]
+  },
+  {
+    "id": "animal:DivergentWorm",
+    "name": "虫果果虫",
+    "variant": "养殖产出 · 泥（排泄）",
+    "category": "critter",
+    "producerId": "DivergentWorm",
+    "producerName": "虫果果虫",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "DivergentWorm",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Mud",
+        "resourceId": "Mud",
+        "rate": 0.008333333333333,
+        "label": "泥（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DivergentWormConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 5 kg/周期；DivergentWormConfig：硫磺路线 50 kg/周期 × 0.1=5 kg/周期；蔗糖路线未计入。",
+    "notes": [
+      "按成体数量自动换算：每只成体 5 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "虫果果虫",
+      "泥（排泄）"
+    ]
+  },
+  {
+    "id": "animal:Drecko",
+    "name": "毛鳞壁虎",
+    "variant": "养殖产出 · 芦苇纤维（剪毛）",
+    "category": "critter",
+    "producerId": "Drecko",
+    "producerName": "毛鳞壁虎",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Drecko",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:BasicFabric",
+        "resourceId": "BasicFabric",
+        "rate": 0.000416666666667,
+        "label": "芦苇纤维（剪毛）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DreckoConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.25 kg/周期；DreckoConfig：FIBER_PER_CYCLE=0.25 kg/周期（8 周期长成 2 kg 纤维）。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.25 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "毛鳞壁虎",
+      "芦苇纤维（剪毛）"
+    ]
+  },
+  {
+    "id": "animal:DreckoPlastic",
+    "name": "滑鳞壁虎",
+    "variant": "养殖产出 · 塑料（剪毛）",
+    "category": "critter",
+    "producerId": "DreckoPlastic",
+    "producerName": "滑鳞壁虎",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "DreckoPlastic",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Polypropylene",
+        "resourceId": "Polypropylene",
+        "rate": 0.083333333333333,
+        "label": "塑料（剪毛）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/DreckoPlasticConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 50 kg/周期；DreckoPlasticConfig：PLASTIC_PER_CYCLE=50 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 50 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "滑鳞壁虎",
+      "塑料（剪毛）"
+    ]
+  },
+  {
+    "id": "animal:GlassDeer",
+    "name": "碎晶狐鹿",
+    "variant": "养殖产出 · 玻璃（剪毛）",
+    "category": "critter",
+    "producerId": "GlassDeer",
+    "producerName": "碎晶狐鹿",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "GlassDeer",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Glass",
+        "resourceId": "Glass",
+        "rate": 0.016666666666667,
+        "label": "玻璃（剪毛）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/GlassDeerConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 10 kg/周期；GlassDeerConfig：剪毛掉落 60 kg，生长周期 6 周期 → 10 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 10 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "碎晶狐鹿",
+      "玻璃（剪毛）"
+    ]
+  },
+  {
+    "id": "animal:Glom",
+    "name": "疫病章鱼",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "Glom",
+    "producerName": "疫病章鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Glom",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/GlomConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "疫病章鱼向环境排放污染氧取决于移动与气体格子：ElementDropperMonitor 每次 0.2 kg、25% 触发概率，不能按数量固定换算。"
+    ],
+    "tags": [
+      "小动物",
+      "疫病章鱼",
+      "污染氧（排放）"
+    ],
+    "basis": "疫病章鱼向环境排放污染氧取决于移动与气体格子：ElementDropperMonitor 每次 0.2 kg、25% 触发概率，不能按数量固定换算。"
+  },
+  {
+    "id": "animal:GoldBelly",
+    "name": "皇犸兔",
+    "variant": "养殖产出 · 皇犸兔头冠（剪毛）",
+    "category": "critter",
+    "producerId": "GoldBelly",
+    "producerName": "皇犸兔",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "GoldBelly",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:GoldBellyCrown",
+        "resourceId": "GoldBellyCrown",
+        "rate": 0.041666666666667,
+        "label": "皇犸兔头冠（剪毛）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/GoldBellyConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 25 kg/周期；GoldBellyConfig：dropMass 250 kg，growthDurationCycles 10 → 25 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 25 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "皇犸兔",
+      "皇犸兔头冠（剪毛）"
+    ]
+  },
+  {
+    "id": "animal:HatchHard",
+    "name": "石壳哈奇",
+    "variant": "养殖产出 · 煤炭（排泄）",
+    "category": "critter",
+    "producerId": "HatchHard",
+    "producerName": "石壳哈奇",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "HatchHard",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Carbon",
+        "resourceId": "Carbon",
+        "rate": 0.116666666666667,
+        "label": "煤炭（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/HatchHardConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 70 kg/周期；HatchHardConfig：140 kg/周期 × 0.5=70 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 70 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "石壳哈奇",
+      "煤炭（排泄）"
+    ]
+  },
+  {
+    "id": "animal:HatchMetal",
+    "name": "光滑哈奇",
+    "variant": "养殖产出 · 煤炭（排泄）",
+    "category": "critter",
+    "producerId": "HatchMetal",
+    "producerName": "光滑哈奇",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "HatchMetal",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Carbon",
+        "resourceId": "Carbon",
+        "rate": 0.125,
+        "label": "煤炭（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/HatchMetalConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 75 kg/周期；HatchMetalConfig：100 kg/周期 × 0.75=75 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 75 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "光滑哈奇",
+      "煤炭（排泄）"
+    ]
+  },
+  {
+    "id": "animal:HatchVeggie",
+    "name": "草质哈奇",
+    "variant": "养殖产出 · 煤炭（排泄）",
+    "category": "critter",
+    "producerId": "HatchVeggie",
+    "producerName": "草质哈奇",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "HatchVeggie",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Carbon",
+        "resourceId": "Carbon",
+        "rate": 0.233333333333333,
+        "label": "煤炭（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/HatchVeggieConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 140 kg/周期；HatchVeggieConfig：140 kg/周期 × 1.0=140 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 140 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "草质哈奇",
+      "煤炭（排泄）"
+    ]
+  },
+  {
+    "id": "animal:IceBelly",
+    "name": "绒犸兔",
+    "variant": "养殖产出 · 纤维（剪毛）",
+    "category": "critter",
+    "producerId": "IceBelly",
+    "producerName": "绒犸兔",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "IceBelly",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:BasicFabric",
+        "resourceId": "BasicFabric",
+        "rate": 0.000833333333333,
+        "label": "纤维（剪毛）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/IceBellyConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.5 kg/周期；IceBellyConfig：FIBER_PER_CYCLE=0.5 kg/周期（10 周期长成 5 kg 纤维）。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.5 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "绒犸兔",
+      "纤维（剪毛）"
+    ]
+  },
+  {
+    "id": "animal:LightBug",
+    "name": "发光虫",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "LightBug",
+    "producerName": "发光虫",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "LightBug",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/LightBugConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+    ],
+    "tags": [
+      "小动物",
+      "发光虫"
+    ],
+    "basis": "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+  },
+  {
+    "id": "animal:LightBugBlack",
+    "name": "深渊虫",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "LightBugBlack",
+    "producerName": "深渊虫",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "LightBugBlack",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/LightBugBlackConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+    ],
+    "tags": [
+      "小动物",
+      "深渊虫"
+    ],
+    "basis": "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+  },
+  {
+    "id": "animal:LightBugBlue",
+    "name": "天蓝虫",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "LightBugBlue",
+    "producerName": "天蓝虫",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "LightBugBlue",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/LightBugBlueConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+    ],
+    "tags": [
+      "小动物",
+      "天蓝虫"
+    ],
+    "basis": "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+  },
+  {
+    "id": "animal:LightBugCrystal",
+    "name": "光耀虫",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "LightBugCrystal",
+    "producerName": "光耀虫",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "LightBugCrystal",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/LightBugCrystalConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+    ],
+    "tags": [
+      "小动物",
+      "光耀虫"
+    ],
+    "basis": "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+  },
+  {
+    "id": "animal:LightBugOrange",
+    "name": "阳光虫",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "LightBugOrange",
+    "producerName": "阳光虫",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "LightBugOrange",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/LightBugOrangeConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+    ],
+    "tags": [
+      "小动物",
+      "阳光虫"
+    ],
+    "basis": "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+  },
+  {
+    "id": "animal:LightBugPink",
+    "name": "珊瑚虫",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "LightBugPink",
+    "producerName": "珊瑚虫",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "LightBugPink",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/LightBugPinkConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+    ],
+    "tags": [
+      "小动物",
+      "珊瑚虫"
+    ],
+    "basis": "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+  },
+  {
+    "id": "animal:LightBugPurple",
+    "name": "皇家虫",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "LightBugPurple",
+    "producerName": "皇家虫",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "LightBugPurple",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/LightBugPurpleConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+    ],
+    "tags": [
+      "小动物",
+      "皇家虫"
+    ],
+    "basis": "发光虫主要提供光照与装饰，没有可计量的固定物质产出。"
+  },
+  {
+    "id": "animal:Mole",
+    "name": "锹环田鼠",
+    "variant": "养殖产出 · 浮土（排泄）",
+    "category": "critter",
+    "producerId": "Mole",
+    "producerName": "锹环田鼠",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Mole",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Regolith",
+        "resourceId": "Regolith",
+        "rate": 4,
+        "label": "浮土（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MoleConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 2400 kg/周期；MoleTuning.STANDARD_CALORIES_PER_CYCLE=4,800,000；MoleConfig 1000 kcal/kg、0.5 转化率 → 2400 kg/周期浮土。",
+    "notes": [
+      "按成体数量自动换算：每只成体 2400 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "锹环田鼠",
+      "浮土（排泄）"
+    ]
+  },
+  {
+    "id": "animal:MoleDelicacy",
+    "name": "珍馐田鼠",
+    "variant": "养殖产出 · 生姜（剪毛）",
+    "category": "critter",
+    "producerId": "MoleDelicacy",
+    "producerName": "珍馐田鼠",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "MoleDelicacy",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Ginger",
+        "resourceId": "Ginger",
+        "rate": 0.001666666666667,
+        "label": "生姜（剪毛）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MoleDelicacyConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 1 kg/周期；MoleDelicacyConfig：GINGER_PER_CYCLE=1 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 1 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "珍馐田鼠",
+      "生姜（剪毛）"
+    ]
+  },
+  {
+    "id": "animal:Moo",
+    "name": "释气海牛",
+    "variant": "养殖产出 · 天然气（排泄）",
+    "category": "critter",
+    "producerId": "Moo",
+    "producerName": "释气海牛",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Moo",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Methane",
+        "resourceId": "Methane",
+        "rate": 0.016666666666667,
+        "label": "天然气（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MooConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 10 kg/周期；MooTuning：200 kg/周期固体饲料 × 10/200 转化率=10 kg/周期；或 2 生长日/周期 × 5 kg/日。",
+    "notes": [
+      "按成体数量自动换算：每只成体 10 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "释气海牛",
+      "天然气（排泄）"
+    ]
+  },
+  {
+    "id": "animal:Mosquito",
+    "name": "蚋虱",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "Mosquito",
+    "producerName": "蚋虱",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Mosquito",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/MosquitoConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "蚋虱没有可计量的固定物质产出。"
+    ],
+    "tags": [
+      "小动物",
+      "蚋虱"
+    ],
+    "basis": "蚋虱没有可计量的固定物质产出。"
+  },
+  {
+    "id": "animal:OilFloater",
+    "name": "浮油生物",
+    "variant": "养殖产出 · 原油（排泄）",
+    "category": "critter",
+    "producerId": "OilFloater",
+    "producerName": "浮油生物",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "OilFloater",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:CrudeOil",
+        "resourceId": "CrudeOil",
+        "rate": 0.016666666666667,
+        "label": "原油（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/OilFloaterConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 10 kg/周期；OilFloaterConfig：20 kg/周期 × 0.5=10 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 10 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "浮油生物",
+      "原油（排泄）"
+    ]
+  },
+  {
+    "id": "animal:OilFloaterDecor",
+    "name": "长毛浮油生物",
+    "variant": "养殖产出 · 肉（成体出栏）",
+    "category": "critter",
+    "producerId": "OilFloaterDecor",
+    "producerName": "长毛浮油生物",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "OilFloaterDecor",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Meat",
+        "resourceId": "Meat",
+        "rate": 0.000022222222222,
+        "label": "肉（成体出栏）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/OilFloaterDecorConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.013333333333333334 kg/周期；BaseOilFloaterConfig 死亡掉落 2 kg 肉，OilFloaterDecorConfig 寿命 150 周期 → 2÷150≈0.01333 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.013333333333333334 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "长毛浮油生物",
+      "肉（成体出栏）"
+    ]
+  },
+  {
+    "id": "animal:OilFloaterHighTemp",
+    "name": "熔岩浮油生物",
+    "variant": "养殖产出 · 石油（排泄）",
+    "category": "critter",
+    "producerId": "OilFloaterHighTemp",
+    "producerName": "熔岩浮油生物",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "OilFloaterHighTemp",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Petroleum",
+        "resourceId": "Petroleum",
+        "rate": 0.016666666666667,
+        "label": "石油（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/OilFloaterHighTempConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 10 kg/周期；OilFloaterHighTempConfig：20 kg/周期 × 0.5=10 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 10 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "熔岩浮油生物",
+      "石油（排泄）"
+    ]
+  },
+  {
+    "id": "animal:Pacu",
+    "name": "帕库鱼",
+    "variant": "养殖产出 · 鱼肉（成体出栏）",
+    "category": "critter",
+    "producerId": "Pacu",
+    "producerName": "帕库鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Pacu",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:FishMeat",
+        "resourceId": "FishMeat",
+        "rate": 0.000066666666667,
+        "label": "鱼肉（成体出栏）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PacuConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.04 kg/周期；BasePacuConfig：死亡掉落 1 kg 鱼肉，寿命 25 周期 → 0.04 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.04 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "帕库鱼",
+      "鱼肉（成体出栏）"
+    ]
+  },
+  {
+    "id": "animal:PacuCleaner",
+    "name": "大嘴鱼",
+    "variant": "养殖产出 · 鱼肉（成体出栏）",
+    "category": "critter",
+    "producerId": "PacuCleaner",
+    "producerName": "大嘴鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "PacuCleaner",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:FishMeat",
+        "resourceId": "FishMeat",
+        "rate": 0.000066666666667,
+        "label": "鱼肉（成体出栏）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PacuCleanerConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.04 kg/周期；BasePacuConfig：死亡掉落 1 kg 鱼肉，寿命 25 周期 → 0.04 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.04 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "大嘴鱼",
+      "鱼肉（成体出栏）"
+    ]
+  },
+  {
+    "id": "animal:PacuTropical",
+    "name": "热带帕库鱼",
+    "variant": "养殖产出 · 鱼肉（成体出栏）",
+    "category": "critter",
+    "producerId": "PacuTropical",
+    "producerName": "热带帕库鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "PacuTropical",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:FishMeat",
+        "resourceId": "FishMeat",
+        "rate": 0.000066666666667,
+        "label": "鱼肉（成体出栏）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PacuTropicalConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.04 kg/周期；BasePacuConfig：死亡掉落 1 kg 鱼肉，寿命 25 周期 → 0.04 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.04 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "热带帕库鱼",
+      "鱼肉（成体出栏）"
+    ]
+  },
+  {
+    "id": "animal:ParrotFish",
+    "name": "灯喙鱼",
+    "variant": "养殖产出 · 鱼肉（成体出栏）",
+    "category": "critter",
+    "producerId": "ParrotFish",
+    "producerName": "灯喙鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "ParrotFish",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:FishMeat",
+        "resourceId": "FishMeat",
+        "rate": 0.000066666666667,
+        "label": "鱼肉（成体出栏）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/ParrotFishConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.04 kg/周期；BaseParrotFish：死亡掉落 1 kg 鱼肉，寿命 25 周期 → 0.04 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.04 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "灯喙鱼",
+      "鱼肉（成体出栏）"
+    ]
+  },
+  {
+    "id": "animal:PrehistoricPacu",
+    "name": "颚鱼",
+    "variant": "养殖产出 · 鱼肉（成体出栏）",
+    "category": "critter",
+    "producerId": "PrehistoricPacu",
+    "producerName": "颚鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "PrehistoricPacu",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:FishMeat",
+        "resourceId": "FishMeat",
+        "rate": 0.0002,
+        "label": "鱼肉（成体出栏）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PrehistoricPacuConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.12 kg/周期；BasePrehistoricPacuConfig：死亡掉落 12 kg 鱼肉，寿命 100 周期 → 0.12 kg/周期；原产物为颚鱼肉，本目录以鱼肉代表。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.12 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "颚鱼",
+      "鱼肉（成体出栏）"
+    ]
+  },
+  {
+    "id": "animal:PufferFish",
+    "name": "鼓气鱼",
+    "variant": "养殖产出 · 氧气（排放）",
+    "category": "critter",
+    "producerId": "PufferFish",
+    "producerName": "鼓气鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "PufferFish",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Oxygen",
+        "resourceId": "Oxygen",
+        "rate": 0.025,
+        "label": "氧气（排放）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PufferFishConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 15 kg/周期；PufferFishTuning.OXYGEN_PRODUCED_PER_CYCLE=15 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 15 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "鼓气鱼",
+      "氧气（排放）"
+    ]
+  },
+  {
+    "id": "animal:Puft",
+    "name": "喷浮飞鱼",
+    "variant": "养殖产出 · 菌泥（排泄）",
+    "category": "critter",
+    "producerId": "Puft",
+    "producerName": "喷浮飞鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Puft",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SlimeMold",
+        "resourceId": "SlimeMold",
+        "rate": 0.079166666666667,
+        "label": "菌泥（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PuftConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 47.5 kg/周期；PuftConfig：50 kg/周期 × 0.95=47.5 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 47.5 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "喷浮飞鱼",
+      "菌泥（排泄）"
+    ]
+  },
+  {
+    "id": "animal:PuftAlpha",
+    "name": "贵族飞鱼",
+    "variant": "养殖产出 · 菌泥（排泄）",
+    "category": "critter",
+    "producerId": "PuftAlpha",
+    "producerName": "贵族飞鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "PuftAlpha",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SlimeMold",
+        "resourceId": "SlimeMold",
+        "rate": 0.005,
+        "label": "菌泥（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PuftAlphaConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 3 kg/周期；PuftAlphaConfig：30 kg/周期 × 0.1=3 kg/周期（污染氧→菌泥路线）。",
+    "notes": [
+      "按成体数量自动换算：每只成体 3 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。",
+      "贵族飞鱼也可按气体种类排出漂白石或氧石，本条目只统计菌泥路线。"
+    ],
+    "tags": [
+      "小动物",
+      "贵族飞鱼",
+      "菌泥（排泄）"
+    ]
+  },
+  {
+    "id": "animal:PuftBleachstone",
+    "name": "洁净飞鱼",
+    "variant": "养殖产出 · 漂白石（排泄）",
+    "category": "critter",
+    "producerId": "PuftBleachstone",
+    "producerName": "洁净飞鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "PuftBleachstone",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:BleachStone",
+        "resourceId": "BleachStone",
+        "rate": 0.0475,
+        "label": "漂白石（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PuftBleachstoneConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 28.5 kg/周期；PuftBleachstoneConfig：30 kg/周期 × 0.95=28.5 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 28.5 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "洁净飞鱼",
+      "漂白石（排泄）"
+    ]
+  },
+  {
+    "id": "animal:PuftOxylite",
+    "name": "厚壳飞鱼",
+    "variant": "养殖产出 · 氧石（排泄）",
+    "category": "critter",
+    "producerId": "PuftOxylite",
+    "producerName": "厚壳飞鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "PuftOxylite",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:OxyRock",
+        "resourceId": "OxyRock",
+        "rate": 0.079166666666667,
+        "label": "氧石（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/PuftOxyliteConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 47.5 kg/周期；PuftOxyliteConfig：50 kg/周期 × 0.95=47.5 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 47.5 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "厚壳飞鱼",
+      "氧石（排泄）"
+    ]
+  },
+  {
+    "id": "animal:Raptor",
+    "name": "霸王鹦",
+    "variant": "养殖产出 · 羽毛纤维（剪毛）",
+    "category": "critter",
+    "producerId": "Raptor",
+    "producerName": "霸王鹦",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Raptor",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:FeatherFabric",
+        "resourceId": "FeatherFabric",
+        "rate": 0.001666666666667,
+        "label": "羽毛纤维（剪毛）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/RaptorConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 1 kg/周期；RaptorConfig：FIBER_PER_CYCLE=1 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 1 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "霸王鹦",
+      "羽毛纤维（剪毛）"
+    ]
+  },
+  {
+    "id": "animal:SeaFairy",
+    "name": "藻蝌蚪",
+    "variant": "养殖产出 · 海带（成体出栏）",
+    "category": "critter",
+    "producerId": "SeaFairy",
+    "producerName": "藻蝌蚪",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "SeaFairy",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Nori",
+        "resourceId": "Nori",
+        "rate": 0.003333333333333,
+        "label": "海带（成体出栏）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SeaFairyConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 2 kg/周期；BaseSeaFairyConfig：死亡掉落 10 kg 海带，寿命 5 周期 → 2 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 2 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "藻蝌蚪",
+      "海带（成体出栏）"
+    ]
+  },
+  {
+    "id": "animal:SeaHorse",
+    "name": "海马",
+    "variant": "养殖产出 · 菌泥（排泄）",
+    "category": "critter",
+    "producerId": "SeaHorse",
+    "producerName": "海马",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "SeaHorse",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SlimeMold",
+        "resourceId": "SlimeMold",
+        "rate": 0.02,
+        "label": "菌泥（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SeaHorseConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 12 kg/周期；BaseSeaHorseConfig.SLIME_PER_CYCLE=12 kg/周期；另有鱼肉出栏未计入。",
+    "notes": [
+      "按成体数量自动换算：每只成体 12 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "海马",
+      "鱼肉（成体出栏）"
+    ]
+  },
+  {
+    "id": "animal:Seal",
+    "name": "栓角海豹",
+    "variant": "养殖产出 · 乙醇（排泄）",
+    "category": "critter",
+    "producerId": "Seal",
+    "producerName": "栓角海豹",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Seal",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Ethanol",
+        "resourceId": "Ethanol",
+        "rate": 0.066666666666667,
+        "label": "乙醇（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SealConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 40 kg/周期；SealConfig：糖水路线 40 kg/周期 × 1.0=40 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 40 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "栓角海豹",
+      "乙醇（排泄）"
+    ]
+  },
+  {
+    "id": "animal:SeaTurtle",
+    "name": "矿甲龟",
+    "variant": "养殖产出 · 铁矿（剪毛）",
+    "category": "critter",
+    "producerId": "SeaTurtle",
+    "producerName": "矿甲龟",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "SeaTurtle",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:IronOre",
+        "resourceId": "IronOre",
+        "rate": 0.041666666666667,
+        "label": "铁矿（剪毛）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SeaTurtleConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 25 kg/周期；SeaTurtleTuning：ORE_PER_CYCLE=25 kg/周期（10 周期剪毛 250 kg 铁矿）。",
+    "notes": [
+      "按成体数量自动换算：每只成体 25 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "矿甲龟",
+      "铁矿（剪毛）"
+    ]
+  },
+  {
+    "id": "animal:Snail",
+    "name": "缓螺",
+    "variant": "养殖产出 · 泥土（排泄）",
+    "category": "critter",
+    "producerId": "Snail",
+    "producerName": "缓螺",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Snail",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.083333333333333,
+        "label": "泥土（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SnailConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 50 kg/周期；SnailTuning：100 kg/周期 × 0.5=50 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 50 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "缓螺",
+      "泥土（排泄）"
+    ]
+  },
+  {
+    "id": "animal:SnailIron",
+    "name": "金螺",
+    "variant": "养殖产出 · 黑曜石（排泄）",
+    "category": "critter",
+    "producerId": "SnailIron",
+    "producerName": "金螺",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "SnailIron",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Obsidian",
+        "resourceId": "Obsidian",
+        "rate": 0.083333333333333,
+        "label": "黑曜石（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SnailIronConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 50 kg/周期；SnailTuning：100 kg/周期 × 0.5=50 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 50 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "金螺",
+      "黑曜石（排泄）"
+    ]
+  },
+  {
+    "id": "animal:Squid",
+    "name": "彩斑鱿",
+    "variant": "养殖产出 · 鱿鱼肉（成体出栏）",
+    "category": "critter",
+    "producerId": "Squid",
+    "producerName": "彩斑鱿",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Squid",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:SquidMeat",
+        "resourceId": "SquidMeat",
+        "rate": 0.0002,
+        "label": "鱿鱼肉（成体出栏）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SquidConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 0.12 kg/周期；BaseSquidConfig：死亡掉落 12 kg 鱿鱼肉，寿命 100 周期 → 0.12 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 0.12 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "彩斑鱿",
+      "鱿鱼肉（成体出栏）"
+    ]
+  },
+  {
+    "id": "animal:Squirrel",
+    "name": "树鼠",
+    "variant": "养殖产出 · 泥土（排泄）",
+    "category": "critter",
+    "producerId": "Squirrel",
+    "producerName": "树鼠",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Squirrel",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.033333333333333,
+        "label": "泥土（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SquirrelConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 20 kg/周期；SquirrelConfig：0.4 生长日/周期 × 50 kg/日=20 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 20 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "树鼠",
+      "泥土（排泄）"
+    ]
+  },
+  {
+    "id": "animal:SquirrelAquatic",
+    "name": "树鼠鱼",
+    "variant": "养殖产出 · 贝壳岩（排泄）",
+    "category": "critter",
+    "producerId": "SquirrelAquatic",
+    "producerName": "树鼠鱼",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "SquirrelAquatic",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Coquina",
+        "resourceId": "Coquina",
+        "rate": 0.033333333333333,
+        "label": "贝壳岩（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SquirrelAquaticConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 20 kg/周期；SquirrelAquaticConfig：COQUINA_KG_PER_CYCLE=20 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 20 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "树鼠鱼",
+      "贝壳岩（排泄）"
+    ]
+  },
+  {
+    "id": "animal:SquirrelHug",
+    "name": "毛绒树鼠",
+    "variant": "养殖产出 · 泥土（排泄）",
+    "category": "critter",
+    "producerId": "SquirrelHug",
+    "producerName": "毛绒树鼠",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "SquirrelHug",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Dirt",
+        "resourceId": "Dirt",
+        "rate": 0.020833333333333,
+        "label": "泥土（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/SquirrelHugConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 12.5 kg/周期；SquirrelHugConfig：0.5 生长日/周期 × 25 kg/日=12.5 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 12.5 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "毛绒树鼠",
+      "泥土（排泄）"
+    ]
+  },
+  {
+    "id": "animal:Staterpillar",
+    "name": "电弧蛞蝓",
+    "variant": "养殖产出 · 氢气（排泄）",
+    "category": "critter",
+    "producerId": "Staterpillar",
+    "producerName": "电弧蛞蝓",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Staterpillar",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Hydrogen",
+        "resourceId": "Hydrogen",
+        "rate": 0.005,
+        "label": "氢气（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/StaterpillarConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 3 kg/周期；StaterpillarConfig：60 kg/周期 × 0.05 转化率=3 kg/周期氢气。",
+    "notes": [
+      "按成体数量自动换算：每只成体 3 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "电弧蛞蝓",
+      "精炼金属（代表铁）"
+    ]
+  },
+  {
+    "id": "animal:StaterpillarGas",
+    "name": "烟雾蛞蝓",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "StaterpillarGas",
+    "producerName": "烟雾蛞蝓",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "StaterpillarGas",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/StaterpillarGasConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "烟雾蛞蝓主要储存气体，不直接产出单一物质。"
+    ],
+    "tags": [
+      "小动物",
+      "烟雾蛞蝓"
+    ],
+    "basis": "烟雾蛞蝓主要储存气体，不直接产出单一物质。"
+  },
+  {
+    "id": "animal:StaterpillarLiquid",
+    "name": "海绵蛞蝓",
+    "variant": "非产出型动物",
+    "category": "critter",
+    "producerId": "StaterpillarLiquid",
+    "producerName": "海绵蛞蝓",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "StaterpillarLiquid",
+    "inputs": [],
+    "outputs": [],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/StaterpillarLiquidConfig.cs",
+    "version": "U60-766861",
+    "notes": [
+      "海绵蛞蝓主要储存液体，不直接产出单一物质。"
+    ],
+    "tags": [
+      "小动物",
+      "海绵蛞蝓"
+    ],
+    "basis": "海绵蛞蝓主要储存液体，不直接产出单一物质。"
+  },
+  {
+    "id": "animal:Stego",
+    "name": "尖块兽",
+    "variant": "养殖产出 · 泥炭（排泄）",
+    "category": "critter",
+    "producerId": "Stego",
+    "producerName": "尖块兽",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Stego",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:Peat",
+        "resourceId": "Peat",
+        "rate": 0.333333333333333,
+        "label": "泥炭（排泄）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/StegoConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 200 kg/周期；StegoTuning.PEAT_PRODUCED_PER_CYCLE=200 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 200 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "尖块兽",
+      "泥炭（排泄）"
+    ]
+  },
+  {
+    "id": "animal:WoodDeer",
+    "name": "狐鹿",
+    "variant": "养殖产出 · 木材（鹿角）",
+    "category": "critter",
+    "producerId": "WoodDeer",
+    "producerName": "狐鹿",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "WoodDeer",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "out:WoodLog",
+        "resourceId": "WoodLog",
+        "rate": 0.1,
+        "label": "木材（鹿角）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/WoodDeerConfig.cs",
+    "version": "U60-766861",
+    "basis": "按 1 只成体满负荷长期均摊 60 kg/周期；WoodDeerConfig：WOOD_PER_CYCLE=60 kg/周期。",
+    "notes": [
+      "按成体数量自动换算：每只成体 60 kg/周期。未模拟繁殖、幼体成长、饲料消耗与剪毛/收集周期，请按实际成体数量填写。"
+    ],
+    "tags": [
+      "小动物",
+      "狐鹿",
+      "木材（鹿角）"
+    ]
+  },
+  {
+    "id": "Hatch.rock",
+    "name": "哈奇",
+    "variant": "标准岩石食谱",
+    "category": "critter",
+    "producerId": "Hatch",
+    "producerName": "哈奇",
+    "producerKind": "critter",
+    "unit": "只",
+    "iconKey": "Hatch",
+    "inputs": [
+      {
+        "id": "in:SandStone",
+        "resourceId": "SandStone",
+        "rate": 0.233333333333,
+        "label": "岩石（砂岩等适用岩石）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Carbon",
+        "resourceId": "Carbon",
+        "rate": 0.116666666667,
+        "label": "煤炭（长期平均排泄）"
+      },
+      {
+        "id": "out:Meat",
+        "resourceId": "Meat",
+        "rate": 0.000033333333333,
+        "label": "肉（成体100周期寿命屠宰均摊）"
+      }
+    ],
+    "powerW": 0,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": false,
+    "defaultMode": "onDemand",
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/HatchConfig.cs:18–38; BaseHatchConfig.cs:13–19 BasicRockDiet; TUNING/CREATURES.cs:94–100",
+    "version": "U60-766861",
+    "basis": "普通哈奇每周期摄食 140 kg 岩石，按 0.5 转化率长期平均排泄 70 kg 煤炭；成体寿命 100 周期、生命结束掉落 Meat 2 kg，长期均摊为 0.02 kg/周期。",
+    "conditions": [
+      {
+        "id": "diet",
+        "label": "食谱",
+        "kind": "diet",
+        "required": "标准岩石食谱（砂岩等）"
+      },
+      {
+        "id": "taming",
+        "label": "饲养状态",
+        "kind": "other",
+        "required": "普通哈奇，标准代谢"
+      }
+    ],
+    "notes": [
+      "70 kg/周期煤炭是长期平均，不保证每周期恰好排出；首次排泄还受消化阈值影响。",
+      "肉按一只成体一生一次 2 kg 均摊，不模拟繁殖、幼体成长、牧场容量或主动捕杀数量；稳定持续出肉需要另有繁殖管理。"
+    ],
+    "tags": [
+      "小动物",
+      "煤炭",
+      "肉"
+    ]
+  }
+]

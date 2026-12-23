@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "dataVersion": "U60-766861",
+  "gameVersion": "U60-766861",
+  "periodSeconds": 600,
+  "locale": "zh-CN",
+  "generatedAt": "2026-12-21T00:00:00.000Z",
+  "modules": {
+    "meta": "meta.json",
+    "dlcs": "dlcs.json",
+    "resources": "resources.json",
+    "recipes": {
+      "batch": "recipes/batch.json",
+      "continuous": "recipes/continuous.json",
+      "cooling": "recipes/cooling.json",
+      "critter": "recipes/critter.json",
+      "duplicant": "recipes/duplicant.json",
+      "geyser": "recipes/geyser.json",
+      "natural": "recipes/natural.json",
+      "plant": "recipes/plant.json",
+      "transition": "recipes/transition.json",
+      "material": "recipes/material.json"
+    },
+    "auditNotes": "audit-notes.json"
+  },
+  "counts": {
+    "resources": 333,
+    "recipes": 985,
+    "byCategory": {
+      "batch": 153,
+      "continuous": 39,
+      "cooling": 1,
+      "critter": 60,
+      "duplicant": 1,
+      "geyser": 29,
+      "natural": 50,
+      "plant": 67,
+      "transition": 252,
+      "material": 333
+    }
+  },
+  "sourceInventory": {
+    "configFileCount": 1026,
+    "productionCandidateCount": 939
+  }
+}

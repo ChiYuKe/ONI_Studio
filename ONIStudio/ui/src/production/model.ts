@@ -9,7 +9,7 @@ export type LoadMode = 'onDemand' | 'fullLoad' | 'natural'
 export type GameMode = 'survival' | 'nosweat' | 'sandbox'
 export type DlcId = '' | 'EXPANSION1_ID' | 'DLC2_ID' | 'DLC3_ID' | 'DLC4_ID' | 'DLC5_ID' | 'COSMETIC1_ID' | 'COSMETIC2_ID'
 export type RecipeCategory =
-  | 'continuous' | 'batch' | 'plant' | 'critter' | 'duplicant' | 'geyser' | 'natural' | 'transition' | 'cooling'
+  | 'continuous' | 'batch' | 'plant' | 'critter' | 'duplicant' | 'geyser' | 'natural' | 'transition' | 'cooling' | 'material'
 export type ProducerKind = 'building' | 'plant' | 'critter' | 'duplicant' | 'geyser' | 'element' | 'process'
 export type NodeOrigin = 'demand' | 'material' | 'building' | 'usage' | 'manual'
 export type EdgeKind = 'source' | 'usage' | 'return'
@@ -79,7 +79,7 @@ export interface RecipeDef {
   producerId: string
   producerName: string
   producerKind: ProducerKind
-  unit: '台' | '株' | '只' | '名' | '口' | '份' | '处'
+  unit: '台' | '株' | '棵' | '只' | '名' | '口' | '份' | '处'
   iconKey?: string
   requiredDlc?: DlcId[]
   forbiddenDlc?: DlcId[]
@@ -137,11 +137,43 @@ export interface CatalogAudit {
 }
 
 export interface CatalogData {
-  meta: { version: string; schema: number; generatedAt: string; source: string; periodSeconds: number }
+  meta: { version: string; gameVersion?: string; schema: number; generatedAt: string; source: string; periodSeconds: number; locale?: string }
   dlcs: DlcDef[]
   resources: ResourceDef[]
   recipes: RecipeDef[]
   audit: CatalogAudit
+}
+
+/** Versioned data package contract (schemaVersion 2). */
+export interface CatalogManifest {
+  schemaVersion: 2
+  dataVersion: string
+  gameVersion: string
+  periodSeconds: number
+  locale: string
+  generatedAt: string
+  modules: {
+    meta: string
+    dlcs: string
+    resources: string
+    auditNotes: string
+    recipes: Record<RecipeCategory, string>
+  }
+  counts: { resources: number; recipes: number; byCategory: Record<string, number> }
+  sourceInventory?: { configFileCount?: number; productionCandidateCount?: number }
+}
+
+export interface CatalogRegistryVersion {
+  id: string
+  path: string
+  gameVersion: string
+  schemaVersion: number
+  label?: string
+}
+
+export interface CatalogRegistry {
+  activeVersion: string
+  versions: CatalogRegistryVersion[]
 }
 
 // ---- User-facing graph state -------------------------------------------------
@@ -247,7 +279,7 @@ export interface ProductionEdgeState {
 export interface ProductionGraphState {
   nodes: ProductionNodeState[]
   edges: ProductionEdgeState[]
-  /** Starting entry and quantity; kept unchanged while the graph grows. */
+  /** Current canvas target summary, derived from a node's explicit production target. */
   entryTarget?: GoalDrive | null
 }
 

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "LiquidConditioner.water",
+    "name": "液温调节器",
+    "variant": "水降温 14 ℃",
+    "category": "cooling",
+    "producerId": "LiquidConditioner",
+    "producerName": "液温调节器",
+    "producerKind": "building",
+    "unit": "台",
+    "iconKey": "LiquidConditioner",
+    "inputs": [
+      {
+        "id": "in:Water",
+        "resourceId": "Water",
+        "rate": 10,
+        "label": "水（输入 30 ℃ 示例）"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "out:Water",
+        "resourceId": "Water",
+        "rate": 10,
+        "label": "水（输出 16 ℃ 示例）"
+      }
+    ],
+    "powerW": 1200,
+    "generatedW": 0,
+    "exhaustKdtu": 0,
+    "selfHeatKdtu": 0,
+    "runBehavior": "controllable",
+    "switchable": true,
+    "defaultMode": "onDemand",
+    "temperatureDeltaK": -14,
+    "thermalTransfer": {
+      "direction": "cooling",
+      "deltaK": 14,
+      "mediumPortId": "in:Water"
+    },
+    "throughputFixed": true,
+    "source": "Assembly-CSharp/LiquidConditionerConfig.cs:20,38–39; AirConditioner.cs:217–242; SeedData/elements/liquid.yaml Water",
+    "version": "U60-766861",
+    "basis": "消耗 1200 W 将经过的水降温 14 K；转移率 = 质量流量 × 比热 4.179 × 14。",
+    "notes": [
+      "冷却侧减少的热量等量出现在设备侧；无散热条件时保留热量去向提示，不自动消失。"
+    ],
+    "tags": [
+      "热",
+      "冷却",
+      "电力"
+    ]
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "",
+    "name": "本体",
+    "short": "本体"
+  },
+  {
+    "id": "EXPANSION1_ID",
+    "name": "眼冒金星",
+    "short": "眼冒金星"
+  },
+  {
+    "id": "DLC2_ID",
+    "name": "寒霜行星包",
+    "short": "寒霜行星"
+  },
+  {
+    "id": "DLC3_ID",
+    "name": "仿生增幅包",
+    "short": "仿生增幅"
+  },
+  {
+    "id": "DLC4_ID",
+    "name": "史前行星包",
+    "short": "史前行星"
+  },
+  {
+    "id": "DLC5_ID",
+    "name": "水生行星包",
+    "short": "水生行星"
+  },
+  {
+    "id": "COSMETIC1_ID",
+    "name": "中子装扮包",
+    "short": "中子装扮",
+    "cosmetic": true,
+    "note": "外观内容包，U60 无生产配方；不影响计算。"
+  },
+  {
+    "id": "COSMETIC2_ID",
+    "name": "经典小动物装扮包",
+    "short": "小动物装扮",
+    "cosmetic": true,
+    "note": "外观内容包，U60 无生产配方；不影响计算。"
+  }
+]
